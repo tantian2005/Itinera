@@ -16,7 +16,6 @@
 <meta name="apple-mobile-web-app-title" content="路书">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -586,9 +585,6 @@ button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.gri
   .md-pick{padding:8px 5px 8px 7px}
   .tbar button{min-height:44px}
 }
-/* iOS home-screen app whose page came out shorter than the screen (same fix as Fernweh) */
-html.vpf:has(body.in-app){height:var(--fullh)}
-html.vpf body.in-app{position:relative;inset:auto;width:100%;height:var(--fullh);transform:translate(0,0);overflow:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -787,7 +783,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.6';
+const VERSION='0.3.7';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2269,30 +2265,9 @@ function centerLL(ll,z,anim=true){
 }
 function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.lng],Math.min(17,Math.max(map.getZoom(),14)));}
 
-/* ================= iOS home-screen app: page shorter than the screen ================= */
-/* iOS can lay out a home-screen app's page shorter than the screen (a band at the bottom). Measure the gap against
-   the screen and lay the trip view out at the full height instead (as in Fernweh). */
-const IOSAPP=(/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
-const fieldOn=()=>{const f=document.activeElement;return !!f&&(f.tagName==='TEXTAREA'||f.tagName==='SELECT'||f.isContentEditable||(f.tagName==='INPUT'&&!/^(checkbox|radio|file|range|button)$/.test(f.type)));};
-let vpGap=0,vpFull=0,vpKey='';
-const VH=()=>vpGap?vpFull:innerHeight;
-function safeTop(){const e=document.createElement('div');e.style.cssText='position:fixed;visibility:hidden;padding-top:env(safe-area-inset-top,0px)';document.body.appendChild(e);const n=parseFloat(getComputedStyle(e).paddingTop)||0;e.remove();return n;}
-function vpFit(){
-  const r=document.documentElement;if(!IOSAPP)return;
-  const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),por=innerHeight>innerWidth,fullW=por?b:a,fullH=por?a:b;
-  const vv=window.visualViewport,typing=fieldOn()&&vv&&vv.height<innerHeight-80,key=por?'p':'l';
-  if(typing||(vpGap&&key===vpKey&&fullH===vpFull))return;
-  if(vpGap){r.classList.remove('vpf');r.style.removeProperty('--fullh');vpGap=0;}
-  const g=fullH-innerHeight,gap=safeTop()>0&&innerWidth===fullW&&g>0&&g<=100?g:0;
-  vpGap=gap;vpFull=fullH;vpKey=key;r.classList.toggle('vpf',gap>0);if(gap)r.style.setProperty('--fullh',fullH+'px');
-}
-vpFit();
-addEventListener('resize',vpFit);
-addEventListener('scroll',()=>{if(vpGap&&scrollY&&document.body.classList.contains('in-app')&&!fieldOn())scrollTo(0,0);},{passive:true});
-
 /* ================= bottom sheet (phones) ================= */
 const side=$('#side');let sheet='half';
-function sheetPx(st){const h=VH();return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
+function sheetPx(st){const h=innerHeight;return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
 const sheetNow=()=>side.getBoundingClientRect().height;
 function setSheet(st){sheet=st;if(!mob.matches){side.style.removeProperty('--sh');return;}side.style.setProperty('--sh',sheetPx(st)+'px');document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');}
 let drag=null;
@@ -2345,7 +2320,7 @@ const endPull=()=>{if(pull&&pull.mode==='sheet'){const d=pull;pull=null;snapTo(d
 panel.addEventListener('touchend',endPull);panel.addEventListener('touchcancel',endPull);
 let rt,lastMob=mob.matches;
 addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
-  vpFit();if($('#app').hidden||!map)return;setSheet(sheet);map.invalidateSize();
+  if($('#app').hidden||!map)return;setSheet(sheet);map.invalidateSize();
   if(mob.matches!==lastMob){lastMob=mob.matches;placeAttr();renderMap();if(selected)centerOn(selected);else fitView(false);}
 },120);});
 
@@ -2570,7 +2545,9 @@ loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;
 $('#side').addEventListener('focusin',e=>{
   if(!mob.matches||sheet==='full')return;
   const t=e.target;if(!t.matches('input:not([type=checkbox]):not([type=file]),textarea'))return;
-  setSheet('full');setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),340);
+  setSheet('full');
+  /* scroll only the list, never the page */
+  setTimeout(()=>{const sc=t.closest('.scroll');if(!sc)return;const r=t.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollTo({top:sc.scrollTop+r.top-q.top-(sc.clientHeight-r.height)/2,behavior:'smooth'});},340);
 });
 /* Safari ignores user-scalable=no, so stop its pinch gestures on the page too (the map handles its own) */
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
