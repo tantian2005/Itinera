@@ -544,8 +544,6 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   /* iOS sizes such a page no taller than its document (813 tall document → 813 tall page), and draws nothing
      below that. So the document must be as tall as the screen (100lvh), plus 1px so it can scroll (see Umlaut). */
   html.iosapp body.in-app{position:relative;inset:auto;overflow:visible;height:calc(100vh + 1px);height:calc(100lvh + 1px)}
-  /* if iOS still stops drawing above the screen bottom, end the list there instead of cutting it off */
-  html.iosapp body.in-app .side{padding-bottom:var(--vpcut,0px)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
   .grab{display:flex;justify-content:center;padding:9px 0 4px;cursor:grab;touch-action:none}
   .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
@@ -790,7 +788,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.10';
+const VERSION='0.3.11';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2273,13 +2271,14 @@ function centerLL(ll,z,anim=true){
 function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.lng],Math.min(17,Math.max(map.getZoom(),14)));}
 
 /* ================= iOS home-screen app: full height ================= */
-/* With the translucent status bar, iOS can lay a page that does not scroll out shorter than the screen.
-   Take the tallest of innerHeight, 100lvh and (when the gap looks like the status bar) the screen height. */
+/* With the translucent status bar, iOS makes the page no taller than its document and draws nothing below that.
+   The trip view's document is kept screen-tall in CSS (see AGENTS.md); here the trip view is sized to the tallest of
+   innerHeight, 100lvh and (when the gap looks like the status bar) the screen height. */
 const IOSAPP=(/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
 const probe=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;'+css;document.body.appendChild(e);return e;};
-const lvhP=probe('height:100lvh'),fxP=probe('bottom:0'),stP=probe('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)');
+const lvhP=probe('height:100lvh'),stP=probe('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)');
 const typingNow=()=>{const f=document.activeElement,vv=window.visualViewport;return !!f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&!!vv&&vv.height<innerHeight-80;};
-let appH=0,vpCut=0;
+let appH=0;
 function VH(){return appH||innerHeight;}
 function fitApp(){
   if(!IOSAPP)return;const r=document.documentElement;r.classList.add('iosapp');
@@ -2288,27 +2287,11 @@ function fitApp(){
   const st=parseFloat(getComputedStyle(stP).paddingTop)||0,g=fullH-innerHeight;
   const h=Math.max(innerHeight,lvhP.offsetHeight,st>0&&innerWidth===fullW&&g>0&&g<=100?fullH:0);
   appH=h;r.style.setProperty('--apph',h+'px');
-  vpCut=Math.max(0,h-fxP.offsetHeight);r.style.setProperty('--vpcut',vpCut+'px');
 }
 fitApp();new MutationObserver(()=>requestAnimationFrame(()=>dispatchEvent(new Event('resize')))).observe(document.body,{attributes:true,attributeFilter:['class']});
 if(window.visualViewport)visualViewport.addEventListener('resize',fitApp);
 addEventListener('pageshow',()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),600);
 addEventListener('scroll',()=>{if(IOSAPP&&scrollY&&document.body.classList.contains('in-app')&&!typingNow())scrollTo(0,0);},{passive:true});
-/* TEMPORARY: on-screen measurements in the iOS home-screen app, to see the real numbers on the phone. Tap to hide. */
-if(IOSAPP){
-  const P={vh:probe('height:100vh'),svh:probe('height:100svh'),dvh:probe('height:100dvh'),fx:fxP};
-  const box=document.createElement('div');box.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:auto';
-  let off=false;box.addEventListener('click',()=>{off=true;box.remove();});
-  const R=sel=>{const e=document.querySelector(sel);if(!e)return '-';const q=e.getBoundingClientRect();return Math.round(q.top)+'–'+Math.round(q.bottom);};
-  const show=()=>{if(off)return;
-    if(!box.isConnected)document.body.appendChild(box);const vv=window.visualViewport,cs=getComputedStyle(stP);
-    box.textContent=`${VERSION}  scr ${screen.width}×${screen.height}  dpr ${devicePixelRatio}
-inner ${innerWidth}×${innerHeight}  client ${document.documentElement.clientHeight}  vv ${vv?Math.round(vv.height)+' @'+Math.round(vv.offsetTop):'-'}
-vh ${P.vh.offsetHeight}  svh ${P.svh.offsetHeight}  lvh ${lvhP.offsetHeight}  dvh ${P.dvh.offsetHeight}  fixed ${P.fx.offsetHeight}
-safe ${cs.paddingTop}/${cs.paddingBottom}  appH ${appH}  cut ${vpCut}  scrollY ${scrollY}  doc ${document.documentElement.scrollHeight}  ${document.body.classList.contains('in-app')?'trip':'home'}
-body ${R('body')}  app ${R('#app')}  side ${R('#side')}  map ${R('#mapwrap')}`;};
-  setInterval(show,1000);
-}
 
 /* ================= bottom sheet (phones) ================= */
 const side=$('#side');let sheet='half';
@@ -2326,7 +2309,7 @@ function snapTo(dy,dt,moved){
   setSheet(st);
 }
 const sheetH=h=>side.style.setProperty('--sh',Math.min(sheetPx('full'),Math.max(120,h))+'px');
-/* the sheet top: a tap on a button still works; it only becomes a drag once the finger moves */
+/* only the sheet top moves the sheet (the list just scrolls); a tap on a button still works, it becomes a drag once the finger moves */
 side.addEventListener('pointerdown',e=>{
   if(!mob.matches||e.button>0||!e.target.closest('.grab,.side-head')||e.target.closest('input,textarea,select,[contenteditable]'))return;
   drag={y0:e.clientY,h0:sheetNow(),t0:performance.now(),moved:false,id:e.pointerId,tap:!!e.target.closest('.grab,.head-drag')&&!e.target.closest('button,a,label')};
@@ -2346,23 +2329,6 @@ function endDrag(e,ok){
 }
 side.addEventListener('pointerup',e=>endDrag(e,true));
 side.addEventListener('pointercancel',e=>endDrag(e,false));
-/* the list: pulling down from its top lowers the sheet; pushing up opens it until it is full, then it scrolls */
-let pull=null;
-panel.addEventListener('touchstart',e=>{
-  if(!mob.matches||e.touches.length>1||e.target.closest('.grip,input,textarea,select,[contenteditable]')){pull=null;return;}
-  const t=e.touches[0];pull={y0:t.clientY,x0:t.clientX,y:t.clientY,h0:sheetNow(),t0:performance.now(),mode:null};
-},{passive:true});
-panel.addEventListener('touchmove',e=>{
-  if(!pull||dnd)return;const t=e.touches[0],dy=pull.y0-t.clientY;pull.y=t.clientY;
-  if(!pull.mode){
-    if(Math.abs(t.clientX-pull.x0)>Math.abs(dy)){pull.mode='scroll';return;}
-    pull.mode=(dy<0&&panel.scrollTop<=0)||(dy>0&&sheet!=='full')?'sheet':'scroll';
-    if(pull.mode==='sheet'){pull.y0=t.clientY;side.classList.add('dragging');}
-  }
-  if(pull.mode==='sheet'){if(e.cancelable)e.preventDefault();sheetH(pull.h0+(pull.y0-t.clientY));}
-},{passive:false});
-const endPull=()=>{if(pull&&pull.mode==='sheet'){const d=pull;pull=null;snapTo(d.y0-d.y,performance.now()-d.t0,true);}else pull=null;};
-panel.addEventListener('touchend',endPull);panel.addEventListener('touchcancel',endPull);
 let rt,lastMob=mob.matches;
 addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
   fitApp();if($('#app').hidden||!map)return;setSheet(sheet);map.invalidateSize();
