@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="路书">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -538,6 +539,8 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   .side{position:absolute;left:0;right:0;bottom:0;height:var(--sh,50%);border-right:0;border-radius:16px 16px 0 0;box-shadow:0 -2px 20px rgba(10,20,30,.16);transition:height .32s cubic-bezier(.2,.8,.2,1)}
   .side.dragging{transition:none}
   html:has(body.in-app),body.in-app{background:var(--panel)}
+  /* iOS home-screen app: the page can come out shorter than the screen; lay the trip view out at the measured full height */
+  html.iosapp body.in-app .app{bottom:auto;height:var(--apph,100%)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
   .grab{display:flex;justify-content:center;padding:9px 0 4px;cursor:grab;touch-action:none}
   .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
@@ -548,8 +551,7 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:7px 12px}
-  .scroll{overscroll-behavior:contain;padding-bottom:18px}
-  .side>.tbar{flex:none;margin:0;padding:5px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--panel)}
+  .scroll{overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .qi,.fi,.facts-ed .qi,.paste{font-size:16px}
   .qi.h2{font-size:20px}
   .xbtn{width:34px;height:34px}
@@ -783,7 +785,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.7';
+const VERSION='0.3.8';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2265,9 +2267,44 @@ function centerLL(ll,z,anim=true){
 }
 function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.lng],Math.min(17,Math.max(map.getZoom(),14)));}
 
+/* ================= iOS home-screen app: full height ================= */
+/* With the translucent status bar, iOS can lay a page that does not scroll out shorter than the screen.
+   Take the tallest of innerHeight, 100lvh and (when the gap looks like the status bar) the screen height. */
+const IOSAPP=(/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
+const probe=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;'+css;document.body.appendChild(e);return e;};
+const lvhP=probe('height:100lvh'),stP=probe('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)');
+const typingNow=()=>{const f=document.activeElement,vv=window.visualViewport;return !!f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&!!vv&&vv.height<innerHeight-80;};
+let appH=0;
+function VH(){return appH||innerHeight;}
+function fitApp(){
+  if(!IOSAPP)return;const r=document.documentElement;r.classList.add('iosapp');
+  if(typingNow())return;
+  const por=innerHeight>innerWidth,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),fullW=por?b:a,fullH=por?a:b;
+  const st=parseFloat(getComputedStyle(stP).paddingTop)||0,g=fullH-innerHeight;
+  const h=Math.max(innerHeight,lvhP.offsetHeight,st>0&&innerWidth===fullW&&g>0&&g<=100?fullH:0);
+  appH=h;r.style.setProperty('--apph',h+'px');
+}
+fitApp();addEventListener('pageshow',()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),600);
+addEventListener('scroll',()=>{if(IOSAPP&&scrollY&&document.body.classList.contains('in-app')&&!typingNow())scrollTo(0,0);},{passive:true});
+/* TEMPORARY: on-screen measurements in the iOS home-screen app, to see the real numbers on the phone. Tap to hide. */
+if(IOSAPP){
+  const P={vh:probe('height:100vh'),svh:probe('height:100svh'),dvh:probe('height:100dvh'),fx:probe('bottom:0')};
+  const box=document.createElement('div');box.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:auto';
+  let off=false;box.addEventListener('click',()=>{off=true;box.remove();});
+  const R=sel=>{const e=document.querySelector(sel);if(!e)return '-';const q=e.getBoundingClientRect();return Math.round(q.top)+'–'+Math.round(q.bottom);};
+  const show=()=>{if(off)return;if(!document.body.classList.contains('in-app')){box.remove();return;}
+    if(!box.isConnected)document.body.appendChild(box);const vv=window.visualViewport,cs=getComputedStyle(stP);
+    box.textContent=`${VERSION}  scr ${screen.width}×${screen.height}  dpr ${devicePixelRatio}
+inner ${innerWidth}×${innerHeight}  client ${document.documentElement.clientHeight}  vv ${vv?Math.round(vv.height)+' @'+Math.round(vv.offsetTop):'-'}
+vh ${P.vh.offsetHeight}  svh ${P.svh.offsetHeight}  lvh ${lvhP.offsetHeight}  dvh ${P.dvh.offsetHeight}  fixed ${P.fx.offsetHeight}
+safe ${cs.paddingTop}/${cs.paddingBottom}  appH ${appH}  scrollY ${scrollY}
+body ${R('body')}  app ${R('#app')}  side ${R('#side')}  map ${R('#mapwrap')}`;};
+  setInterval(show,1000);
+}
+
 /* ================= bottom sheet (phones) ================= */
 const side=$('#side');let sheet='half';
-function sheetPx(st){const h=innerHeight;return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
+function sheetPx(st){const h=VH();return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
 const sheetNow=()=>side.getBoundingClientRect().height;
 function setSheet(st){sheet=st;if(!mob.matches){side.style.removeProperty('--sh');return;}side.style.setProperty('--sh',sheetPx(st)+'px');document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');}
 let drag=null;
@@ -2320,7 +2357,7 @@ const endPull=()=>{if(pull&&pull.mode==='sheet'){const d=pull;pull=null;snapTo(d
 panel.addEventListener('touchend',endPull);panel.addEventListener('touchcancel',endPull);
 let rt,lastMob=mob.matches;
 addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{
-  if($('#app').hidden||!map)return;setSheet(sheet);map.invalidateSize();
+  fitApp();if($('#app').hidden||!map)return;setSheet(sheet);map.invalidateSize();
   if(mob.matches!==lastMob){lastMob=mob.matches;placeAttr();renderMap();if(selected)centerOn(selected);else fitView(false);}
 },120);});
 
@@ -2361,7 +2398,7 @@ addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu();}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 $('#redo').onclick=redo;
 /* the toolbar sits under the map on wide screens and at the top of the bottom sheet on phones */
-function placeToolbar(){const tb=$('#tbar');if(mob.matches){if(tb.parentElement!==side)side.append(tb);}else if(tb.parentElement!==$('#mapwrap'))$('#mapwrap').append(tb);}
+function placeToolbar(){const tb=$('#tbar');if(mob.matches){const h=$('.side-head');if(tb.parentElement!==h)h.prepend(tb);}else if(tb.parentElement!==$('#mapwrap'))$('#mapwrap').append(tb);}
 placeToolbar();mob.addEventListener('change',placeToolbar);
 
 /* ================= share image ================= */
