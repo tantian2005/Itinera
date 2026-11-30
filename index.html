@@ -536,9 +536,10 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   body.in-app{position:fixed;inset:0;overscroll-behavior:none}
   .app{display:block}
   .mapwrap{position:absolute;inset:0}
-  .side{position:absolute;left:0;right:0;bottom:calc(-1 * var(--vgap,0px));height:calc(var(--sh,50%) + var(--vgap,0px));border-right:0;border-radius:16px 16px 0 0;box-shadow:0 -2px 20px rgba(10,20,30,.16);transition:height .32s cubic-bezier(.2,.8,.2,1)}
+  /* the sheet is placed by its top edge and runs 200px past the bottom of the page: iOS home-screen apps can end
+     the page above the bottom of the screen, and the list must keep going down to the real edge */
+  .side{position:absolute;left:0;right:0;top:calc(100% - var(--sh,50%));height:calc(var(--sh,50%) + 200px);border-right:0;border-radius:16px 16px 0 0;box-shadow:0 -2px 20px rgba(10,20,30,.16);transition:top .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1)}
   .side.dragging{transition:none}
-  .side::after{content:"";position:absolute;left:0;right:0;top:100%;height:50vh;background:var(--panel);pointer-events:none}
   html:has(body.in-app),body.in-app{background:var(--panel)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
   .grab{display:flex;justify-content:center;padding:9px 0 4px;cursor:grab;touch-action:none}
@@ -550,7 +551,7 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:7px 12px}
-  .scroll{overscroll-behavior:contain}
+  .scroll{overscroll-behavior:contain;padding-bottom:calc(200px + max(18px,env(safe-area-inset-bottom)))}
   .qi,.fi,.facts-ed .qi,.paste{font-size:16px}
   .qi.h2{font-size:20px}
   .xbtn{width:34px;height:34px}
@@ -784,7 +785,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.3';
+const VERSION='0.3.4';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2269,21 +2270,8 @@ function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.
 /* ================= bottom sheet (phones) ================= */
 const side=$('#side');let sheet='half';
 function sheetPx(st){const h=innerHeight;return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
-/* iOS home-screen apps can end the page above the bottom of the screen (by about the status bar's height);
-   measure that strip and let the sheet reach down over it */
-let vgap=0;
-function measureGap(){
-  let g=0;
-  const ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-  const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
-  if(ios&&standalone&&!(document.activeElement&&document.activeElement.matches('input,textarea'))){
-    const full=innerWidth>innerHeight?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
-    g=full-innerHeight;if(!(g>0&&g<120))g=0;
-  }
-  vgap=g;document.documentElement.style.setProperty('--vgap',g+'px');
-}
-const sheetNow=()=>side.getBoundingClientRect().height-vgap;
-function setSheet(st){sheet=st;if(!mob.matches){side.style.removeProperty('--sh');return;}measureGap();side.style.setProperty('--sh',sheetPx(st)+'px');document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');}
+const sheetNow=()=>$('#app').getBoundingClientRect().bottom-side.getBoundingClientRect().top;
+function setSheet(st){sheet=st;if(!mob.matches){side.style.removeProperty('--sh');return;}side.style.setProperty('--sh',sheetPx(st)+'px');document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');}
 let drag=null;
 function snapTo(dy,dt,moved){
   side.classList.remove('dragging');
