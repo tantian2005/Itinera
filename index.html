@@ -541,6 +541,11 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   html:has(body.in-app),body.in-app{background:var(--panel)}
   /* iOS home-screen app: the page can come out shorter than the screen; lay the trip view out at the measured full height */
   html.iosapp body.in-app .app{bottom:auto;height:var(--apph,100%)}
+  /* iOS keeps such a page short when the document cannot scroll (see Umlaut): leave it 1px of scroll */
+  html.iosapp:has(body.in-app){height:100%}
+  html.iosapp body.in-app{position:relative;inset:auto;overflow:visible;height:calc(100% + 1px)}
+  /* if iOS still stops drawing above the screen bottom, end the list there instead of cutting it off */
+  html.iosapp body.in-app .side{padding-bottom:var(--vpcut,0px)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
   .grab{display:flex;justify-content:center;padding:9px 0 4px;cursor:grab;touch-action:none}
   .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
@@ -785,7 +790,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.8';
+const VERSION='0.3.9';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2272,9 +2277,9 @@ function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.
    Take the tallest of innerHeight, 100lvh and (when the gap looks like the status bar) the screen height. */
 const IOSAPP=(/iPhone|iPod|iPad/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1))&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches);
 const probe=css=>{const e=document.createElement('div');e.style.cssText='position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;'+css;document.body.appendChild(e);return e;};
-const lvhP=probe('height:100lvh'),stP=probe('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)');
+const lvhP=probe('height:100lvh'),fxP=probe('bottom:0'),stP=probe('padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)');
 const typingNow=()=>{const f=document.activeElement,vv=window.visualViewport;return !!f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&!!vv&&vv.height<innerHeight-80;};
-let appH=0;
+let appH=0,vpCut=0;
 function VH(){return appH||innerHeight;}
 function fitApp(){
   if(!IOSAPP)return;const r=document.documentElement;r.classList.add('iosapp');
@@ -2283,21 +2288,22 @@ function fitApp(){
   const st=parseFloat(getComputedStyle(stP).paddingTop)||0,g=fullH-innerHeight;
   const h=Math.max(innerHeight,lvhP.offsetHeight,st>0&&innerWidth===fullW&&g>0&&g<=100?fullH:0);
   appH=h;r.style.setProperty('--apph',h+'px');
+  vpCut=Math.max(0,h-fxP.offsetHeight);r.style.setProperty('--vpcut',vpCut+'px');
 }
 fitApp();addEventListener('pageshow',()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),600);
 addEventListener('scroll',()=>{if(IOSAPP&&scrollY&&document.body.classList.contains('in-app')&&!typingNow())scrollTo(0,0);},{passive:true});
 /* TEMPORARY: on-screen measurements in the iOS home-screen app, to see the real numbers on the phone. Tap to hide. */
 if(IOSAPP){
-  const P={vh:probe('height:100vh'),svh:probe('height:100svh'),dvh:probe('height:100dvh'),fx:probe('bottom:0')};
+  const P={vh:probe('height:100vh'),svh:probe('height:100svh'),dvh:probe('height:100dvh'),fx:fxP};
   const box=document.createElement('div');box.style.cssText='position:fixed;z-index:99999;left:8px;right:8px;top:calc(env(safe-area-inset-top,0px) + 64px);padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:auto';
   let off=false;box.addEventListener('click',()=>{off=true;box.remove();});
   const R=sel=>{const e=document.querySelector(sel);if(!e)return '-';const q=e.getBoundingClientRect();return Math.round(q.top)+'–'+Math.round(q.bottom);};
-  const show=()=>{if(off)return;if(!document.body.classList.contains('in-app')){box.remove();return;}
+  const show=()=>{if(off)return;
     if(!box.isConnected)document.body.appendChild(box);const vv=window.visualViewport,cs=getComputedStyle(stP);
     box.textContent=`${VERSION}  scr ${screen.width}×${screen.height}  dpr ${devicePixelRatio}
 inner ${innerWidth}×${innerHeight}  client ${document.documentElement.clientHeight}  vv ${vv?Math.round(vv.height)+' @'+Math.round(vv.offsetTop):'-'}
 vh ${P.vh.offsetHeight}  svh ${P.svh.offsetHeight}  lvh ${lvhP.offsetHeight}  dvh ${P.dvh.offsetHeight}  fixed ${P.fx.offsetHeight}
-safe ${cs.paddingTop}/${cs.paddingBottom}  appH ${appH}  scrollY ${scrollY}
+safe ${cs.paddingTop}/${cs.paddingBottom}  appH ${appH}  cut ${vpCut}  scrollY ${scrollY}  doc ${document.documentElement.scrollHeight}  ${document.body.classList.contains('in-app')?'trip':'home'}
 body ${R('body')}  app ${R('#app')}  side ${R('#side')}  map ${R('#mapwrap')}`;};
   setInterval(show,1000);
 }
