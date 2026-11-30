@@ -60,6 +60,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Chinese and English, light and dark.
 - On a computer you can drag the edge of the side panel to change its width.
 - On a phone the map fills the screen and the itinerary sits in a bottom sheet you can drag.
+- It can be installed on a phone or computer. Saved trips open without a connection, but the base map and place search need one.
 
 ## Run it locally
 

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#F2F3EF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#12171D" media="(prefers-color-scheme: dark)">
 <title>路书 Itinera</title>
@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="路书">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -131,7 +132,7 @@ h1.brand{margin:0;font-size:22px}
 .sec-h{font-size:16px;margin:0 0 10px}
 .samples{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sample{appearance:none;display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
-.sample:hover{border-color:var(--accent);transform:translateY(-2px)}
+@media (hover:hover){.sample:hover{border-color:var(--accent);transform:translateY(-2px)}}
 .sample svg{display:block;width:100%;height:auto;aspect-ratio:16/10;background:var(--field);border-bottom:1px solid var(--line)}
 .sample .st{padding:10px 12px 12px;min-width:0}
 .sample b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14.5px;line-height:1.35;overflow:hidden}
@@ -563,6 +564,25 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   .drag-hint{bottom:calc(var(--sh,50%) + 12px)}
   button,.btn,.chip{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 }
+/* ---------- touch: no page zoom, pressed feedback, bigger hit areas, no long-press menus ---------- */
+html{touch-action:pan-x pan-y}
+body{-webkit-tap-highlight-color:transparent}
+button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.grip,.md-pick,.leaflet-marker-icon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.btn:active:not(:disabled),.chip:active,.ibtn:active,.xbtn:active,.info:active,.homefab:active,.cg button:active{transform:scale(.95)}
+.tbar button:active:not(:disabled),.ms-item:active,.trip:active,.menu button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.sample:active{transform:scale(.98)}
+.btn,.chip,.ibtn,.xbtn,.info,.homefab,.cg button,.sample{transition:transform .1s,background-color .15s,border-color .15s}
+@media (pointer:coarse){
+  button,a,label,input,textarea,select,[role="button"]{touch-action:manipulation}
+  /* at least 44px to hit, even where the visible control is smaller */
+  .info,.ibtn,.xbtn,.grip,.md-pick,.st-time.ed .tpick{position:relative}
+  .info::before,.ibtn::before,.xbtn::before,.grip::before{content:"";position:absolute;inset:-8px;border-radius:inherit}
+  .info{width:24px;height:24px}
+  .ibtn{width:38px;height:38px}
+  .grip{opacity:.7}
+  .md-pick{padding:8px 5px 8px 7px}
+  .tbar button{min-height:44px}
+}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -761,7 +781,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.1';
+const VERSION='0.3.2';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2487,6 +2507,16 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;
+/* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
+$('#side').addEventListener('focusin',e=>{
+  if(!mob.matches||sheet==='full')return;
+  const t=e.target;if(!t.matches('input:not([type=checkbox]):not([type=file]),textarea'))return;
+  setSheet('full');setTimeout(()=>t.scrollIntoView({block:'center',behavior:'smooth'}),340);
+});
+/* Safari ignores user-scalable=no, so stop its pinch gestures on the page too (the map handles its own) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+/* offline start and install: network first, cached copy when offline */
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 <script type="application/json" id="sample-zh">{"version":1,"title":"京都和大阪 3 日（示例）","dateRange":"4.10–4.12","places":{"hnd":{"name":"羽田机场","nameLocal":"Haneda Airport","lat":35.5494,"lng":139.7798,"approx":false,"kind":"transport","desc":"","facts":[]},"kix":{"name":"关西国际机场","nameLocal":"Kansai International Airport","lat":34.432,"lng":135.2304,"approx":false,"kind":"transport","desc":"在 1 号航站楼买 ICOCA 卡","facts":[["去京都","JR Haruka 特急，约 75 分钟"]]},"hotel":{"name":"京都站附近的酒店","lat":34.9872,"lng":135.7605,"approx":true,"kind":"hotel","desc":"住 2 晚，示例里的住处","facts":[["入住","4.10–4.12"]]},"inari":{"name":"伏见稻荷大社","nameLocal":"伏見稲荷大社","lat":34.9671,"lng":135.7727,"approx":false,"kind":"sight","desc":"千本鸟居，早上人少","facts":[["开放","全天"],["门票","免费"]],"link":"https://inari.jp"},"nishiki":{"name":"锦市场","nameLocal":"錦市場","lat":35.005,"lng":135.7649,"approx":false,"kind":"food","desc":"边走边吃当午饭","facts":[["营业","大多 10:00–17:00"]]},"kiyomizu":{"name":"清水寺","nameLocal":"清水寺","lat":34.9949,"lng":135.785,"approx":false,"kind":"sight","desc":"清水舞台","facts":[["门票","500 日元"],["开放","06:00–18:00"]],"link":"https://www.kiyomizudera.or.jp"},"yasaka":{"name":"八坂神社","nameLocal":"八坂神社","lat":35.0037,"lng":135.7785,"approx":false,"kind":"sight","desc":"","facts":[]},"gion":{"name":"祇园花见小路","nameLocal":"花見小路通","lat":35.0025,"lng":135.7751,"approx":true,"kind":"sight","desc":"傍晚散步，附近吃晚饭","facts":[]},"bamboo":{"name":"岚山竹林小径","nameLocal":"竹林の小径","lat":35.017,"lng":135.6713,"approx":false,"kind":"sight","desc":"8 点前人最少","facts":[]},"togetsukyo":{"name":"渡月桥","nameLocal":"渡月橋","lat":35.0129,"lng":135.6778,"approx":false,"kind":"sight","desc":"","facts":[]},"osaka_castle":{"name":"大阪城","nameLocal":"大阪城","lat":34.6873,"lng":135.5262,"approx":false,"kind":"sight","desc":"天守阁里是博物馆","facts":[["门票","1200 日元"],["开放","09:00–17:00"]],"link":"https://www.osakacastle.net"},"dotonbori":{"name":"道顿堀","nameLocal":"道頓堀","lat":34.6687,"lng":135.5013,"approx":false,"kind":"food","desc":"章鱼烧、大阪烧","facts":[]},"nara":{"name":"奈良公园","nameLocal":"奈良公園","lat":34.6851,"lng":135.843,"approx":false,"kind":"backup","desc":"下雨或时间多出来时的半日备选","facts":[]},"kinkakuji":{"name":"金阁寺","nameLocal":"金閣寺","lat":35.0394,"lng":135.7292,"approx":false,"kind":"backup","desc":"","facts":[["门票","500 日元"]]}},"days":[{"date":"4.10","weekday":"周五","title":"飞到关西","notes":"晚饭在京都站附近吃。","stops":[{"place":"hnd","time":"","end":"15:30","mode":"flight","leg":"15:30–16:45 航班 羽田–关西"},{"place":"kix","time":"16:45","end":"17:15","mode":"train","leg":"17:15–18:30 JR Haruka 特急到京都站；18:30–18:40 步行"},{"place":"hotel","time":"18:40","end":"","leg":""}]},{"date":"4.11","weekday":"周六","title":"东山一日","notes":"06:45 起床，早饭在便利店买。","stops":[{"place":"hotel","time":"","end":"07:30","mode":"train","leg":"07:30–07:40 JR 奈良线 京都–稻荷"},{"place":"inari","time":"07:45","end":"09:45","mode":"train","leg":"09:50–10:05 京阪本线 伏见稻荷–祇园四条；10:05–10:15 步行"},{"place":"nishiki","time":"10:15","end":"11:45","mode":"walk","leg":"11:45–12:15 步行经四条通"},{"place":"kiyomizu","time":"12:15","end":"14:30","mode":"walk","leg":"14:30–15:00 步行下山，经二年坂、三年坂"},{"place":"yasaka","time":"15:00","end":"15:40","mode":"walk","leg":"15:40–15:50 步行"},{"place":"gion","time":"15:50","end":"18:40","mode":"bus","leg":"18:40–19:05 206 路巴士回京都站"},{"place":"hotel","time":"19:10","end":"","leg":""}]},{"date":"4.12","weekday":"周日","title":"岚山和大阪","notes":"退房时用宅急便把箱子直接送到关西机场。","stops":[{"place":"hotel","time":"","end":"06:50","mode":"train","leg":"06:50–07:05 JR 嵯峨野线 京都–嵯峨岚山；07:05–07:20 步行"},{"place":"bamboo","time":"07:20","end":"08:30","mode":"walk","leg":"08:30–08:40 步行"},{"place":"togetsukyo","time":"08:40","end":"09:40","mode":"train","leg":"09:50–10:05 JR 嵯峨岚山–京都；10:15–10:45 JR 新快速 京都–大阪；10:50–11:05 地铁到森之宫"},{"place":"osaka_castle","time":"11:10","end":"13:30","mode":"subway","leg":"13:40–14:00 地铁到难波"},{"place":"dotonbori","time":"14:00","end":"17:30","mode":"train","leg":"17:45–18:25 南海 Rapi:t 难波–关西机场"},{"place":"kix","time":"18:25","end":"20:30","mode":"flight","leg":"20:30–21:45 航班 关西–羽田"},{"place":"hnd","time":"21:45","end":"","leg":""}]}],"backups":["nara","kinkakuji"]}</script>
 <script type="application/json" id="sample-en">{"version":1,"title":"Kyoto and Osaka in 3 days (sample)","dateRange":"4.10–4.12","places":{"hnd":{"name":"Haneda Airport","nameLocal":"羽田空港","lat":35.5494,"lng":139.7798,"approx":false,"kind":"transport","desc":"","facts":[]},"kix":{"name":"Kansai International Airport","nameLocal":"関西国際空港","lat":34.432,"lng":135.2304,"approx":false,"kind":"transport","desc":"Buy an ICOCA card in Terminal 1","facts":[["To Kyoto","JR Haruka express, about 75 minutes"]]},"hotel":{"name":"Hotel near Kyoto Station","lat":34.9872,"lng":135.7605,"approx":true,"kind":"hotel","desc":"2 nights, the sample's place to stay","facts":[["Stay","4.10–4.12"]]},"inari":{"name":"Fushimi Inari Taisha","nameLocal":"伏見稲荷大社","lat":34.9671,"lng":135.7727,"approx":false,"kind":"sight","desc":"Thousands of torii gates, quiet early in the morning","facts":[["Hours","Always open"],["Entry","Free"]],"link":"https://inari.jp"},"nishiki":{"name":"Nishiki Market","nameLocal":"錦市場","lat":35.005,"lng":135.7649,"approx":false,"kind":"food","desc":"Street food for lunch","facts":[["Hours","Most stalls 10:00–17:00"]]},"kiyomizu":{"name":"Kiyomizu-dera","nameLocal":"清水寺","lat":34.9949,"lng":135.785,"approx":false,"kind":"sight","desc":"The wooden stage","facts":[["Entry","500 yen"],["Hours","06:00–18:00"]],"link":"https://www.kiyomizudera.or.jp"},"yasaka":{"name":"Yasaka Shrine","nameLocal":"八坂神社","lat":35.0037,"lng":135.7785,"approx":false,"kind":"sight","desc":"","facts":[]},"gion":{"name":"Hanamikoji, Gion","nameLocal":"花見小路通","lat":35.0025,"lng":135.7751,"approx":true,"kind":"sight","desc":"Evening walk, dinner nearby","facts":[]},"bamboo":{"name":"Arashiyama Bamboo Grove","nameLocal":"竹林の小径","lat":35.017,"lng":135.6713,"approx":false,"kind":"sight","desc":"Fewest people before 8:00","facts":[]},"togetsukyo":{"name":"Togetsukyo Bridge","nameLocal":"渡月橋","lat":35.0129,"lng":135.6778,"approx":false,"kind":"sight","desc":"","facts":[]},"osaka_castle":{"name":"Osaka Castle","nameLocal":"大阪城","lat":34.6873,"lng":135.5262,"approx":false,"kind":"sight","desc":"The main tower is a museum","facts":[["Entry","1200 yen"],["Hours","09:00–17:00"]],"link":"https://www.osakacastle.net"},"dotonbori":{"name":"Dotonbori","nameLocal":"道頓堀","lat":34.6687,"lng":135.5013,"approx":false,"kind":"food","desc":"Takoyaki and okonomiyaki","facts":[]},"nara":{"name":"Nara Park","nameLocal":"奈良公園","lat":34.6851,"lng":135.843,"approx":false,"kind":"backup","desc":"Half-day option for rain or spare time","facts":[]},"kinkakuji":{"name":"Kinkaku-ji","nameLocal":"金閣寺","lat":35.0394,"lng":135.7292,"approx":false,"kind":"backup","desc":"","facts":[["Entry","500 yen"]]}},"days":[{"date":"4.10","weekday":"Fri","title":"Fly to Kansai","notes":"Dinner near Kyoto Station.","stops":[{"place":"hnd","time":"","end":"15:30","mode":"flight","leg":"15:30–16:45 flight Haneda–Kansai"},{"place":"kix","time":"16:45","end":"17:15","mode":"train","leg":"17:15–18:30 JR Haruka express to Kyoto Station; 18:30–18:40 walk"},{"place":"hotel","time":"18:40","end":"","leg":""}]},{"date":"4.11","weekday":"Sat","title":"A day in Higashiyama","notes":"Up at 06:45, breakfast from a convenience store.","stops":[{"place":"hotel","time":"","end":"07:30","mode":"train","leg":"07:30–07:40 JR Nara Line Kyoto–Inari"},{"place":"inari","time":"07:45","end":"09:45","mode":"train","leg":"09:50–10:05 Keihan Line Fushimi-Inari–Gion-Shijo; 10:05–10:15 walk"},{"place":"nishiki","time":"10:15","end":"11:45","mode":"walk","leg":"11:45–12:15 walk along Shijo-dori"},{"place":"kiyomizu","time":"12:15","end":"14:30","mode":"walk","leg":"14:30–15:00 walk down through Ninenzaka and Sannenzaka"},{"place":"yasaka","time":"15:00","end":"15:40","mode":"walk","leg":"15:40–15:50 walk"},{"place":"gion","time":"15:50","end":"18:40","mode":"bus","leg":"18:40–19:05 bus 206 to Kyoto Station"},{"place":"hotel","time":"19:10","end":"","leg":""}]},{"date":"4.12","weekday":"Sun","title":"Arashiyama and Osaka","notes":"At check-out, send the suitcase straight to Kansai Airport with a luggage delivery service.","stops":[{"place":"hotel","time":"","end":"06:50","mode":"train","leg":"06:50–07:05 JR Sagano Line Kyoto–Saga-Arashiyama; 07:05–07:20 walk"},{"place":"bamboo","time":"07:20","end":"08:30","mode":"walk","leg":"08:30–08:40 walk"},{"place":"togetsukyo","time":"08:40","end":"09:40","mode":"train","leg":"09:50–10:05 JR Saga-Arashiyama–Kyoto; 10:15–10:45 JR Special Rapid Kyoto–Osaka; 10:50–11:05 metro to Morinomiya"},{"place":"osaka_castle","time":"11:10","end":"13:30","mode":"subway","leg":"13:40–14:00 metro to Namba"},{"place":"dotonbori","time":"14:00","end":"17:30","mode":"train","leg":"17:45–18:25 Nankai Rapi:t Namba–Kansai Airport"},{"place":"kix","time":"18:25","end":"20:30","mode":"flight","leg":"20:30–21:45 flight Kansai–Haneda"},{"place":"hnd","time":"21:45","end":"","leg":""}]}],"backups":["nara","kinkakuji"]}</script>
