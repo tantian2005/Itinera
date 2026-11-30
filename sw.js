@@ -1,5 +1,5 @@
 /* Offline start: network first (always fresh online), cached copy when offline. Map tiles and search are not cached. */
-var CACHE = 'itinera-v1';
+var CACHE = 'itinera-v2';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
