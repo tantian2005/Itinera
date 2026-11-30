@@ -536,9 +536,7 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   body.in-app{position:fixed;inset:0;overscroll-behavior:none}
   .app{display:block}
   .mapwrap{position:absolute;inset:0}
-  /* the sheet is placed by its top edge and runs 200px past the bottom of the page: iOS home-screen apps can end
-     the page above the bottom of the screen, and the list must keep going down to the real edge */
-  .side{position:absolute;left:0;right:0;top:calc(100% - var(--sh,50%));height:calc(var(--sh,50%) + 200px);border-right:0;border-radius:16px 16px 0 0;box-shadow:0 -2px 20px rgba(10,20,30,.16);transition:top .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1)}
+  .side{position:absolute;left:0;right:0;bottom:0;height:var(--sh,50%);border-right:0;border-radius:16px 16px 0 0;box-shadow:0 -2px 20px rgba(10,20,30,.16);transition:height .32s cubic-bezier(.2,.8,.2,1)}
   .side.dragging{transition:none}
   html:has(body.in-app),body.in-app{background:var(--panel)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
@@ -551,7 +549,8 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:none;padding:7px 12px}
-  .scroll{overscroll-behavior:contain;padding-bottom:calc(200px + max(18px,env(safe-area-inset-bottom)))}
+  .scroll{overscroll-behavior:contain;padding-bottom:18px}
+  .side>.tbar{flex:none;margin:0;padding:5px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border-top:1px solid var(--line);background:var(--panel)}
   .qi,.fi,.facts-ed .qi,.paste{font-size:16px}
   .qi.h2{font-size:20px}
   .xbtn{width:34px;height:34px}
@@ -785,7 +784,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.4';
+const VERSION='0.3.5';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2270,7 +2269,7 @@ function centerOn(id){const p=T.places[id];if(!map||!p)return;centerLL([p.lat,p.
 /* ================= bottom sheet (phones) ================= */
 const side=$('#side');let sheet='half';
 function sheetPx(st){const h=innerHeight;return st==='peek'?Math.max(150,Math.round(h*.27)):st==='full'?h-64:Math.round(h*.5);}
-const sheetNow=()=>$('#app').getBoundingClientRect().bottom-side.getBoundingClientRect().top;
+const sheetNow=()=>side.getBoundingClientRect().height;
 function setSheet(st){sheet=st;if(!mob.matches){side.style.removeProperty('--sh');return;}side.style.setProperty('--sh',sheetPx(st)+'px');document.documentElement.style.setProperty('--sh',sheetPx(st)+'px');}
 let drag=null;
 function snapTo(dy,dt,moved){
@@ -2363,7 +2362,7 @@ addEventListener('click',e=>{if(menuEl&&!menuEl.contains(e.target))closeMenu();}
 addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu();});
 $('#redo').onclick=redo;
 /* the toolbar sits under the map on wide screens and at the top of the bottom sheet on phones */
-function placeToolbar(){const tb=$('#tbar');if(mob.matches){const h=$('.side-head');if(tb.parentElement!==h)h.prepend(tb);}else if(tb.parentElement!==$('#mapwrap'))$('#mapwrap').append(tb);}
+function placeToolbar(){const tb=$('#tbar');if(mob.matches){if(tb.parentElement!==side)side.append(tb);}else if(tb.parentElement!==$('#mapwrap'))$('#mapwrap').append(tb);}
 placeToolbar();mob.addEventListener('change',placeToolbar);
 
 /* ================= share image ================= */
@@ -2543,6 +2542,26 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;
+/* iOS home-screen apps: once the keyboard has been up, the page can stay about 60px short (and cut off) until the
+   app is relaunched. Hiding and showing the full-screen layer for one reflow brings back the full height. */
+(()=>{
+  const ios=/iP(hone|od|ad)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  if(!ios||!(navigator.standalone||matchMedia('(display-mode: standalone)').matches))return;
+  const tall={};const key=()=>innerWidth>innerHeight?'l':'p';
+  const typing=()=>document.activeElement&&document.activeElement.matches('input,textarea,[contenteditable]');
+  const note=()=>{if(!typing())tall[key()]=Math.max(tall[key()]||0,innerHeight);};
+  note();addEventListener('resize',note);
+  function heal(){
+    if(typing()||(tall[key()]||0)-innerHeight<=4)return;
+    const app=$('#app'),el=app.hidden?document.body:app,pt=panel.scrollTop,y=scrollY;
+    el.style.display='none';void el.offsetHeight;el.style.display='';
+    panel.scrollTop=pt;scrollTo(0,y);
+    if(!app.hidden&&map){setSheet(sheet);map.invalidateSize();}
+  }
+  document.addEventListener('focusout',e=>{if(e.target.matches('input,textarea,[contenteditable]'))setTimeout(heal,140);});
+  if(window.visualViewport){let t;visualViewport.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(heal,200);});}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(heal,140);});
+})();
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
   if(!mob.matches||sheet==='full')return;
