@@ -541,9 +541,9 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
   html:has(body.in-app),body.in-app{background:var(--panel)}
   /* iOS home-screen app: the page can come out shorter than the screen; lay the trip view out at the measured full height */
   html.iosapp body.in-app .app{bottom:auto;height:var(--apph,100%)}
-  /* iOS keeps such a page short when the document cannot scroll (see Umlaut): leave it 1px of scroll */
-  html.iosapp:has(body.in-app){height:100%}
-  html.iosapp body.in-app{position:relative;inset:auto;overflow:visible;height:calc(100% + 1px)}
+  /* iOS sizes such a page no taller than its document (813 tall document → 813 tall page), and draws nothing
+     below that. So the document must be as tall as the screen (100lvh), plus 1px so it can scroll (see Umlaut). */
+  html.iosapp body.in-app{position:relative;inset:auto;overflow:visible;height:calc(100vh + 1px);height:calc(100lvh + 1px)}
   /* if iOS still stops drawing above the screen bottom, end the list there instead of cutting it off */
   html.iosapp body.in-app .side{padding-bottom:var(--vpcut,0px)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
@@ -790,7 +790,7 @@ Guide:
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 'use strict';
-const VERSION='0.3.9';
+const VERSION='0.3.10';
 /* ================= helpers ================= */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2290,7 +2290,9 @@ function fitApp(){
   appH=h;r.style.setProperty('--apph',h+'px');
   vpCut=Math.max(0,h-fxP.offsetHeight);r.style.setProperty('--vpcut',vpCut+'px');
 }
-fitApp();addEventListener('pageshow',()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),600);
+fitApp();new MutationObserver(()=>requestAnimationFrame(()=>dispatchEvent(new Event('resize')))).observe(document.body,{attributes:true,attributeFilter:['class']});
+if(window.visualViewport)visualViewport.addEventListener('resize',fitApp);
+addEventListener('pageshow',()=>dispatchEvent(new Event('resize')));setTimeout(()=>dispatchEvent(new Event('resize')),600);
 addEventListener('scroll',()=>{if(IOSAPP&&scrollY&&document.body.classList.contains('in-app')&&!typingNow())scrollTo(0,0);},{passive:true});
 /* TEMPORARY: on-screen measurements in the iOS home-screen app, to see the real numbers on the phone. Tap to hide. */
 if(IOSAPP){
