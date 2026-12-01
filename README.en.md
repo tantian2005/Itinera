@@ -12,7 +12,7 @@ There are no accounts and no server. Your trips are kept in your own browser, an
 
 1. On the start page, press **Copy prompt** and send the prompt to ChatGPT, Claude or another AI together with your travel guide.
 2. Paste the AI's reply, upload the .json file it made, or drop the file on the page.
-3. Fix what the checks at the top point out, edit and reorder as you like, then share an image or export the JSON.
+3. Fix what the checks at the top point out, edit and reorder as you like, then share an image or back up the JSON.
 
 To see what it looks like first, open one of the samples on the start page: Kyoto and Osaka, or Chengdu.
 
@@ -37,20 +37,26 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 
 **Map**
 - Curved routes, with dashed lines for long trips and flights and arrows showing the direction.
-- Street and satellite base maps, your location, a scale bar, and place names next to markers when you zoom in.
-- A search box on the map finds places, and also accepts coordinates or a link from Google Maps, Amap or Baidu Maps.
+- Three base maps: Clear (default, OpenStreetMap France, with plenty of street and shop detail up close), Streets (Esri) and Satellite. A scale bar, and place names next to markers when you zoom in.
+- Sights and food are numbered 1, 2, 3… in each day's order; stays show a bed and transport a ring. The numbers in the list and on the map match.
+- A search box on the map finds places by their Chinese, English or local name, and also accepts coordinates or a link from Google Maps, Amap or Baidu Maps.
+- From a place, open Google Maps by its Chinese, English or local name, or get directions there.
 - Mainland China uses WGS-84 coordinates throughout. Links from Amap, Baidu or Google's China map are converted from GCJ-02 or BD-09, and places in China can be opened in Amap.
 - Right-click the map (long-press on a phone) to add a place right there.
 
 **Timeline**
 - Each stop shows when you arrive and leave.
 - Between stops, the transport is shown with an icon for each leg and its times.
-- The transport mode can be chosen by hand. Otherwise it is read from the text, or guessed from the speed.
+- Transport can be walk, bike, metro, bus, tram, train, car, boat or flight, chosen by hand. Otherwise it is read from the text, or the speed tells walking, a vehicle or a flight.
+- Legs without times get an estimated travel time, and each leg links to its directions (Amap in mainland China).
+- Each stop has its own note, so the same place visited twice can have different notes.
+- During the trip, the itinerary opens on today.
 
 **Editing**
-- Everything is edited in place, with no pop-ups.
+- Everything is edited in place, with no pop-ups. Opening a stop shows that visit, where you can change its times and note or move it to another day.
 - Drag the handles to reorder stops, also from one day to another.
-- The toolbar has undo, redo, add place and move places.
+- Each day ends with **Add a place**, grouped as stay, sights and food, plus a new place. A new stop goes before the day's return to the stay.
+- Toolbar: Undo, Redo, Add, Move, Connect, Share, Backup. **Connect**: pick a day, then click places on the map in order to add them to it.
 
 **Sharing**
 - **Share image** makes one long image with the map on top and the timeline below.
@@ -72,7 +78,7 @@ python -m http.server 8000
 
 Then open <http://localhost:8000/>. The map and Leaflet need an internet connection.
 
-You can also open `index.html` directly. OpenStreetMap does not serve tiles to pages opened from a file, so the page switches to Esri's street map.
+You can also open `index.html` directly. If the base map does not load, the page switches to Esri's street map.
 
 ## Deploy
 
@@ -107,11 +113,12 @@ Publish the repository root on any static host. This project uses GitHub Pages f
 | `approx` | whether the coordinates are only approximate |
 | `time` / `end` | when you arrive and when you leave |
 | `leg` | how to get to the next stop; separate several legs with `;` and start each with its times |
-| `mode` | main way to the next stop: `walk`, `subway`, `bus`, `train`, `car`, `boat` or `flight`; optional |
-| `nameLocal`, `link` | local name or address, and website; optional |
+| `mode` | main way to the next stop: `walk`, `bike`, `subway`, `bus`, `tram`, `train`, `car`, `boat` or `flight`; optional |
+| `note` | a note for this stop; optional |
+| `nameLocal`, `nameEn`, `nameZh`, `link` | name in the local language (or address), English name, Chinese name, and website; optional |
 
 ## Data sources
 
-- Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; Esri World Street Map when the page is opened from a file; satellite images from Esri World Imagery
-- Place search: [Photon](https://photon.komoot.io) (OpenStreetMap data), with Nominatim as a fallback
+- Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by [OpenStreetMap France](https://www.openstreetmap.fr); Streets is Esri World Street Map; satellite images from Esri World Imagery
+- Place search: [Photon](https://photon.komoot.io) and Nominatim (OpenStreetMap data)
 - Map library: [Leaflet](https://leafletjs.com)
