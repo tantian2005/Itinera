@@ -63,6 +63,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - On a phone you can send it straight from the share sheet; on a computer it saves as a PNG.
 
 **Other**
+- The start page has two tabs, Import and Gallery. Gallery shows your trips and the samples, each card with a small map of its route. On a phone the tabs sit in a bottom bar, and you can swipe between them.
 - Chinese and English, light and dark.
 - On a computer you can drag the edge of the side panel to change its width.
 - On a phone the map fills the screen and the itinerary sits in a bottom sheet you can drag.
