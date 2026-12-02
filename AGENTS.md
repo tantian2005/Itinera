@@ -8,7 +8,8 @@
 - 用户说发布时才提交和推送，发布前先说版本号。
 - 每次发布：改 `index.html` 里的 `VERSION` 和 `sw.js` 里的 `CACHE`，提交 `Itinera x.y.z`，打标签 `vx.y.z`，推送后在线上核对版本号。
 - 提交用 GitHub 的 noreply 邮箱，不要用用户的私人邮箱。
-- `docs/` 不提交（已在 `.gitignore`）。示例行程必须是虚构的。
+- `docs/` 不提交（已在 `.gitignore`）。官方攻略不能用用户自己的行程。
+- 官方攻略在 `index.html` 末尾的 `<script type="application/json" id="guide-…-zh/en">` 里，每份攻略中英各一份，`SAMPLES` 里登记。改坐标前先用 Nominatim 核对，改完后确认导入后没有检查问题。
 - 界面文案尽量少：不加说明文字和口号，保留无障碍标签。
 
 ## 数据约定

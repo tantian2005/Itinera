@@ -14,7 +14,7 @@ There are no accounts and no server. Your trips are kept in your own browser, an
 2. Paste the AI's reply, upload the .json file it made, or drop the file on the page.
 3. Fix what the checks at the top point out, edit and reorder as you like, then share an image or back up the JSON.
 
-To see what it looks like first, open one of the samples on the start page: Kyoto and Osaka, or Chengdu.
+To see what it looks like first, open one of the official guides in Gallery: Paris in 3 days, Chengdu in 5, Switzerland in 7 or Japan in 14. Each one flies in and out of the same airport.
 
 ## Features
 
@@ -63,7 +63,9 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - On a phone you can send it straight from the share sheet; on a computer it saves as a PNG.
 
 **Other**
-- The start page has two tabs, Import and Gallery. Gallery shows your trips and the samples, each card with a small map of its route. On a phone the tabs sit in a bottom bar, and you can swipe between them.
+- The start page has two tabs, Import and Gallery. Gallery shows your trips and the official guides, each card with a small map of its route. On a phone the tabs sit in a bottom bar, and you can swipe between them.
+- **Transfer** backs up all your trips to one file (on a phone you can send it straight to another device), and opening that file on the other device restores them all.
+- Deleting a trip asks first.
 - Chinese and English, light and dark.
 - On a computer you can drag the edge of the side panel to change its width.
 - On a phone the map fills the screen and the itinerary sits in a bottom sheet you can drag.
