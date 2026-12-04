@@ -67,7 +67,7 @@ function run(W){
       [{date:'1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'h',time:'',leg:''}]},
        {date:'2',weekday:'',title:'',notes:'10:00–11:00 坐火车去巴黎',stops:[{place:'a',time:'',leg:'10:00–10:30 巴士 1 路'},{place:'b',time:'',leg:'10:00–10:30 巴士 1 路'}]}]);
     I.T=t;W.derive();W.computeIssues();const m=I.issues.map(x=>x.msg).join(' | ');
-    ok(I.issues.some(x=>x.fix&&x.di===1&&/住处|stay/.test(x.msg)),'没有从住处出发，可一键修复',m);
+    ok(I.issues.some(x=>x.fix&&x.di===1&&/住处|stay|start at/.test(x.msg)),'没有从住处出发，可一键修复',m);
     ok(I.issues.some(x=>/重复|both list/.test(x.msg)),'同一段交通写了两次',m);
     ok(I.issues.some(x=>/备注|notes/.test(x.msg)),'交通写进了备注',m);}
 
@@ -147,6 +147,30 @@ function run(W){
     ok(/GEO:48\.8611;2\.3358/.test(ics)&&/LOCATION:卢浮宫\\, Musée du Louvre/.test(ics),'地点和坐标',ics);
     ok(ics.split('\r\n').every(l=>new TextEncoder().encode(l).length<=75),'每行不超过 75 字节');
     eq(W.buildICS(trip({},[{date:'',weekday:'',title:'',notes:'',stops:[]}])),null,'没有日期时不导出');}
+
+  group('营业时间');
+  {const P2=(facts)=>({facts,desc:''});
+    eq(W.openHours(P2([['开放','08:00–18:00']])),[[480,1080]],'开放 08:00–18:00');
+    eq(W.openHours(P2([['Hours','9:00-12:00, 14:00-17:30']])),[[540,720],[840,1050]],'两段时间');
+    eq(W.openHours(P2([['营业时间','17:00–02:00']])),[[1020,1560]],'过了午夜才关门');
+    eq(W.openHours(P2([['开放','全天']])),null,'全天开放');
+    eq(W.openHours(P2([['开放','周一至周五 9:00–17:00']])),null,'按星期不同的时间不判断');
+    eq(W.openHours(P2([['门票','10:00–12:00 半价']])),null,'不是开放时间的标签不算');
+    const pp=P2([['开放','08:00–18:00']]),k=(t,e)=>{const x=W.hoursProblem(pp,{time:t,end:e||''});return x&&x.kind;};
+    eq([k('07:00'),k('19:00'),k('17:00','19:00'),k('09:00','12:00'),k('')],['early','late','stay',null,null],'早到、晚到、待到关门以后、正常、没有时间');
+    const night=P2([['营业时间','17:00–02:00']]);eq([W.hoursProblem(night,{time:'23:30',end:'01:30'}),W.hoursProblem(night,{time:'01:00',end:''})],[null,null],'夜里营业的地方');
+    const t=trip({a:Object.assign(P('熊猫基地',30.74,104.13),{facts:[['开放','07:30–18:00']]}),h:P('H',30.65,104.06,'hotel')},
+      [{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',end:'17:30',leg:''},{place:'a',time:'18:30',end:'20:00',leg:''},{place:'h',time:'21:00',leg:''}]}]);
+    I.T=t;W.derive();W.computeIssues();ok(I.issues.some(x=>x.id==='a'&&/关门|closed/.test(x.msg)),'到得太晚会提示',I.issues.map(x=>x.msg).join(' | '));}
+
+  group('无障碍');
+  {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
+      [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);
+    I.T=t;W.derive();
+    ok(/卢浮宫/.test(W.markerLabel('a'))&&/(第 1 站|stop 1)/.test(W.markerLabel('a')),'地图标记读出名称和第几站',W.markerLabel('a'));
+    ok(/(第 2 站|stop 2)/.test(W.markerLabel('b')),'第二个景点是第 2 站',W.markerLabel('b'));
+    const g=I.grip('卢浮宫',1,4);ok(/卢浮宫/.test(g)&&/(第 2 站，共 4 站|stop 2 of 4)/.test(g),'拖动把手读出名称和位置',g);
+    const m=W.dayMapHTML(t.days[0],0);ok(/class="pmap"/.test(m)&&(m.match(/<circle/g)||[]).length===2&&/<rect/.test(m)&&/卢浮宫/.test(m),'打印时每天的小地图：两个编号景点、一个住处、地点名称');}
 
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
