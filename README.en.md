@@ -51,6 +51,8 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Legs without times get an estimated travel time, and each leg links to its directions (Amap in mainland China).
 - Each stop has its own note, so the same place visited twice can have different notes.
 - During the trip, the itinerary opens on today.
+- Each visit can hold a booking reference and a cost; days and the whole trip are totalled per currency, and a visit on a place's closing day is flagged.
+- The Share menu makes an image, exports to your calendar (.ics), or prints or saves a PDF; Backup is only for JSON.
 
 **Editing**
 - Everything is edited in place, with no pop-ups. Opening a stop shows that visit, where you can change its times and note or move it to another day.
@@ -79,7 +81,7 @@ It is a static page with everything in `index.html`, and no build step:
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000/>. The map and Leaflet need an internet connection.
+Then open <http://localhost:8000/>. Leaflet and the fonts are in the repository; only the base map and place search need a connection. Open <http://localhost:8000/tests.html> to run the regression tests.
 
 You can also open `index.html` directly. If the base map does not load, the page switches to Esri's street map.
 
@@ -124,4 +126,5 @@ Publish the repository root on any static host. This project uses GitHub Pages f
 
 - Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by [OpenStreetMap France](https://www.openstreetmap.fr); Streets is Esri World Street Map; satellite images from Esri World Imagery
 - Place search: [Photon](https://photon.komoot.io) and Nominatim (OpenStreetMap data)
-- Map library: [Leaflet](https://leafletjs.com)
+- Map library: [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2, in `lib/`)
+- Font: Barlow Condensed (SIL OFL 1.1, in `fonts/`; licence in `fonts/OFL.txt`)

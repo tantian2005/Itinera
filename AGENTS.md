@@ -6,10 +6,12 @@
 
 - 用中文回复用户。
 - 用户说发布时才提交和推送，发布前先说版本号。
-- 每次发布：改 `index.html` 里的 `VERSION` 和 `sw.js` 里的 `CACHE`，提交 `Itinera x.y.z`，打标签 `vx.y.z`，推送后在线上核对版本号。
+- 发布前用本地服务器打开 `tests.html`，必须全部通过。
+- 发布用 `python tools/release.py x.y.z`：它同时改 `VERSION` 和 `CACHE`、检查攻略、提交 `Itinera x.y.z`、打标签、推送，并等线上出现新版本号。
+- 真机验收按 `CHECKLIST.md`，后续计划在 `ROADMAP.md`，做完一项就勾掉。
 - 提交用 GitHub 的 noreply 邮箱，不要用用户的私人邮箱。
 - `docs/` 不提交（已在 `.gitignore`）。官方攻略不能用用户自己的行程。
-- 官方攻略在 `index.html` 末尾的 `<script type="application/json" id="guide-…-zh/en">` 里，每份攻略中英各一份，`SAMPLES` 里登记。改坐标前先用 Nominatim 核对，改完后确认导入后没有检查问题。
+- 官方攻略的源文件是 `tools/guides.py`（中英文写在一起）。改完运行 `python tools/guides.py`，它检查后写回 `index.html` 末尾的 `guide-*` 脚本块和 `SAMPLES`，不要直接改 `index.html` 里的攻略。坐标用 `python tools/verify_guides.py` 核对，再用 `tests.html` 确认导入后没有检查问题。
 - 界面文案尽量少：不加说明文字和口号，保留无障碍标签。
 
 ## 数据约定

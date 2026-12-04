@@ -48,6 +48,8 @@
 - 没写时间的交通段会按距离估算用时；每段交通旁边可以打开这一段的路线（国内用高德）。
 - 每一站有自己的备注，同一个地方不同时间去可以写不同的备注。
 - 旅行期间打开行程，会直接显示今天那一天。
+- 每次到访可以记预订号和费用，每天和全程按币种自动合计；排在地点闭馆的那天会提醒。
+- 「分享」菜单里可以生成图片、导出到手机日历（.ics），或者打印、存为 PDF；「备份」只管 JSON。
 
 **编辑**
 - 在原来的位置直接改，没有弹窗。点一站会打开这次到访，可以直接改时间、备注，或移到另一天。
@@ -75,7 +77,7 @@
 python -m http.server 8000
 ```
 
-然后打开 <http://localhost:8000/>。地图和 Leaflet 需要联网。
+然后打开 <http://localhost:8000/>。Leaflet 和字体都在仓库里，只有底图和地点搜索需要联网。打开 <http://localhost:8000/tests.html> 可以跑回归测试。
 
 也可以直接双击 `index.html` 打开。底图加载失败时会自动改用 Esri 的街道底图。
 
@@ -120,4 +122,5 @@ python -m http.server 8000
 
 - 地图：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，[OpenStreetMap France](https://www.openstreetmap.fr) 瓦片；街道底图 Esri World Street Map；卫星图 Esri World Imagery
 - 地点搜索：[Photon](https://photon.komoot.io) 和 Nominatim（OpenStreetMap 数据）
-- 地图组件：[Leaflet](https://leafletjs.com)
+- 地图组件：[Leaflet](https://leafletjs.com) 1.9.4（BSD-2，放在 `lib/`）
+- 字体：Barlow Condensed（SIL OFL 1.1，放在 `fonts/`，授权见 `fonts/OFL.txt`）

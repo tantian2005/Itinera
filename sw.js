@@ -1,6 +1,7 @@
 /* Offline start: network first (always fresh online), cached copy when offline. Map tiles and search are not cached. */
-var CACHE = 'itinera-v13';
-var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+var CACHE = 'itinera-v14';
+var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
+  'lib/leaflet-1.9.4.js', 'lib/leaflet-1.9.4.css', 'fonts/barlow-condensed-500.woff2', 'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
@@ -11,7 +12,7 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
-  /* own files, plus Leaflet from cdnjs so the app still opens offline */
+  /* own files (Leaflet and the fonts are served from this site); cdnjs is kept for pages cached by older versions */
   var mine = u.origin === location.origin, lib = u.hostname === 'cdnjs.cloudflare.com';
   if (e.request.method !== 'GET' || !(mine || lib)) return;
   e.respondWith(

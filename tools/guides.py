@@ -1,0 +1,451 @@
+# -*- coding: utf-8 -*-
+"""Itinera official guide library: the source of every guide, written once in both languages.
+
+    python tools/guides.py          check the guides and write them into index.html (guide-* blocks and SAMPLES)
+    python tools/guides.py --check  only check
+
+Rules every guide follows: it arrives and leaves through the same transport hub; every day starts and ends at
+where you sleep; coordinates are checked with tools/verify_guides.py; only prices that are certain are written.
+"""
+import json
+# place: id: (zh, en, local, lat, lng, kind, (desc zh, desc en), [(k zh, v zh, k en, v en)], link)
+# stop: (place, time, end, mode, (leg zh, leg en), (note zh, note en))
+N = ('', '')
+G = []
+
+# ======================= Paris, 3 days, in and out through CDG =======================
+G.append(dict(id='paris', area=('法国', 'France'), title=('巴黎 3 日', 'Paris in 3 days'),
+places={
+ 'cdg': ('戴高乐机场', 'Paris Charles de Gaulle Airport', 'Aéroport Paris-Charles-de-Gaulle', 49.0097, 2.5479, 'transport', ('Roissybus 直达歌剧院，约 75 分钟', 'The Roissybus runs straight to the Opéra in about 75 min'), [], ''),
+ 'hotel': ('歌剧院附近的酒店', 'Hotel near the Opéra', '', 48.8722, 2.3366, 'hotel', ('住 2 晚', '2 nights'), [], ''),
+ 'louvre': ('卢浮宫', 'The Louvre', 'Musée du Louvre', 48.8611, 2.3358, 'sight', ('从金字塔入口或 Carrousel 入口进', 'Enter by the Pyramid or the Carrousel entrance'), [('闭馆', '周二', 'Closed', 'Tuesdays'), ('门票', '官网订时段票', 'Tickets', 'timed tickets online')], 'https://www.louvre.fr'),
+ 'tuileries': ('杜乐丽花园', 'Tuileries Garden', 'Jardin des Tuileries', 48.8634, 2.3275, 'sight', ('卢浮宫和协和广场之间的花园', 'The garden between the Louvre and Concorde'), [], ''),
+ 'orsay': ('奥赛博物馆', "Musée d'Orsay", "Musée d'Orsay", 48.8600, 2.3266, 'sight', ('火车站改建的印象派博物馆', 'Impressionists in a former railway station'), [('闭馆', '周一', 'Closed', 'Mondays'), ('门票', '官网订时段票', 'Tickets', 'timed tickets online')], 'https://www.musee-orsay.fr'),
+ 'eiffel': ('埃菲尔铁塔', 'Eiffel Tower', 'Tour Eiffel', 48.8584, 2.2945, 'sight', ('登塔票在官网提前订', 'Book tickets to go up online in advance'), [], 'https://www.toureiffel.paris'),
+ 'trocadero': ('特罗卡德罗广场', 'Trocadéro', 'Place du Trocadéro', 48.8616, 2.2893, 'sight', ('看铁塔最好的位置', 'The classic view of the tower'), [], ''),
+ 'chapelle': ('圣礼拜堂', 'Sainte-Chapelle', 'Sainte-Chapelle', 48.8554, 2.3450, 'sight', ('上层整面的彩色玻璃窗', 'Walls of stained glass on the upper level'), [('门票', '官网订时段票', 'Tickets', 'timed tickets online')], 'https://www.sainte-chapelle.fr'),
+ 'notredame': ('巴黎圣母院', 'Notre-Dame', 'Cathédrale Notre-Dame de Paris', 48.8530, 2.3499, 'sight', ('2024 年 12 月修复后重新开放', 'Reopened in December 2024 after restoration'), [('门票', '免费，可在官网预约入场', 'Entry', 'Free; entry can be booked online')], 'https://www.notredamedeparis.fr'),
+ 'stlouis': ('圣路易岛', 'Île Saint-Louis', 'Île Saint-Louis', 48.8517, 2.3567, 'sight', ('安静的小岛，Berthillon 冰淇淋', 'A quiet island; Berthillon ice cream'), [], ''),
+ 'rosiers': ('玛黑区蔷薇街', 'Rue des Rosiers, Le Marais', 'Rue des Rosiers', 48.8572, 2.3590, 'food', ('犹太老街区，法拉费卷', 'The old Jewish quarter and its falafel'), [], ''),
+ 'vosges': ('孚日广场', 'Place des Vosges', 'Place des Vosges', 48.8556, 2.3655, 'sight', ('巴黎最古老的广场，雨果故居在一角', "Paris's oldest square, with Victor Hugo's house in one corner"), [], ''),
+ 'arc': ('凯旋门', 'Arc de Triomphe', 'Arc de Triomphe', 48.8738, 2.2950, 'sight', ('楼顶看十二条大道放射出去', 'From the top, twelve avenues radiate out'), [('门票', '官网订登顶票', 'Tickets', 'rooftop tickets online')], 'https://www.paris-arc-de-triomphe.fr'),
+ 'concorde': ('协和广场', 'Place de la Concorde', 'Place de la Concorde', 48.8656, 2.3212, 'sight', ('香榭丽舍大街的尽头', 'The end of the Champs-Élysées'), [], ''),
+ 'sacrecoeur': ('圣心大教堂', 'Sacré-Cœur', 'Basilique du Sacré-Cœur', 48.8867, 2.3431, 'sight', ('台阶上能俯瞰全城', 'The steps look over the whole city'), [('门票', '免费', 'Entry', 'Free')], 'https://www.sacre-coeur-montmartre.com'),
+ 'tertre': ('小丘广场', 'Place du Tertre', 'Place du Tertre', 48.8865, 2.3408, 'sight', ('蒙马特的画家广场', "Montmartre's painters' square"), [], ''),
+ 'lafayette': ('老佛爷百货', 'Galeries Lafayette', 'Galeries Lafayette Haussmann', 48.8738, 2.3320, 'food', ('玻璃穹顶，顶楼露台免费', 'The glass dome and a free rooftop terrace'), [], ''),
+ 'garnier': ('巴黎歌剧院', 'Palais Garnier', 'Palais Garnier', 48.8720, 2.3316, 'sight', ('大楼梯和夏加尔的穹顶画', "The grand staircase and Chagall's ceiling"), [('门票', '官网买参观票', 'Tickets', 'visit tickets online')], 'https://www.operadeparis.fr'),
+ 'versailles': ('凡尔赛宫', 'Palace of Versailles', 'Château de Versailles', 48.8049, 2.1204, 'backup', ('周一闭馆；RER C 到 Versailles Château Rive Gauche，约 40 分钟', 'Closed Mondays; RER C to Versailles Château Rive Gauche, about 40 min'), [], 'https://www.chateauversailles.fr'),
+ 'orangerie': ('橘园美术馆', "Musée de l'Orangerie", "Musée de l'Orangerie", 48.8638, 2.3227, 'backup', ('莫奈的《睡莲》，周二闭馆', "Monet's Water Lilies; closed Tuesdays"), [], 'https://www.musee-orangerie.fr'),
+},
+days=[
+ (('抵达，卢浮宫和铁塔', 'Arrival, the Louvre and the tower'), ('卢浮宫周二闭馆，奥赛周一闭馆，两个都要提前订时段票。', 'The Louvre closes on Tuesdays and the Orsay on Mondays; book timed tickets for both.'), [
+  ('cdg', '07:30', '08:15', 'bus', ('08:15–09:30 Roissybus 戴高乐机场–歌剧院；09:30–09:40 步行', '08:15–09:30 Roissybus, CDG to Opéra; 09:30–09:40 walk'), N),
+  ('hotel', '09:40', '09:50', 'walk', ('09:50–10:05 步行经歌剧院大道', "09:50–10:05 walk down Avenue de l'Opéra"), ('先寄存行李', 'Leave the luggage first')),
+  ('louvre', '10:05', '13:00', 'walk', ('13:00–13:10 步行', '13:00–13:10 walk'), ('先看《蒙娜丽莎》，再去人少的展厅', 'See the Mona Lisa first, then the quieter wings')),
+  ('tuileries', '13:10', '14:00', 'walk', ('14:00–14:15 步行过 Léopold-Sédar-Senghor 人行桥', '14:00–14:15 walk over the Léopold-Sédar-Senghor footbridge'), ('花园里的咖啡馆吃午饭', 'Lunch at a café in the garden')),
+  ('orsay', '14:15', '16:40', 'train', ('16:45–16:55 RER C 奥赛博物馆–埃菲尔铁塔站；16:55–17:10 步行', "16:45–16:55 RER C, Musée d'Orsay to Champ de Mars–Tour Eiffel; 16:55–17:10 walk"), ('五楼的印象派展厅和大钟', 'The Impressionists and the great clock on the fifth floor')),
+  ('eiffel', '17:10', '19:30', 'walk', ('19:30–19:45 步行过耶拿桥', "19:30–19:45 walk over the Pont d'Iéna"), N),
+  ('trocadero', '19:45', '21:00', 'subway', ("21:05–21:25 地铁 9 号线 Trocadéro–Chaussée d'Antin", "21:05–21:25 Metro line 9, Trocadéro to Chaussée d'Antin"), ('天黑后每个整点铁塔闪灯 5 分钟', 'After dark the tower sparkles for 5 minutes on the hour')),
+  ('hotel', '21:30', '', '', N, N),
+ ]),
+ (('西岱岛、玛黑区和凯旋门', 'Île de la Cité, the Marais and the Arc'), ('圣礼拜堂要提前订时段票。', 'Book a timed ticket for the Sainte-Chapelle.'), [
+  ('hotel', '', '08:40', 'subway', ('08:40–08:55 地铁 7 号线 Opéra–Pont Neuf；08:55–09:05 步行', '08:40–08:55 Metro line 7, Opéra to Pont Neuf; 08:55–09:05 walk'), N),
+  ('chapelle', '09:05', '10:15', 'walk', ('10:15–10:25 步行', '10:15–10:25 walk'), ('晴天上午玻璃窗最亮', 'The glass glows brightest on a sunny morning')),
+  ('notredame', '10:25', '11:30', 'walk', ('11:30–11:40 步行过圣路易桥', '11:30–11:40 walk over the Pont Saint-Louis'), N),
+  ('stlouis', '11:40', '12:30', 'walk', ('12:30–12:50 步行', '12:30–12:50 walk'), N),
+  ('rosiers', '12:50', '14:30', 'walk', ('14:30–14:40 步行', '14:30–14:40 walk'), ('午饭吃法拉费卷，再逛逛小店', 'Falafel for lunch, then the boutiques')),
+  ('vosges', '14:40', '15:30', 'subway', ('15:30–15:40 步行到 Saint-Paul；15:40–16:00 地铁 1 号线 Saint-Paul–Charles de Gaulle-Étoile', '15:30–15:40 walk to Saint-Paul; 15:40–16:00 Metro line 1, Saint-Paul to Charles de Gaulle–Étoile'), N),
+  ('arc', '16:05', '17:30', 'walk', ('17:30–18:15 沿香榭丽舍大街步行', '17:30–18:15 walk down the Champs-Élysées'), ('走地下通道过去，不要横穿环岛', 'Use the underpass; never cross the roundabout')),
+  ('concorde', '18:15', '18:40', 'subway', ('18:40–18:50 地铁 8 号线 Concorde–Opéra', '18:40–18:50 Metro line 8, Concorde to Opéra'), N),
+  ('hotel', '18:55', '', '', N, ('晚饭在歌剧院附近', 'Dinner around the Opéra')),
+ ]),
+ (('蒙马特和返程', 'Montmartre and home'), ('退房后把行李寄存在酒店，坐傍晚的航班。', 'Leave the luggage at the hotel after checking out; take an evening flight.'), [
+  ('hotel', '', '08:30', 'subway', ('08:30–08:40 步行到 Trinité；08:40–08:50 地铁 12 号线 Trinité–Abbesses；08:50–09:05 步行上坡', '08:30–08:40 walk to Trinité; 08:40–08:50 Metro line 12, Trinité to Abbesses; 08:50–09:05 walk uphill'), N),
+  ('sacrecoeur', '09:05', '10:15', 'walk', ('10:15–10:20 步行', '10:15–10:20 walk'), N),
+  ('tertre', '10:20', '11:20', 'car', ('11:20–11:40 打车', '11:20–11:40 taxi'), N),
+  ('lafayette', '11:40', '13:20', 'walk', ('13:20–13:25 步行', '13:20–13:25 walk'), ('午饭在 Lafayette Gourmet 美食馆', 'Lunch at Lafayette Gourmet')),
+  ('garnier', '13:25', '14:40', 'walk', ('14:40–14:50 步行', '14:40–14:50 walk'), N),
+  ('hotel', '14:50', '15:10', 'bus', ('15:15–16:30 Roissybus 歌剧院–戴高乐机场', '15:15–16:30 Roissybus, Opéra to CDG'), ('取行李', 'Collect the luggage')),
+  ('cdg', '16:30', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['versailles', 'orangerie']))
+
+# ======================= Chengdu, 5 days, in and out through Tianfu airport =======================
+G.append(dict(id='chengdu', area=('中国', 'China'), title=('成都 5 日', 'Chengdu in 5 days'),
+places={
+ 'tfu': ('成都天府国际机场', 'Chengdu Tianfu International Airport', '', 30.3036, 104.4457, 'transport', ('坐地铁 18 号线进城约 1 小时', 'About an hour to the city on Metro line 18'), [], ''),
+ 'hotel': ('春熙路附近的酒店', 'Hotel near Chunxi Road', '', 30.6560, 104.0785, 'hotel', ('住 4 晚', '4 nights'), [], ''),
+ 'taikoo': ('大慈寺和太古里', 'Daci Temple and Taikoo Li', '', 30.6568, 104.0830, 'sight', ('千年古寺旁的步行街区', 'A pedestrian quarter around a thousand-year-old temple'), [('大慈寺门票', '免费', 'Daci Temple', 'Free')], ''),
+ 'panda': ('成都大熊猫繁育研究基地', 'Chengdu Research Base of Giant Panda Breeding', '', 30.7432, 104.1329, 'sight', ('早上熊猫最活跃，尽量开门就到', 'Pandas are most active in the morning; arrive at opening'), [('开放', '07:30–18:00', 'Hours', '07:30–18:00'), ('门票', '55 元', 'Entry', '¥55')], 'https://www.panda.org.cn'),
+ 'wenshu': ('文殊院', 'Wenshu Monastery', '', 30.6779, 104.0702, 'sight', ('禅寺和素斋馆', 'A Zen temple with a vegetarian restaurant'), [('门票', '免费', 'Entry', 'Free')], ''),
+ 'renmin': ('人民公园', "People's Park", '', 30.6597, 104.0548, 'sight', ('鹤鸣茶社喝盖碗茶', 'Lidded-bowl tea at the Heming teahouse'), [], ''),
+ 'kuanzhai': ('宽窄巷子', 'Kuanzhai Alley', '', 30.6662, 104.0508, 'sight', ('清代老街，晚上灯亮以后更好看', 'Qing-era lanes, best after dark'), [], ''),
+ 'cd_east': ('成都东站', 'Chengdu East Railway Station', '', 30.6311, 104.1395, 'transport', ('去乐山的高铁从这里出发', 'High-speed trains to Leshan leave from here'), [], ''),
+ 'leshan_st': ('乐山站', 'Leshan Railway Station', '', 29.6046, 103.7097, 'transport', ('', ''), [], ''),
+ 'leshan': ('乐山大佛', 'Leshan Giant Buddha', '', 29.5447, 103.7698, 'sight', ('71 米高的唐代石刻坐佛，世界遗产', 'A 71 m Tang-dynasty Buddha carved into the cliff; World Heritage'), [('门票', '80 元', 'Entry', '¥80'), ('游览', '3–4 小时', 'Visit', '3–4 hours')], ''),
+ 'djy': ('都江堰景区', 'Dujiangyan Irrigation System', '', 31.0034, 103.6093, 'sight', ('两千多年前修的水利工程，还在用', 'A 2,000-year-old irrigation system still in use'), [('门票', '80 元', 'Entry', '¥80')], ''),
+ 'qingcheng': ('青城山前山', 'Mount Qingcheng (Front Mountain)', '', 30.9074, 103.5625, 'sight', ('道教名山，可以坐索道上下山', 'A Taoist mountain, with a cable car up and down'), [], ''),
+ 'wuhou': ('武侯祠', 'Wuhou Shrine', '', 30.6478, 104.0457, 'sight', ('纪念诸葛亮和刘备的祠庙', 'Shrine to Zhuge Liang and Liu Bei'), [('开放', '08:00–18:00', 'Hours', '08:00–18:00'), ('门票', '50 元', 'Entry', '¥50')], ''),
+ 'jinli': ('锦里', 'Jinli Street', '', 30.6487, 104.0474, 'food', ('武侯祠旁的小吃街', 'A snack street next to Wuhou Shrine'), [], ''),
+ 'dufu': ('杜甫草堂', 'Du Fu Thatched Cottage', '', 30.6629, 104.0262, 'sight', ('杜甫住过的地方，园林很安静', "Du Fu's home, with quiet gardens"), [('门票', '50 元', 'Entry', '¥50')], ''),
+ 'sanxingdui': ('三星堆博物馆', 'Sanxingdui Museum', '', 31.0019, 104.2167, 'backup', ('青铜面具和神树，从成都开车约 1 小时', 'Bronze masks and spirit trees, about an hour from Chengdu by car'), [], ''),
+ 'huanglongxi': ('黄龙溪古镇', 'Huanglongxi Ancient Town', '', 30.3176, 103.9690, 'backup', ('府河边的古镇，半日游', 'An old river town for half a day'), [], ''),
+},
+days=[
+ (('抵达成都', 'Arrive in Chengdu'), ('晚饭在春熙路吃火锅。', 'Hotpot for dinner on Chunxi Road.'), [
+  ('tfu', '13:30', '14:10', 'subway', ('14:10–15:10 地铁 18 号线 天府机场–火车南站；15:15–15:35 地铁 1 号线 到天府广场；15:40–15:45 地铁 2 号线 到春熙路；15:45–15:55 步行', '14:10–15:10 Metro line 18 to South Railway Station; 15:15–15:35 line 1 to Tianfu Square; 15:40–15:45 line 2 to Chunxi Road; 15:45–15:55 walk'), N),
+  ('hotel', '15:55', '16:30', 'walk', ('16:30–16:40 步行', '16:30–16:40 walk'), N),
+  ('taikoo', '16:40', '19:30', 'walk', ('19:30–19:40 步行', '19:30–19:40 walk'), ('逛到天黑', 'Stay until the lights come on')),
+  ('hotel', '19:40', '', '', N, N),
+ ]),
+ (('熊猫和老成都', 'Pandas and old Chengdu'), ('早饭在酒店吃。', 'Breakfast at the hotel.'), [
+  ('hotel', '', '07:15', 'car', ('07:15–07:45 打车', '07:15–07:45 taxi'), N),
+  ('panda', '07:45', '11:00', 'subway', ('11:10–11:45 地铁 3 号线 熊猫大道–红星桥；11:45–12:00 步行', '11:10–11:45 Metro line 3, Panda Avenue to Hongxing Bridge; 11:45–12:00 walk'), N),
+  ('wenshu', '12:00', '13:30', 'subway', ('13:30–13:45 地铁 1 号线 文殊院–天府广场；13:45–14:00 步行', '13:30–13:45 Metro line 1, Wenshu Monastery to Tianfu Square; 13:45–14:00 walk'), ('素斋当午饭', 'Vegetarian lunch')),
+  ('renmin', '14:00', '16:30', 'walk', ('16:30–16:50 步行', '16:30–16:50 walk'), N),
+  ('kuanzhai', '16:50', '19:30', 'car', ('19:30–19:50 打车', '19:30–19:50 taxi'), ('晚饭在巷子里吃', 'Dinner in the lanes')),
+  ('hotel', '19:50', '', '', N, N),
+ ]),
+ (('乐山大佛', 'Leshan Giant Buddha'), ('高铁票提前买。大佛景区走九曲栈道从佛头下到佛脚，节假日排队很长。', 'Buy train tickets ahead. The Nine-Turn Plank Road runs from the head to the feet; queues are long on holidays.'), [
+  ('hotel', '', '07:00', 'subway', ('07:00–07:20 地铁 2 号线 春熙路–成都东客站', '07:00–07:20 Metro line 2, Chunxi Road to Chengdu East'), N),
+  ('cd_east', '07:25', '07:50', 'train', ('07:50–08:50 高铁 成都东–乐山', '07:50–08:50 high-speed train, Chengdu East to Leshan'), N),
+  ('leshan_st', '08:50', '09:00', 'car', ('09:00–09:30 打车到大佛景区', '09:00–09:30 taxi to the Buddha'), N),
+  ('leshan', '09:30', '13:30', 'car', ('13:30–14:00 打车回乐山站', '13:30–14:00 taxi back to Leshan Station'), ('午饭吃跷脚牛肉', 'Qiaojiao beef soup for lunch')),
+  ('leshan_st', '14:00', '14:30', 'train', ('14:30–15:30 高铁 乐山–成都东；15:40–16:00 地铁 2 号线 到春熙路', '14:30–15:30 high-speed train to Chengdu East; 15:40–16:00 Metro line 2 to Chunxi Road'), N),
+  ('hotel', '16:05', '', '', N, N),
+ ]),
+ (('都江堰和青城山', 'Dujiangyan and Mount Qingcheng'), ('城际列车从火车北站出发。', 'Intercity trains leave from the North Railway Station.'), [
+  ('hotel', '', '07:30', 'train', ('07:30–07:50 地铁 1 号线 天府广场–火车北站；08:10–08:50 成灌城际 成都–都江堰；08:50–09:10 打车', '07:30–07:50 Metro line 1 to North Railway Station; 08:10–08:50 intercity train to Dujiangyan; 08:50–09:10 taxi'), N),
+  ('djy', '09:10', '12:30', 'car', ('12:30–13:00 打车', '12:30–13:00 taxi'), ('鱼嘴、飞沙堰、宝瓶口和安澜索桥', 'The Fish Mouth, Flying Sand Weir, Bottle-Neck Channel and the Anlan bridge')),
+  ('qingcheng', '13:00', '16:30', 'train', ('16:30–16:45 打车到青城山站；17:00–17:50 成灌城际 青城山–成都；17:55–18:15 地铁 1 号线、2 号线 到春熙路', '16:30–16:45 taxi to Qingchengshan Station; 17:00–17:50 intercity train to Chengdu; 17:55–18:15 Metro lines 1 and 2 to Chunxi Road'), N),
+  ('hotel', '18:20', '', '', N, N),
+ ]),
+ (('武侯祠、杜甫草堂和返程', 'Wuhou Shrine, Du Fu Cottage and home'), ('退房后把行李寄存在酒店。', 'Leave the luggage at the hotel after checking out.'), [
+  ('hotel', '', '08:30', 'car', ('08:30–08:50 打车', '08:30–08:50 taxi'), N),
+  ('wuhou', '08:50', '10:30', 'walk', ('10:30–10:35 步行', '10:30–10:35 walk'), N),
+  ('jinli', '10:35', '12:00', 'car', ('12:00–12:20 打车', '12:00–12:20 taxi'), ('早午饭吃小吃', 'Street food for brunch')),
+  ('dufu', '12:20', '13:40', 'car', ('13:40–14:05 打车回酒店', '13:40–14:05 taxi back to the hotel'), N),
+  ('hotel', '14:05', '14:25', 'subway', ('14:25–14:45 地铁 2 号线、1 号线 到火车南站；14:50–15:50 地铁 18 号线 到天府机场', '14:25–14:45 Metro lines 2 and 1 to South Railway Station; 14:50–15:50 Metro line 18 to Tianfu Airport'), ('取行李', 'Collect the luggage')),
+  ('tfu', '15:50', '', '', N, N),
+ ]),
+], backups=['sanxingdui', 'huanglongxi']))
+
+# ======================= Switzerland, 7 days, in and out through Zurich Airport =======================
+G.append(dict(id='swiss', area=('瑞士', 'Switzerland'), title=('瑞士 7 日', 'Switzerland in 7 days'),
+places={
+ 'zrh': ('苏黎世机场', 'Zurich Airport', 'Flughafen Zürich', 47.4502, 8.5622, 'transport', ('火车站就在航站楼下面', 'The railway station is right under the terminals'), [], ''),
+ 'zurich_hb': ('苏黎世火车总站', 'Zürich HB', 'Zürich Hauptbahnhof', 47.3779, 8.5403, 'transport', ('', ''), [], ''),
+ 'grossmuenster': ('苏黎世老城', 'Zurich Old Town', 'Grossmünster', 47.3700, 8.5441, 'sight', ('大教堂双塔和利马特河', 'The twin towers of the Grossmünster over the Limmat'), [], ''),
+ 'hotel_luz': ('琉森老城的酒店', 'Hotel in Lucerne old town', '', 47.0520, 8.3060, 'hotel', ('住 2 晚', '2 nights'), [], ''),
+ 'kapell': ('卡佩尔廊桥', 'Chapel Bridge', 'Kapellbrücke', 47.0517, 8.3077, 'sight', ('14 世纪的木廊桥和水塔', 'A 14th-century covered bridge and water tower'), [], ''),
+ 'lion': ('狮子纪念碑', 'Lion Monument', 'Löwendenkmal', 47.0585, 8.3105, 'sight', ('崖壁上的垂死雄狮', 'The dying lion carved in the rock'), [], ''),
+ 'luz_pier': ('琉森游船码头', 'Lucerne boat pier', 'Luzern Bahnhofquai', 47.0510, 8.3100, 'transport', ('火车站对面上船', 'Opposite the railway station'), [], ''),
+ 'vitznau': ('菲茨瑙', 'Vitznau', 'Vitznau', 47.0100, 8.4840, 'transport', ('换齿轨火车上瑞吉山', 'Change to the cog railway up the Rigi'), [], ''),
+ 'rigi': ('瑞吉山顶', 'Rigi Kulm', 'Rigi Kulm', 47.0565, 8.4852, 'sight', ('“山中女王”，看琉森湖和阿尔卑斯', '"Queen of the Mountains": the lakes and the Alps'), [], 'https://www.rigi.ch'),
+ 'hotel_int': ('因特拉肯的酒店', 'Hotel in Interlaken', '', 46.6880, 7.8600, 'hotel', ('住 3 晚', '3 nights'), [], ''),
+ 'int_ost': ('因特拉肯东站', 'Interlaken Ost', 'Interlaken Ost', 46.6908, 7.8693, 'transport', ('', ''), [], ''),
+ 'harder': ('哈德昆', 'Harder Kulm', 'Harder Kulm', 46.6983, 7.8549, 'sight', ('缆车 10 分钟，看少女峰和两个湖', 'A 10-minute funicular to views of the Jungfrau and both lakes'), [], ''),
+ 'grindelwald': ('格林德瓦总站', 'Grindelwald Terminal', 'Grindelwald Terminal', 46.6240, 8.0209, 'transport', ('艾格快线缆车从这里出发', 'The Eiger Express gondola starts here'), [], ''),
+ 'jungfraujoch': ('少女峰', 'Jungfraujoch', 'Jungfraujoch', 46.5474, 7.9806, 'sight', ('欧洲海拔最高的火车站，3454 米', "Europe's highest railway station, 3,454 m"), [('车票', '官网订座', 'Tickets', 'reserve seats online')], 'https://www.jungfrau.ch'),
+ 'kleine': ('小沙伊德格', 'Kleine Scheidegg', 'Kleine Scheidegg', 46.5853, 7.9614, 'transport', ('正对艾格峰北壁', 'Right under the Eiger north face'), [], ''),
+ 'lauterbrunnen': ('劳特布伦嫩', 'Lauterbrunnen', 'Lauterbrunnen', 46.5902, 7.9062, 'sight', ('施陶河瀑布从崖顶落下', 'The Staubbach Falls drop from the cliff'), [], ''),
+ 'muerren': ('米伦', 'Mürren', 'Mürren', 46.5590, 7.8925, 'sight', ('不通汽车的崖顶小镇', 'A car-free village on the cliff top'), [], ''),
+ 'hotel_zer': ('采尔马特的酒店', 'Hotel in Zermatt', '', 46.0207, 7.7491, 'hotel', ('住 1 晚', '1 night'), [], ''),
+ 'zermatt': ('采尔马特站', 'Zermatt station', 'Zermatt', 46.0244, 7.7481, 'transport', ('镇上不通汽车', 'The village is car-free'), [], ''),
+ 'gornergrat': ('戈尔内格拉特', 'Gornergrat', 'Gornergrat', 45.9838, 7.7846, 'sight', ('正对马特洪峰，3089 米', 'Facing the Matterhorn at 3,089 m'), [], 'https://www.gornergrat.ch'),
+ 'pilatus': ('皮拉图斯山', 'Mount Pilatus', 'Pilatus', 46.9790, 8.2550, 'backup', ('琉森的另一座山，世界最陡的齿轨铁路', "Lucerne's other mountain, with the world's steepest cog railway"), [], ''),
+ 'schilthorn': ('雪朗峰', 'Schilthorn', 'Schilthorn', 46.5580, 7.8350, 'backup', ('从米伦坐缆车上去的旋转餐厅', 'A revolving restaurant by cable car from Mürren'), [], ''),
+},
+days=[
+ (('抵达苏黎世，去琉森', 'Zurich, then Lucerne'), ('瑞士通票包含大部分火车、游船和瑞吉山，少女峰和戈尔内格拉特有折扣。', 'The Swiss Travel Pass covers most trains, boats and the Rigi, with discounts on the Jungfraujoch and Gornergrat.'), [
+  ('zrh', '08:00', '08:30', 'train', ('08:30–08:45 火车 机场–苏黎世总站', '08:30–08:45 train, airport to Zürich HB'), N),
+  ('zurich_hb', '08:45', '08:50', 'walk', ('08:50–09:10 步行沿车站大街', '08:50–09:10 walk down Bahnhofstrasse'), ('行李寄存在车站', 'Leave the luggage at the station')),
+  ('grossmuenster', '09:10', '12:00', 'walk', ('12:00–12:15 步行', '12:00–12:15 walk'), ('河边吃午饭', 'Lunch by the river')),
+  ('zurich_hb', '12:15', '12:35', 'train', ('12:35–13:20 IR 苏黎世–琉森；13:20–13:30 步行', '12:35–13:20 IR, Zürich to Luzern; 13:20–13:30 walk'), N),
+  ('hotel_luz', '13:30', '14:00', 'walk', ('14:00–14:10 步行', '14:00–14:10 walk'), N),
+  ('kapell', '14:10', '15:30', 'walk', ('15:30–15:45 步行', '15:30–15:45 walk'), N),
+  ('lion', '15:45', '16:30', 'walk', ('16:30–16:45 步行', '16:30–16:45 walk'), N),
+  ('hotel_luz', '16:45', '', '', N, N),
+ ]),
+ (('瑞吉山', 'Mount Rigi'), ('游船和齿轨火车都在瑞士通票里。', 'The boat and the cog railway are on the Swiss Travel Pass.'), [
+  ('hotel_luz', '', '09:00', 'walk', ('09:00–09:10 步行', '09:00–09:10 walk'), N),
+  ('luz_pier', '09:10', '09:15', 'boat', ('09:15–10:15 游船 琉森–菲茨瑙', '09:15–10:15 boat, Lucerne to Vitznau'), N),
+  ('vitznau', '10:15', '10:25', 'train', ('10:25–10:55 齿轨火车 菲茨瑙–瑞吉山顶', '10:25–10:55 cog railway, Vitznau to Rigi Kulm'), N),
+  ('rigi', '10:55', '14:00', 'train', ('14:00–14:35 齿轨火车下山', '14:00–14:35 cog railway down'), ('山顶餐厅吃午饭', 'Lunch at the summit')),
+  ('vitznau', '14:35', '14:45', 'boat', ('14:45–15:45 游船回琉森', '14:45–15:45 boat back to Lucerne'), N),
+  ('luz_pier', '15:45', '15:50', 'walk', ('15:50–16:00 步行', '15:50–16:00 walk'), N),
+  ('hotel_luz', '16:00', '', '', N, N),
+ ]),
+ (('到因特拉肯', 'To Interlaken'), ('沿途经过布吕尼格山口和布里恩茨湖。', 'The line crosses the Brünig Pass and runs along Lake Brienz.'), [
+  ('hotel_luz', '', '09:30', 'train', ('09:30–09:40 步行到琉森站；09:40–11:30 琉森–因特拉肯快车 到因特拉肯东', '09:30–09:40 walk to Luzern station; 09:40–11:30 Luzern–Interlaken Express to Interlaken Ost'), N),
+  ('int_ost', '11:30', '11:40', 'walk', ('11:40–11:50 步行', '11:40–11:50 walk'), N),
+  ('hotel_int', '11:50', '12:30', 'train', ('12:30–12:40 步行；12:40–12:50 哈德缆车', '12:30–12:40 walk; 12:40–12:50 Harder funicular'), ('先寄存行李', 'Leave the luggage first')),
+  ('harder', '12:50', '15:00', 'train', ('15:00–15:10 缆车下山；15:10–15:20 步行', '15:00–15:10 funicular down; 15:10–15:20 walk'), ('山顶餐厅吃午饭，看少女峰三峰', 'Lunch facing the Eiger, Mönch and Jungfrau')),
+  ('hotel_int', '15:20', '', '', N, N),
+ ]),
+ (('少女峰', 'Jungfraujoch'), ('挑晴天去。山顶 3454 米，动作放慢；少女峰铁路要订座。', 'Pick a clear day. At 3,454 m, take it slowly; the Jungfrau Railway needs a seat reservation.'), [
+  ('hotel_int', '', '07:45', 'train', ('07:45–07:55 步行到因特拉肯东；08:05–08:40 BOB 火车 到格林德瓦总站', '07:45–07:55 walk to Interlaken Ost; 08:05–08:40 BOB train to Grindelwald Terminal'), N),
+  ('grindelwald', '08:40', '08:50', 'train', ('08:50–09:05 艾格快线缆车 到艾格冰川站；09:10–09:35 少女峰铁路 到少女峰站', '08:50–09:05 Eiger Express to Eigergletscher; 09:10–09:35 Jungfrau Railway to Jungfraujoch'), N),
+  ('jungfraujoch', '09:35', '12:30', 'train', ('12:45–13:15 少女峰铁路 到小沙伊德格', '12:45–13:15 Jungfrau Railway to Kleine Scheidegg'), ('斯芬克斯观景台、冰宫和阿莱奇冰川', 'The Sphinx terrace, the Ice Palace and the Aletsch Glacier')),
+  ('kleine', '13:15', '14:15', 'train', ('14:15–14:55 WAB 齿轨火车 到劳特布伦嫩；15:05–15:25 BOB 火车 到因特拉肯东', '14:15–14:55 WAB cog railway to Lauterbrunnen; 15:05–15:25 BOB train to Interlaken Ost'), ('看着艾格北壁吃午饭', 'Lunch under the Eiger north face')),
+  ('hotel_int', '15:35', '', '', N, N),
+ ]),
+ (('劳特布伦嫩山谷和米伦', 'Lauterbrunnen and Mürren'), ('', ''), [
+  ('hotel_int', '', '09:00', 'train', ('09:00–09:10 步行到因特拉肯东；09:15–09:35 BOB 火车 到劳特布伦嫩', '09:00–09:10 walk to Interlaken Ost; 09:15–09:35 BOB train to Lauterbrunnen'), N),
+  ('lauterbrunnen', '09:35', '11:00', 'train', ('11:00–11:10 缆车 到 Grütschalp；11:15–11:30 火车 到米伦', '11:00–11:10 cable car to Grütschalp; 11:15–11:30 train to Mürren'), N),
+  ('muerren', '11:30', '15:30', 'train', ('15:30–15:50 火车和缆车回劳特布伦嫩；16:05–16:25 BOB 火车 到因特拉肯东', '15:30–15:50 train and cable car back to Lauterbrunnen; 16:05–16:25 BOB train to Interlaken Ost'), ('午饭看对面的少女峰', 'Lunch looking across at the Jungfrau')),
+  ('hotel_int', '16:35', '', '', N, N),
+ ]),
+ (('去采尔马特', 'To Zermatt'), ('采尔马特不通汽车，镇上用电瓶车。', 'Zermatt is car-free; electric taxis run in the village.'), [
+  ('hotel_int', '', '08:30', 'train', ('08:30–08:40 步行到因特拉肯东；08:40–09:05 火车 到施皮茨；09:15–09:40 火车 施皮茨–菲斯普；09:45–10:50 马特洪-哥达铁路 菲斯普–采尔马特', '08:30–08:40 walk to Interlaken Ost; 08:40–09:05 train to Spiez; 09:15–09:40 train, Spiez to Visp; 09:45–10:50 Matterhorn Gotthard Bahn, Visp to Zermatt'), N),
+  ('zermatt', '10:50', '11:00', 'walk', ('11:00–11:10 步行', '11:00–11:10 walk'), N),
+  ('hotel_zer', '11:10', '11:40', 'train', ('11:40–11:45 步行；11:45–12:20 戈尔内格拉特齿轨铁路', '11:40–11:45 walk; 11:45–12:20 Gornergrat Railway'), ('先寄存行李', 'Leave the luggage first')),
+  ('gornergrat', '12:20', '15:30', 'train', ('15:30–16:05 齿轨铁路下山；16:05–16:15 步行', '15:30–16:05 railway down; 16:05–16:15 walk'), ('回程在 Rotenboden 站下车，走到 Riffelsee 看马特洪峰倒影', 'On the way down, get off at Rotenboden and walk to the Riffelsee for the reflection')),
+  ('hotel_zer', '16:15', '', '', N, ('傍晚在镇上看马特洪峰', 'Watch the Matterhorn from the village at dusk')),
+ ]),
+ (('返程', 'Home'), ('采尔马特到苏黎世机场约 3.5 小时，留足时间。', 'Zermatt to Zurich Airport takes about 3½ hours; leave plenty of time.'), [
+  ('hotel_zer', '', '08:30', 'walk', ('08:30–08:40 步行', '08:30–08:40 walk'), N),
+  ('zermatt', '08:40', '08:50', 'train', ('08:50–09:55 马特洪-哥达铁路 采尔马特–菲斯普；10:05–12:15 火车 菲斯普–苏黎世机场', '08:50–09:55 Matterhorn Gotthard Bahn to Visp; 10:05–12:15 train, Visp to Zurich Airport'), N),
+  ('zrh', '12:15', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['pilatus', 'schilthorn']))
+
+# ======================= Japan, 14 days, in and out through Haneda =======================
+G.append(dict(id='japan', area=('日本', 'Japan'), title=('日本 14 日', 'Japan in 14 days'),
+places={
+ 'hnd': ('羽田机场第 3 航站楼', 'Haneda Airport Terminal 3', '羽田空港第3ターミナル', 35.5437, 139.7684, 'transport', ('国际航班', 'International flights'), [], ''),
+ 'hotel_tyo': ('新宿站附近的酒店', 'Hotel near Shinjuku Station', '', 35.6909, 139.7003, 'hotel', ('住 3 晚', '3 nights'), [], ''),
+ 'tocho': ('东京都厅展望室', 'Tokyo Metropolitan Government observatory', '東京都庁展望室', 35.6896, 139.6922, 'sight', ('45 楼的免费观景台，晴天能看到富士山', 'A free 45th-floor observatory; Mount Fuji on clear days'), [('门票', '免费', 'Entry', 'Free')], ''),
+ 'omoide': ('思出横丁', 'Omoide Yokocho', '思い出横丁', 35.6929, 139.6995, 'food', ('新宿站旁的烤串小巷', 'Yakitori alleys by Shinjuku Station'), [], ''),
+ 'meiji': ('明治神宫', 'Meiji Jingu', '明治神宮', 35.6764, 139.6993, 'sight', ('城市中心的大片森林', 'A forest in the middle of the city'), [('门票', '免费', 'Entry', 'Free')], 'https://www.meijijingu.or.jp'),
+ 'takeshita': ('竹下通', 'Takeshita Street', '竹下通り', 35.6715, 139.7031, 'sight', ('原宿的潮流小街和可丽饼', "Harajuku's youth-fashion street and crêpes"), [], ''),
+ 'omotesando': ('表参道', 'Omotesando', '表参道', 35.6672, 139.7087, 'sight', ('榉树大道两边是名家设计的店铺', 'A zelkova avenue of architect-designed shops'), [], ''),
+ 'shibuya': ('涩谷十字路口', 'Shibuya Crossing', '渋谷スクランブル交差点', 35.6595, 139.7005, 'sight', ('八公像就在路口旁', 'The Hachiko statue is right by it'), [], ''),
+ 'sky': ('涩谷 SKY', 'Shibuya Sky', '渋谷スカイ', 35.6585, 139.7022, 'sight', ('楼顶的露天观景台', 'Open-air rooftop deck'), [('门票', '官网提前订日落时段', 'Tickets', 'book a sunset slot online')], 'https://www.shibuya-scramble-square.com/sky/'),
+ 'tsukiji': ('筑地场外市场', 'Tsukiji Outer Market', '築地場外市場', 35.6654, 139.7707, 'food', ('海鲜丼、玉子烧，早上最热闹', 'Seafood bowls and tamagoyaki; busiest in the morning'), [], ''),
+ 'hamarikyu': ('滨离宫恩赐庭园', 'Hama-rikyu Gardens', '浜離宮恩賜庭園', 35.6600, 139.7633, 'sight', ('海水引入的江户大名庭园', 'An Edo-era garden with tidal ponds'), [('门票', '300 日元', 'Entry', '¥300')], ''),
+ 'sensoji': ('浅草寺', 'Senso-ji', '浅草寺', 35.7148, 139.7967, 'sight', ('雷门和仲见世商店街', 'Kaminarimon gate and Nakamise street'), [('门票', '免费', 'Entry', 'Free')], 'https://www.senso-ji.jp'),
+ 'skytree': ('东京晴空塔', 'Tokyo Skytree', '東京スカイツリー', 35.7101, 139.8107, 'sight', ('634 米，天望甲板在 350 米', '634 m tall, with a deck at 350 m'), [], 'https://www.tokyo-skytree.jp'),
+ 'hotel_hak': ('箱根汤本的温泉旅馆', 'Ryokan in Hakone-Yumoto', '箱根湯本の旅館', 35.2326, 139.1060, 'hotel', ('住 1 晚，晚饭和早饭在旅馆吃', '1 night, with dinner and breakfast'), [], ''),
+ 'gora': ('强罗', 'Gora', '強羅', 35.2502, 139.0480, 'transport', ('从登山电车换缆车', 'Change from the mountain railway to the cable car'), [], ''),
+ 'owakudani': ('大涌谷', 'Owakudani', '大涌谷', 35.2442, 139.0198, 'sight', ('火山喷气地和黑鸡蛋，晴天看富士山', 'Volcanic vents and black eggs; Mount Fuji on clear days'), [], ''),
+ 'togendai': ('桃源台', 'Togendai', '桃源台', 35.2380, 138.9950, 'transport', ('换芦之湖海盗船', 'Change to the Lake Ashi sightseeing cruise'), [], ''),
+ 'hakone_shrine': ('箱根神社', 'Hakone Shrine', '箱根神社', 35.2049, 139.0254, 'sight', ('芦之湖边的水中鸟居', 'The torii standing in Lake Ashi'), [], ''),
+ 'odawara': ('小田原站', 'Odawara Station', '小田原駅', 35.2564, 139.1554, 'transport', ('新干线换乘站', 'Shinkansen stop'), [], ''),
+ 'hotel_kyo': ('京都站附近的酒店', 'Hotel near Kyoto Station', '', 34.9872, 135.7605, 'hotel', ('住 3 晚', '3 nights'), [], ''),
+ 'kiyomizu': ('清水寺', 'Kiyomizu-dera', '清水寺', 34.9949, 135.7850, 'sight', ('悬在山坡上的木造清水舞台', 'The wooden stage over the hillside'), [], 'https://www.kiyomizudera.or.jp'),
+ 'sannenzaka': ('二年坂·三年坂', 'Ninenzaka & Sannenzaka', '二寧坂・産寧坂', 34.9961, 135.7810, 'sight', ('石板坡道，两边是老店', 'Stone-paved lanes lined with old shops'), [], ''),
+ 'yasaka': ('八坂神社', 'Yasaka Shrine', '八坂神社', 35.0037, 135.7785, 'sight', ('祇园的守护神社', "Gion's guardian shrine"), [('门票', '免费', 'Entry', 'Free')], ''),
+ 'gion': ('祇园花见小路', 'Hanamikoji, Gion', '花見小路通', 35.0033, 135.7752, 'sight', ('傍晚最有气氛', 'At its best around dusk'), [], ''),
+ 'inari': ('伏见稻荷大社', 'Fushimi Inari Taisha', '伏見稲荷大社', 34.9671, 135.7727, 'sight', ('上万座朱红鸟居', 'Thousands of vermilion torii'), [('开放', '全天', 'Open', '24 hours'), ('门票', '免费', 'Entry', 'Free')], 'https://inari.jp'),
+ 'nishiki': ('锦市场', 'Nishiki Market', '錦市場', 35.0050, 135.7649, 'food', ('“京都的厨房”，多数店 17:00 左右关门', '"Kyoto\'s kitchen"; most stalls close around 17:00'), [], ''),
+ 'nijo': ('二条城', 'Nijo Castle', '二条城', 35.0142, 135.7481, 'sight', ('德川将军的城，走廊踩上去会“唱歌”', "The shoguns' castle with singing nightingale floors"), [], 'https://nijo-jocastle.city.kyoto.lg.jp'),
+ 'bamboo': ('岚山竹林小径', 'Arashiyama Bamboo Grove', '竹林の小径', 35.0170, 135.6713, 'sight', ('8 点前人最少', 'Quietest before 8:00'), [], ''),
+ 'tenryuji': ('天龙寺', 'Tenryu-ji', '天龍寺', 35.0158, 135.6737, 'sight', ('世界遗产，曹源池庭园', 'World Heritage temple with the Sogenchi garden'), [], 'https://www.tenryuji.com'),
+ 'togetsukyo': ('渡月桥', 'Togetsukyo Bridge', '渡月橋', 35.0129, 135.6778, 'sight', ('桂川上的木桥', 'The wooden bridge over the Katsura'), [], ''),
+ 'kinkakuji': ('金阁寺', 'Kinkaku-ji', '金閣寺', 35.0394, 135.7292, 'sight', ('贴金箔的舍利殿倒映在镜湖池', 'The gold-leaf pavilion over its pond'), [('门票', '500 日元', 'Entry', '¥500')], 'https://www.shokoku-ji.jp/kinkakuji/'),
+ 'todaiji': ('东大寺', 'Todai-ji', '東大寺', 34.6890, 135.8398, 'sight', ('世界最大的木造建筑之一，里面是大佛', 'One of the largest wooden buildings, home to the Great Buddha'), [], 'https://www.todaiji.or.jp'),
+ 'nara_park': ('奈良公园', 'Nara Park', '奈良公園', 34.6851, 135.8430, 'sight', ('上千头鹿，鹿饼在路边买', 'Over a thousand deer; deer crackers are sold along the paths'), [], ''),
+ 'kasuga': ('春日大社', 'Kasuga Taisha', '春日大社', 34.6812, 135.8484, 'sight', ('上千盏石灯笼和铜灯笼', 'Thousands of stone and bronze lanterns'), [], ''),
+ 'hotel_osa': ('难波站附近的酒店', 'Hotel near Namba', '', 34.6660, 135.5010, 'hotel', ('住 2 晚', '2 nights'), [], ''),
+ 'osaka_castle': ('大阪城天守阁', 'Osaka Castle', '大阪城天守閣', 34.6873, 135.5262, 'sight', ('天守阁里是历史博物馆', 'A history museum inside the keep'), [], 'https://www.osakacastle.net'),
+ 'kuromon': ('黑门市场', 'Kuromon Market', '黒門市場', 34.6654, 135.5065, 'food', ('海鲜和小吃', 'Seafood and snacks'), [], ''),
+ 'shinsekai': ('新世界·通天阁', 'Shinsekai and Tsutenkaku', '新世界・通天閣', 34.6525, 135.5063, 'food', ('昭和风的老街，炸串', 'An old-style quarter famous for kushikatsu'), [], ''),
+ 'dotonbori': ('道顿堀', 'Dotonbori', '道頓堀', 34.6687, 135.5013, 'food', ('固力果跑步人招牌，章鱼烧和大阪烧', 'The Glico sign, takoyaki and okonomiyaki'), [], ''),
+ 'hotel_hir': ('广岛站附近的酒店', 'Hotel near Hiroshima Station', '', 34.3970, 132.4760, 'hotel', ('住 1 晚', '1 night'), [], ''),
+ 'peace': ('和平纪念公园', 'Peace Memorial Park', '平和記念公園', 34.3925, 132.4527, 'sight', ('原爆圆顶和和平纪念资料馆', 'The Atomic Bomb Dome and the Peace Memorial Museum'), [], 'https://hpmmuseum.jp'),
+ 'itsukushima': ('严岛神社', 'Itsukushima Shrine', '厳島神社', 34.2959, 132.3199, 'sight', ('海上大鸟居，涨潮时像浮在水上', 'The great torii that seems to float at high tide'), [], ''),
+ 'hotel_kaz': ('金泽站附近的酒店', 'Hotel near Kanazawa Station', '', 36.5770, 136.6500, 'hotel', ('住 2 晚', '2 nights'), [], ''),
+ 'higashi': ('东茶屋街', 'Higashi Chaya District', 'ひがし茶屋街', 36.5724, 136.6664, 'sight', ('江户时代的茶屋老街，金箔冰淇淋', 'Edo-era teahouse streets; gold-leaf ice cream'), [], ''),
+ 'kenrokuen': ('兼六园', 'Kenroku-en', '兼六園', 36.5621, 136.6627, 'sight', ('日本三大名园之一', "One of Japan's three great gardens"), [('门票', '320 日元', 'Entry', '¥320')], ''),
+ 'kz_castle': ('金泽城公园', 'Kanazawa Castle Park', '金沢城公園', 36.5653, 136.6592, 'sight', ('兼六园对面，石垣和白墙', 'Across from Kenroku-en: stone walls and white towers'), [('门票', '免费', 'Entry', 'Free')], ''),
+ 'museum21': ('金泽 21 世纪美术馆', '21st Century Museum of Contemporary Art', '金沢21世紀美術館', 36.5608, 136.6582, 'sight', ('“游泳池”装置作品，周一闭馆', 'Home of "The Swimming Pool"; closed Mondays'), [], 'https://www.kanazawa21.jp'),
+ 'omicho': ('近江町市场', 'Omicho Market', '近江町市場', 36.5714, 136.6567, 'food', ('海鲜丼和金泽寿司', 'Seafood bowls and Kanazawa sushi'), [], ''),
+ 'hotel_tst': ('东京站附近的酒店', 'Hotel near Tokyo Station', '', 35.6800, 139.7680, 'hotel', ('住 1 晚', '1 night'), [], ''),
+ 'tokyo_st': ('东京站丸之内站舍', 'Tokyo Station Marunouchi Building', '東京駅丸の内駅舎', 35.6812, 139.7660, 'sight', ('1914 年的红砖站舍', 'The 1914 red-brick station'), [], ''),
+ 'ginza': ('银座', 'Ginza', '銀座', 35.6717, 139.7650, 'sight', ('百货公司和老店', 'Department stores and old shops'), [], ''),
+ 'garden': ('皇居东御苑', 'Imperial Palace East Gardens', '皇居東御苑', 35.6857, 139.7576, 'sight', ('江户城本丸遗址', 'The grounds of the old Edo Castle keep'), [('闭园', '周一、周五', 'Closed', 'Mondays and Fridays'), ('门票', '免费', 'Entry', 'Free')], ''),
+ 'himeji': ('姬路城', 'Himeji Castle', '姫路城', 34.8394, 134.6939, 'backup', ('白鹭城，从新大阪坐新干线约 30 分钟', 'The White Heron Castle, about 30 min from Shin-Osaka by Shinkansen'), [], ''),
+ 'shirakawago': ('白川乡', 'Shirakawa-go', '白川郷', 36.2578, 136.9069, 'backup', ('合掌造村落，从金泽坐巴士约 75 分钟', 'Thatched gassho farmhouses, about 75 min from Kanazawa by bus'), [], ''),
+ 'teamlab': ('teamLab Planets', 'teamLab Planets', 'チームラボプラネッツ', 35.6491, 139.7898, 'backup', ('光影艺术馆，要提前订票', 'Immersive digital art; book ahead'), [], 'https://www.teamlab.art/e/planets/'),
+},
+days=[
+ (('抵达东京', 'Arrive in Tokyo'), ('第一天轻松一点，晚上在新宿逛逛。', 'An easy first day; an evening around Shinjuku.'), [
+  ('hnd', '12:00', '12:45', 'train', ('12:45–13:05 京急 羽田机场第 3 航站楼–品川；13:15–13:35 JR 山手线 品川–新宿；13:35–13:45 步行', '12:45–13:05 Keikyu, Haneda T3 to Shinagawa; 13:15–13:35 JR Yamanote Line to Shinjuku; 13:35–13:45 walk'), N),
+  ('hotel_tyo', '13:45', '15:30', 'walk', ('15:30–15:45 步行', '15:30–15:45 walk'), ('办好入住休息一下', 'Check in and rest')),
+  ('tocho', '15:45', '17:00', 'walk', ('17:00–17:15 步行', '17:00–17:15 walk'), N),
+  ('omoide', '17:15', '19:30', 'walk', ('19:30–19:40 步行', '19:30–19:40 walk'), ('晚饭吃烤串', 'Yakitori for dinner')),
+  ('hotel_tyo', '19:40', '', '', N, N),
+ ]),
+ (('原宿和涩谷', 'Harajuku and Shibuya'), ('涩谷 SKY 提前订日落时段。', 'Book a sunset slot for Shibuya Sky.'), [
+  ('hotel_tyo', '', '09:00', 'train', ('09:00–09:05 JR 山手线 新宿–原宿；09:05–09:15 步行', '09:00–09:05 JR Yamanote Line to Harajuku; 09:05–09:15 walk'), N),
+  ('meiji', '09:15', '10:30', 'walk', ('10:30–10:40 步行', '10:30–10:40 walk'), N),
+  ('takeshita', '10:40', '11:40', 'walk', ('11:40–11:50 步行', '11:40–11:50 walk'), N),
+  ('omotesando', '11:50', '14:00', 'walk', ('14:00–14:25 步行经 Cat Street', '14:00–14:25 walk down Cat Street'), ('午饭在表参道', 'Lunch on Omotesando')),
+  ('shibuya', '14:25', '16:20', 'walk', ('16:20–16:30 步行', '16:20–16:30 walk'), N),
+  ('sky', '16:30', '18:30', 'train', ('18:40–18:50 JR 山手线 涩谷–新宿', '18:40–18:50 JR Yamanote Line to Shinjuku'), N),
+  ('hotel_tyo', '18:55', '', '', N, N),
+ ]),
+ (('筑地、浅草和晴空塔', 'Tsukiji, Asakusa and Skytree'), ('滨离宫到浅草的水上巴士班次少，提前查好时刻表。', 'Water buses from Hama-rikyu to Asakusa are few; check the timetable first.'), [
+  ('hotel_tyo', '', '07:30', 'subway', ('07:30–07:50 都营大江户线 新宿西口–筑地市场', '07:30–07:50 Toei Oedo Line to Tsukijishijo'), N),
+  ('tsukiji', '07:55', '09:30', 'walk', ('09:30–09:45 步行', '09:30–09:45 walk'), ('早饭在这里吃', 'Breakfast here')),
+  ('hamarikyu', '09:45', '11:00', 'boat', ('11:00–11:35 东京水上巴士 滨离宫–浅草', '11:00–11:35 Tokyo water bus to Asakusa'), N),
+  ('sensoji', '11:40', '13:30', 'walk', ('13:30–13:50 步行过隅田川', '13:30–13:50 walk across the Sumida River'), ('午饭在浅草', 'Lunch in Asakusa')),
+  ('skytree', '13:50', '16:00', 'train', ('16:10–16:15 半藏门线 押上–锦糸町；16:20–16:50 JR 总武线 锦糸町–新宿', '16:10–16:15 Hanzomon Line to Kinshicho; 16:20–16:50 JR Sobu Line to Shinjuku'), N),
+  ('hotel_tyo', '17:00', '', '', N, N),
+ ]),
+ (('箱根', 'Hakone'), ('箱根周游券包含浪漫特快以外的箱根交通，大件行李可以用宅急便寄到京都。', 'The Hakone Free Pass covers the local transport; send big luggage ahead to Kyoto by takkyubin.'), [
+  ('hotel_tyo', '', '08:30', 'train', ('08:40–10:10 小田急浪漫特快 新宿–箱根汤本；10:10–10:20 步行', '08:40–10:10 Odakyu Romancecar, Shinjuku to Hakone-Yumoto; 10:10–10:20 walk'), N),
+  ('hotel_hak', '10:20', '10:40', 'train', ('10:40–11:20 箱根登山电车 箱根汤本–强罗', '10:40–11:20 Hakone Tozan Railway to Gora'), ('先寄存行李', 'Leave the luggage first')),
+  ('gora', '11:20', '11:30', 'train', ('11:30–11:40 登山缆车 到早云山；11:45–12:00 箱根空中缆车 到大涌谷', '11:30–11:40 cable car to Sounzan; 11:45–12:00 Hakone Ropeway to Owakudani'), N),
+  ('owakudani', '12:00', '13:15', 'train', ('13:15–13:40 箱根空中缆车 到桃源台', '13:15–13:40 Hakone Ropeway to Togendai'), ('午饭和黑鸡蛋', 'Lunch and a black egg')),
+  ('togendai', '13:40', '13:50', 'boat', ('13:50–14:30 芦之湖海盗船 桃源台–元箱根', '13:50–14:30 Lake Ashi cruise to Moto-Hakone'), N),
+  ('hakone_shrine', '14:40', '15:40', 'bus', ('15:50–16:30 箱根登山巴士 元箱根–箱根汤本', '15:50–16:30 Hakone Tozan bus to Hakone-Yumoto'), N),
+  ('hotel_hak', '16:30', '', '', N, ('泡温泉，吃旅馆的怀石晚饭', 'Hot spring and a kaiseki dinner at the ryokan')),
+ ]),
+ (('去京都，东山', 'To Kyoto: Higashiyama'), ('坐新干线右手边（E 座）看富士山。', 'Sit on the right (seat E) of the Shinkansen for Mount Fuji.'), [
+  ('hotel_hak', '', '09:30', 'train', ('09:30–09:45 箱根登山铁道 箱根汤本–小田原', '09:30–09:45 train, Hakone-Yumoto to Odawara'), N),
+  ('odawara', '09:45', '10:00', 'train', ('10:00–11:55 东海道新干线 光号 小田原–京都；11:55–12:05 步行', '10:00–11:55 Tokaido Shinkansen (Hikari), Odawara to Kyoto; 11:55–12:05 walk'), N),
+  ('hotel_kyo', '12:05', '13:00', 'bus', ('13:00–13:20 打车或巴士', '13:00–13:20 taxi or bus'), ('寄存行李，在车站吃午饭', 'Leave the luggage and have lunch at the station')),
+  ('kiyomizu', '13:20', '14:40', 'walk', ('14:40–14:50 步行下坡', '14:40–14:50 walk downhill'), N),
+  ('sannenzaka', '14:50', '16:00', 'walk', ('16:00–16:15 步行', '16:00–16:15 walk'), N),
+  ('yasaka', '16:15', '16:45', 'walk', ('16:45–16:55 步行', '16:45–16:55 walk'), N),
+  ('gion', '16:55', '19:00', 'car', ('19:00–19:15 打车回京都站', '19:00–19:15 taxi to Kyoto Station'), ('花见小路旁的私家小巷禁止游客进入；在附近吃晚饭', 'The private side alleys are closed to visitors; dinner nearby')),
+  ('hotel_kyo', '19:15', '', '', N, N),
+ ]),
+ (('伏见稻荷、锦市场和二条城', 'Fushimi Inari, Nishiki and Nijo Castle'), ('伏见稻荷要早去。', 'Go to Fushimi Inari early.'), [
+  ('hotel_kyo', '', '07:30', 'train', ('07:30–07:35 JR 奈良线 京都–稻荷', '07:30–07:35 JR Nara Line to Inari'), N),
+  ('inari', '07:40', '10:00', 'train', ('10:05–10:20 京阪本线 伏见稻荷–祇园四条；10:20–10:35 步行', '10:05–10:20 Keihan Line to Gion-Shijo; 10:20–10:35 walk'), ('登到四辻约 1 小时，那里能看京都全城', 'About an hour up to Yotsutsuji, with a view over the city')),
+  ('nishiki', '10:35', '12:30', 'subway', ('12:30–12:45 步行到乌丸御池；12:45–12:50 地铁东西线 到二条城前', '12:30–12:45 walk to Karasuma-Oike; 12:45–12:50 Tozai Line to Nijojo-mae'), ('不要边走边吃，在店门口吃完再走', 'Eat at the stall, not while walking')),
+  ('nijo', '12:50', '15:00', 'subway', ('15:05–15:20 地铁东西线、乌丸线 二条城前–京都', '15:05–15:20 Tozai and Karasuma lines to Kyoto'), N),
+  ('hotel_kyo', '15:25', '', '', N, ('晚上去京都站大楼的空中步道', 'The Kyoto Station skyway in the evening')),
+ ]),
+ (('岚山和金阁寺', 'Arashiyama and Kinkaku-ji'), ('8 点前到竹林。', 'Reach the bamboo before 8:00.'), [
+  ('hotel_kyo', '', '07:00', 'train', ('07:00–07:15 JR 嵯峨野线 京都–嵯峨岚山；07:15–07:30 步行', '07:00–07:15 JR Sagano Line to Saga-Arashiyama; 07:15–07:30 walk'), N),
+  ('bamboo', '07:30', '08:15', 'walk', ('08:15–08:25 步行', '08:15–08:25 walk'), N),
+  ('tenryuji', '08:30', '09:30', 'walk', ('09:30–09:40 步行', '09:30–09:40 walk'), N),
+  ('togetsukyo', '09:40', '11:00', 'car', ('11:00–11:25 打车', '11:00–11:25 taxi'), ('河边吃早午饭', 'Brunch by the river')),
+  ('kinkakuji', '11:25', '12:30', 'bus', ('12:40–13:20 205 路巴士 金阁寺道–京都站', '12:40–13:20 bus 205 to Kyoto Station'), N),
+  ('hotel_kyo', '13:25', '', '', N, ('下午自由活动', 'A free afternoon')),
+ ]),
+ (('奈良，然后去大阪', 'Nara, then Osaka'), ('近铁在京都站有站台；鹿会抢食物，鹿饼喂完就把手摊开。', 'Kintetsu trains leave from Kyoto Station; deer grab food, so show empty hands when the crackers are gone.'), [
+  ('hotel_kyo', '', '08:30', 'train', ('08:30–08:40 步行；08:45–09:20 近铁特急 京都–近铁奈良；09:20–09:40 步行', '08:30–08:40 walk; 08:45–09:20 Kintetsu Limited Express to Kintetsu-Nara; 09:20–09:40 walk'), ('带上行李，近铁奈良站有寄存柜', 'Take the luggage; Kintetsu-Nara has lockers')),
+  ('nara_park', '09:40', '10:20', 'walk', ('10:20–10:30 步行', '10:20–10:30 walk'), N),
+  ('todaiji', '10:30', '12:00', 'walk', ('12:00–12:20 步行', '12:00–12:20 walk'), N),
+  ('kasuga', '12:20', '13:30', 'train', ('13:30–13:55 步行回近铁奈良；14:05–14:45 近铁奈良线 到大阪难波；14:45–14:55 步行', '13:30–13:55 walk back to Kintetsu-Nara; 14:05–14:45 Kintetsu Nara Line to Osaka-Namba; 14:45–14:55 walk'), N),
+  ('hotel_osa', '14:55', '17:00', 'walk', ('17:00–17:10 步行', '17:00–17:10 walk'), N),
+  ('dotonbori', '17:10', '20:00', 'walk', ('20:00–20:10 步行', '20:00–20:10 walk'), ('晚饭吃章鱼烧和大阪烧', 'Takoyaki and okonomiyaki for dinner')),
+  ('hotel_osa', '20:10', '', '', N, N),
+ ]),
+ (('大阪', 'Osaka'), ('', ''), [
+  ('hotel_osa', '', '09:00', 'subway', ('09:00–09:20 地铁 难波–谷町四丁目；09:20–09:40 步行', '09:00–09:20 subway, Namba to Tanimachi 4-chome; 09:20–09:40 walk'), N),
+  ('osaka_castle', '09:40', '11:40', 'car', ('11:40–12:00 打车', '11:40–12:00 taxi'), N),
+  ('kuromon', '12:00', '13:30', 'subway', ('13:30–13:45 步行到日本桥；13:45–13:55 地铁堺筋线 到惠美须町', '13:30–13:45 walk to Nippombashi; 13:45–13:55 Sakaisuji Line to Ebisucho'), ('午饭吃海鲜', 'Seafood for lunch')),
+  ('shinsekai', '13:55', '16:00', 'subway', ('16:00–16:15 地铁御堂筋线 动物园前–难波', '16:00–16:15 Midosuji Line, Dobutsuen-mae to Namba'), ('通天阁和炸串', 'Tsutenkaku and kushikatsu')),
+  ('hotel_osa', '16:20', '', '', N, N),
+ ]),
+ (('广岛和宫岛', 'Hiroshima and Miyajima'), ('大件行李可以寄存在新大阪站，或用宅急便寄到金泽。', 'Leave big luggage at Shin-Osaka or send it ahead to Kanazawa.'), [
+  ('hotel_osa', '', '07:30', 'train', ('07:30–07:45 地铁御堂筋线 难波–新大阪；08:00–09:25 山阳新干线 新大阪–广岛；09:25–09:35 步行', '07:30–07:45 Midosuji Line to Shin-Osaka; 08:00–09:25 Sanyo Shinkansen to Hiroshima; 09:25–09:35 walk'), N),
+  ('hotel_hir', '09:35', '09:50', 'tram', ('09:50–10:10 广岛电车 到原爆圆顶前', '09:50–10:10 Hiroshima tram to Genbaku-Dome-mae'), ('寄存行李', 'Leave the luggage')),
+  ('peace', '10:10', '13:30', 'boat', ('13:45–14:30 世界遗产航路快船 和平公园–宫岛', '13:45–14:30 World Heritage Sea Route boat, Peace Park to Miyajima'), ('资料馆约 1.5 小时；附近吃广岛烧', 'The museum takes about 1½ hours; okonomiyaki nearby')),
+  ('itsukushima', '14:30', '17:30', 'train', ('17:30–17:40 JR 渡轮 到宫岛口；17:50–18:20 JR 山阳本线 到广岛', '17:30–17:40 JR ferry to Miyajimaguchi; 17:50–18:20 JR Sanyo Line to Hiroshima'), ('查一下潮汐表，退潮时能走到鸟居下', 'Check the tides: at low tide you can walk to the torii')),
+  ('hotel_hir', '18:30', '', '', N, N),
+ ]),
+ (('去金泽', 'To Kanazawa'), ('敦贺换乘北陆新干线，换乘时间留足 15 分钟。', 'Change to the Hokuriku Shinkansen at Tsuruga; allow 15 minutes.'), [
+  ('hotel_hir', '', '08:30', 'train', ('08:30–08:40 步行；08:50–10:15 山阳新干线 广岛–新大阪；10:30–11:55 雷鸟号 新大阪–敦贺；12:10–13:00 北陆新干线 敦贺–金泽；13:00–13:10 步行', '08:30–08:40 walk; 08:50–10:15 Sanyo Shinkansen to Shin-Osaka; 10:30–11:55 Thunderbird to Tsuruga; 12:10–13:00 Hokuriku Shinkansen to Kanazawa; 13:00–13:10 walk'), N),
+  ('hotel_kaz', '13:10', '14:00', 'bus', ('14:00–14:15 城下町金泽周游巴士', '14:00–14:15 Kanazawa loop bus'), ('车站的鼓门值得一看', "Look at the station's Tsuzumi Gate")),
+  ('higashi', '14:15', '17:00', 'bus', ('17:00–17:15 巴士回金泽站', '17:00–17:15 bus back to Kanazawa Station'), N),
+  ('hotel_kaz', '17:15', '', '', N, N),
+ ]),
+ (('金泽', 'Kanazawa'), ('21 世纪美术馆周一闭馆。', 'The 21st Century Museum closes on Mondays.'), [
+  ('hotel_kaz', '', '08:00', 'bus', ('08:00–08:15 巴士 到兼六园下', '08:00–08:15 bus to Kenrokuen-shita'), N),
+  ('kenrokuen', '08:15', '10:00', 'walk', ('10:00–10:10 步行过石川门', '10:00–10:10 walk through the Ishikawa Gate'), N),
+  ('kz_castle', '10:10', '11:00', 'walk', ('11:00–11:15 步行', '11:00–11:15 walk'), N),
+  ('museum21', '11:15', '12:45', 'walk', ('12:45–13:05 步行', '12:45–13:05 walk'), N),
+  ('omicho', '13:05', '14:30', 'walk', ('14:30–14:45 步行', '14:30–14:45 walk'), ('午饭吃海鲜丼', 'A seafood bowl for lunch')),
+  ('hotel_kaz', '14:45', '', '', N, N),
+ ]),
+ (('回东京', 'Back to Tokyo'), ('', ''), [
+  ('hotel_kaz', '', '09:00', 'train', ('09:00–09:10 步行；09:20–11:50 北陆新干线 金泽–东京；11:50–12:00 步行', '09:00–09:10 walk; 09:20–11:50 Hokuriku Shinkansen to Tokyo; 11:50–12:00 walk'), N),
+  ('hotel_tst', '12:00', '12:30', 'walk', ('12:30–12:40 步行', '12:30–12:40 walk'), ('寄存行李', 'Leave the luggage')),
+  ('tokyo_st', '12:40', '13:30', 'walk', ('13:30–13:45 步行', '13:30–13:45 walk'), ('KITTE 楼顶花园看站舍', 'View the station from the KITTE rooftop garden')),
+  ('ginza', '13:45', '18:30', 'walk', ('18:30–18:45 步行', '18:30–18:45 walk'), ('最后买买伴手礼', 'Last chance for souvenirs')),
+  ('hotel_tst', '18:45', '', '', N, N),
+ ]),
+ (('返程', 'Home'), ('皇居东御苑周一、周五闭园。', 'The East Gardens close on Mondays and Fridays.'), [
+  ('hotel_tst', '', '09:00', 'walk', ('09:00–09:15 步行', '09:00–09:15 walk'), N),
+  ('garden', '09:15', '10:45', 'walk', ('10:45–11:00 步行', '10:45–11:00 walk'), N),
+  ('hotel_tst', '11:00', '11:20', 'train', ('11:20–11:35 JR 山手线 东京–品川；11:45–12:05 京急 品川–羽田机场第 3 航站楼', '11:20–11:35 JR Yamanote Line to Shinagawa; 11:45–12:05 Keikyu to Haneda Terminal 3'), ('取行李', 'Collect the luggage')),
+  ('hnd', '12:05', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['himeji', 'shirakawago', 'teamlab']))
+
+
+def build(g, L):
+    zh = L == 'zh'
+    places = {}
+    for pid, (nz, ne, loc, lat, lng, kind, desc, facts, link) in g['places'].items():
+        o = {'name': nz if zh else ne}
+        if loc and loc != o['name']: o['nameLocal'] = loc
+        other = ne if zh else nz
+        if other and other != o['name'] and other != loc: o['nameEn' if zh else 'nameZh'] = other
+        o.update({'lat': lat, 'lng': lng, 'approx': kind == 'hotel', 'kind': kind, 'desc': desc[0 if zh else 1],
+                  'facts': [[f[0], f[1]] if zh else [f[2], f[3]] for f in facts]})
+        if link: o['link'] = link
+        places[pid] = o
+    days = []
+    for (title, notes, stops) in g['days']:
+        ss = []
+        for (pid, t, e, mode, leg, note) in stops:
+            s = {'place': pid, 'time': t, 'end': e}
+            if mode and leg[0]: s['mode'] = mode
+            s['leg'] = leg[0 if zh else 1]
+            n = note[0 if zh else 1]
+            if n: s['note'] = n
+            ss.append(s)
+        days.append({'date': '', 'weekday': '', 'title': title[0 if zh else 1], 'notes': notes[0 if zh else 1], 'stops': ss})
+    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY'}.get(g['id'])
+    return {'version': 1, 'title': g['title'][0 if zh else 1], 'dateRange': '', **({'currency': cur} if cur else {}), 'places': places, 'days': days, 'backups': list(g['backups'])}
+
+
+import io, os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def check():
+    out = {}
+    for g in G:
+        first, last = g['days'][0][2][0][0], g['days'][-1][2][-1][0]
+        assert first == last and g['places'][first][5] == 'transport', f"{g['id']}: must arrive and leave through the same hub ({first} / {last})"
+        for L in ('zh', 'en'):
+            t = build(g, L)
+            used = {s['place'] for d in t['days'] for s in d['stops']} | set(t['backups'])
+            for d in t['days']:
+                for s in d['stops']: assert s['place'] in t['places'], (g['id'], s['place'])
+            assert used == set(t['places']), (g['id'], 'unused places', set(t['places']) - used)
+            out[f"{g['id']}-{L}"] = t
+        print(f"{g['id']:8} {len(g['days']):2} days {len(g['places']):3} places")
+    return out
+
+
+def write(out):
+    p = os.path.join(ROOT, 'index.html')
+    s = io.open(p, encoding='utf-8', newline='').read()
+    nl = '\r\n' if '\r\n' in s[:3000] else '\n'
+    old = re.findall(r'<script type="application/json" id="guide-[^"]*">.*?</script>\r?\n?', s, re.S)
+    assert old, 'no guide-* blocks found in index.html'
+    first = s.index(old[0])
+    for o in old: s = s.replace(o, '')
+    esc = '<' + chr(92) + '/'
+    js = lambda v: json.dumps(v, ensure_ascii=False, separators=(',', ':')).replace('</', esc)
+    s = s[:first] + ''.join(f'<script type="application/json" id="guide-{k}">{js(v)}</script>{nl}' for k, v in out.items()) + s[first:]
+    i = s.index('const SAMPLES=['); j = s.index('];', i) + 2
+    meta = ','.join("{id:'%s',zh:'#guide-%s-zh',en:'#guide-%s-en',area:['%s','%s']}" % (g['id'], g['id'], g['id'], *g['area']) for g in G)
+    s = s[:i] + 'const SAMPLES=[' + meta + '];' + s[j:]
+    io.open(p, 'w', encoding='utf-8', newline='').write(s)
+    print('written to index.html:', len(out), 'guide blocks')
+
+
+if __name__ == '__main__':
+    out = check()
+    if '--check' not in sys.argv: write(out)

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>路书测试</title>
+<style>
+  :root{color-scheme:light dark;--ok:#0F766E;--bad:#BE123C;--muted:#5B6672}
+  body{margin:0;padding:20px 16px 40px;font:14px/1.5 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;background:Canvas;color:CanvasText}
+  h1{font-size:20px;margin:0 0 4px}
+  #sum{margin:0 0 16px;font-weight:600}
+  #sum.ok{color:var(--ok)}#sum.bad{color:var(--bad)}
+  details{border:1px solid color-mix(in srgb,CanvasText 15%,transparent);border-radius:10px;margin:0 0 10px;padding:8px 12px}
+  summary{cursor:pointer;font-weight:600}
+  ul{margin:6px 0 0;padding-left:18px}
+  li.f{color:var(--bad)}li.p{color:var(--muted)}
+  code{font-size:12px}
+  iframe{position:absolute;left:-10000px;width:1200px;height:800px;border:0}
+</style>
+</head>
+<body>
+<h1>路书 Itinera 回归测试</h1>
+<p id="sum">正在运行…</p>
+<div id="out"></div>
+<iframe id="app" src="index.html?test" title="app"></iframe>
+<script>
+/* Runs the page in a hidden frame with ?test (its own storage key) and checks parsing, repairs, checks, editing
+   helpers, backups and every official guide. Open it from a local server; window.__result has the totals. */
+const out=document.getElementById('out'),groups=[];let cur=null,pass=0,fail=0;
+function group(name){cur={name,items:[]};groups.push(cur);}
+function ok(c,name,detail){(c?pass++:fail++);cur.items.push({c:!!c,name,detail:c?'':detail});}
+function eq(a,b,name){const A=JSON.stringify(a),B=JSON.stringify(b);ok(A===B,name,`得到 ${A}，应为 ${B}`);}
+function render(){
+  out.innerHTML=groups.map(g=>{const f=g.items.filter(x=>!x.c).length;
+    return `<details ${f?'open':''}><summary>${f?'✗':'✓'} ${g.name}（${g.items.length - f}/${g.items.length}）</summary><ul>${g.items.map(x=>`<li class="${x.c?'p':'f'}">${x.c?'✓':'✗'} ${x.name}${x.detail?`<br><code>${x.detail.replace(/</g,'&lt;')}</code>`:''}</li>`).join('')}</ul></details>`;}).join('');
+  const s=document.getElementById('sum');s.textContent=fail?`${fail} 项失败，${pass} 项通过`:`全部通过：${pass} 项`;s.className=fail?'bad':'ok';
+  window.__result={pass,fail};console.log(fail?`FAIL ${fail}/${pass+fail}`:`PASS ${pass}`);
+}
+
+function run(W){
+  const I=W.__itinera,doc=W.document;
+  const trip=(places,days)=>({version:1,title:'t',dateRange:'',places,days,backups:[]});
+  const P=(name,lat,lng,kind='sight')=>({name,nameLocal:'',lat,lng,approx:false,kind,desc:'',facts:[],link:''});
+
+  group('读取 AI 的回复');
+  {let r=W.extractJSON('这是行程：\n```json\n{"title":"x","places":{},"days":[]}\n```\n祝玩得开心');eq(r.o.title,'x','代码块外的文字被忽略');}
+  {let r=W.extractJSON('{"a":1, // 注释\n "b":2}');eq(r.o.b,2,'注释');ok(r.notes.includes('comment'),'提示修过注释');}
+  {let r=W.extractJSON("{'a':'x'}");eq(r.o.a,'x','单引号');}
+  {let r=W.extractJSON('{"a":1\n "b":2}');eq(r.o.b,2,'缺逗号');}
+  {let r=W.extractJSON('{"a":[1,2');ok(r.notes.includes('trunc'),'截断的结尾');}
+
+  group('字段和坐标');
+  {const r=W.normalize({places:{a:{name:'A',latitude:'51.5',longitude:'-0.1'}},days:[{date:'5.1',stops:['a']}]});
+    eq([r.t.places.a.lat,r.t.places.a.lng],[51.5,-0.1],'latitude / longitude 别名');eq(r.E,[],'没有错误');}
+  {const r=W.normalize({places:{a:{name:'A',lat:120,lng:30}},days:[{stops:['a']}]});
+    eq([r.t.places.a.lat,r.t.places.a.lng],[30,120],'经纬度写反时对调');ok(r.W.length>0,'并提示');}
+  {const r=W.normalize({places:{h:{name:'H',coords:'48.1, 11.5',类型:'酒店',englishName:'Hotel'}},days:[{stops:[{place:'h',note:'早点到'}]}]});
+    eq(r.t.places.h.kind,'hotel','中文类型「酒店」');eq(r.t.places.h.nameEn,'Hotel','英文名别名');eq(r.t.days[0].stops[0].note,'早点到','一站的 note');}
+  {const r=W.normalize({places:{a:{name:'A',lat:1,lng:1}},days:[{stops:['nope']}]});ok(r.E.length>0,'引用不存在的地点会报错');}
+
+  group('从交通推断时间');
+  {const r=W.normalize({places:{a:{name:'A',lat:51.5,lng:-0.1},b:{name:'B',lat:50.8,lng:-0.1}},days:[{stops:[{place:'a',leg:'08:05–09:13 Thameslink 到 Brighton'},{place:'b'}]}]});
+    eq(r.t.days[0].stops[0].end,'08:05','离开时间');eq(r.t.days[0].stops[1].time,'09:13','到达时间');}
+
+  group('检查');
+  {const t=trip({h:P('H',51.5,-0.1,'hotel'),a:P('A',51.51,-0.12),b:P('B',51.52,-0.13)},
+      [{date:'1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'h',time:'',leg:''}]},
+       {date:'2',weekday:'',title:'',notes:'10:00–11:00 坐火车去巴黎',stops:[{place:'a',time:'',leg:'10:00–10:30 巴士 1 路'},{place:'b',time:'',leg:'10:00–10:30 巴士 1 路'}]}]);
+    I.T=t;W.derive();W.computeIssues();const m=I.issues.map(x=>x.msg).join(' | ');
+    ok(I.issues.some(x=>x.fix&&x.di===1&&/住处|stay/.test(x.msg)),'没有从住处出发，可一键修复',m);
+    ok(I.issues.some(x=>/重复|both list/.test(x.msg)),'同一段交通写了两次',m);
+    ok(I.issues.some(x=>/备注|notes/.test(x.msg)),'交通写进了备注',m);}
+
+  group('编辑');
+  {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1.01,1),b:P('B',1.02,1)},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:'步行回酒店',mode:'walk'},{place:'h',time:'',leg:''}]}]);
+    I.T=t;const D=t.days[0],i=W.insertStop(D,{place:'b',time:'',leg:''});
+    eq(i,2,'新的一站排在回住处之前');eq(D.stops.map(s=>s.place),['h','a','b','h'],'顺序');
+    eq([D.stops[2].leg,D.stops[2].mode,D.stops[1].leg],['步行回酒店','walk',''],'回住处的交通交给新的一站');}
+  {const t=trip({a:P('A',1,1),k:P('K',2,2,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',time:'',leg:''},{place:'k',time:'',leg:''}]}]);
+    I.T=t;W.insertStop(t.days[0],{place:'b',time:'',leg:''});eq(t.days[0].stops.map(s=>s.place),['a','k','b'],'不以住处结束时排在最后');}
+  {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1,1),k:P('K',1,1,'transport'),f:P('F',1,1,'food')},[{date:'',weekday:'',title:'',notes:'',stops:['h','a','k','f','a','h'].map(p=>({place:p,time:'',leg:''}))}]);
+    I.T=t;const d=t.days[0];eq(['a','f','h','k'].map(id=>W.seqNum(d,id)),['1','2','',''],'只给景点和餐厅编号，重复的地点用第一次的号');}
+  eq(['930','21','9.30','09:05'].map(W.parseTimeInput),['09:30','21:00','09:30','09:05'],'时间输入');
+
+  group('交通方式');
+  const cm=(x,o)=>W.chooseMode(x,Object.assign({single:true,forced:'',dk:1,min:null},o));
+  eq([cm('',{dk:.8}),cm('',{dk:50}),cm('',{dk:800})],['walk','motor','flight'],'没写时间：按距离');
+  eq([cm('',{dk:3,min:60}),cm('',{dk:10,min:60}),cm('',{dk:1000,min:120})],['walk','motor','flight'],'写了时间：按速度');
+  eq([cm('坐有轨电车'),cm('骑共享单车'),cm('JR 特急'),cm('地铁 2 号线'),cm('打车')],['tram','bike','train','subway','car'],'关键词');
+  eq(cm('',{forced:'bus',dk:50}),'bus','手动选的方式优先');
+
+  group('今天');
+  {const n=new Date(),M=n.getMonth()+1,D=n.getDate(),Y=n.getFullYear(),day=s=>({date:s,weekday:'',title:'',notes:'',stops:[]});
+    for(const f of [`${M}.${D}`,`${M}/${D}`,`${M}月${D}日`,`${Y}-${String(M).padStart(2,'0')}-${String(D).padStart(2,'0')}`]){I.T=trip({},[day('1.1'===f?'2.2':'1.1'),day(f)]);eq(W.todayIdx(),1,`日期写成 ${f}`);}
+    I.T=trip({},[day(`${M}.${D}`),day(`${M}.${D}`)]);eq(W.todayIdx(),null,'两天都对得上时不自动切换');}
+
+  group('链接和坐标粘贴');
+  {const g=W.parseLoc('https://www.google.com/maps/place/Big+Ben/@51.5007,-0.1246,17z');ok(g&&g.ll&&Math.abs(g.ll[0]-51.5007)<1e-4&&Math.abs(g.ll[1]+0.1246)<1e-4,'Google 地图链接',JSON.stringify(g));}
+  {const g=W.parseLoc('51.5194, -0.127');eq(g&&g.ll,[51.5194,-0.127],'纯坐标');}
+  {const g=W.parseLoc('https://uri.amap.com/marker?position=116.397,39.909');ok(g&&g.ll&&Math.abs(g.ll[0]-39.909)<0.01&&Math.abs(g.ll[0]-39.909)>0.0005,'高德链接从 GCJ-02 换算',JSON.stringify(g));}
+  {const g=W.parseLoc('https://maps.app.goo.gl/abc');ok(g&&g.short,'短链接会提示打开完整链接');}
+
+  group('导出再导入');
+  {const src={places:{a:{name:'卢浮宫',nameLocal:'Musée du Louvre',nameEn:'Louvre',lat:48.86,lng:2.33,kind:'sight'},h:{name:'H',lat:48.87,lng:2.34,kind:'hotel'}},days:[{date:'5.1',stops:[{place:'h',end:'09:00',mode:'walk',leg:'09:00–09:15 步行'},{place:'a',time:'09:15',note:'先看蒙娜丽莎'}]}]};
+    const a=W.normalize(src).t,b=W.normalize(W.exportObj(a)).t;
+    eq(b.places.a.nameEn,'Louvre','英文名保留');eq(b.days[0].stops[1].note,'先看蒙娜丽莎','一站的备注保留');eq(b.days[0].stops[0].mode,'walk','交通方式保留');eq(JSON.stringify(b.days),JSON.stringify(a.days),'行程内容不变');}
+
+  group('迁移（备份和恢复）');
+  {const T1=trip({},[]),T2=trip({},[{date:'x',weekday:'',title:'',notes:'',stops:[]}]);
+    I.store={trips:[{id:'x',updated:100,trip:T1}]};
+    const bk=JSON.stringify({kind:'itinera-backup',version:1,trips:[{id:'x',updated:50,trip:T2},{id:'y',updated:10,trip:T2}]});
+    ok(I.isBackup(bk),'认出备份文件');W.restoreAll(JSON.parse(bk));
+    eq(I.store.trips.map(e=>e.id).sort(),['x','y'],'新的行程加进来，不重复');ok(I.store.trips.find(e=>e.id==='x').trip===T1,'已有的行程保留较新的一份');
+    W.restoreAll({kind:'itinera-backup',trips:[{id:'x',updated:200,trip:T2}]});ok(I.store.trips.find(e=>e.id==='x').trip===T2,'备份里更新的会替换');
+    I.store={trips:[]};W.saveStore();}
+
+  group('闭馆日');
+  eq(W.weekdaysIn('周一、五'),[1,5],'周一、五');eq(W.weekdaysIn('星期二和周日'),[0,2],'星期二和周日');eq(W.weekdaysIn('Mondays and Fridays'),[1,5],'Mondays and Fridays');eq(W.weekdaysIn('Tue'),[2],'Tue');
+  eq(W.weekdaysIn('今天和下个月'),[],'没有星期时为空');
+  eq(W.closedDays({facts:[['闭馆','周二']],desc:''}),[2],'详细信息里的闭馆');
+  eq(W.closedDays({facts:[],desc:"莫奈的《睡莲》，周二闭馆"}),[2],'介绍里的「周二闭馆」');
+  eq(W.closedDays({facts:[['Closed','Mondays and Fridays']],desc:''}).sort(),[1,5],'Closed: Mondays and Fridays');
+  eq(W.closedDays({facts:[],desc:"Monet's Water Lilies; closed Tuesdays"}),[2],'closed Tuesdays');
+  eq(W.closedDays({facts:[['开放','周一到周五']],desc:''}),[],'开放时间里的星期不算闭馆');
+  eq([W.dayWeekday({weekday:'周二'}),W.dayWeekday({weekday:'Sat'}),W.dayWeekday({date:'2026-12-04'})],[2,6,5],'星期：写明的或按日期算');
+  {const t=trip({l:Object.assign(P('卢浮宫',48.86,2.33),{facts:[['闭馆','周二']]}),h:P('H',48.87,2.34,'hotel')},
+      [{date:'',weekday:'周二',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'l',time:'',leg:''},{place:'h',time:'',leg:''}]},
+       {date:'',weekday:'周三',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'l',time:'',leg:''},{place:'h',time:'',leg:''}]}]);
+    I.T=t;W.derive();W.computeIssues();const c=I.issues.filter(x=>/闭馆|closed/.test(x.msg));
+    eq(c.map(x=>x.di),[0],'周二排了卢浮宫会提示，周三不会');}
+
+  group('费用和预订');
+  {const t=trip({a:P('A',1,1),b:P('B',1,1)},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',cost:'22',cur:'EUR',leg:''},{place:'b',cost:'10.5',cur:'EUR',leg:''}]},{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',cost:'300',cur:'CNY',leg:''}]}]);
+    I.T=t;const s=W.costSums(t.days);eq(s,{EUR:32.5,CNY:300},'按币种合计');ok(/32[.,]5/.test(W.money(s))&&/300/.test(W.money(s)),'金额格式',W.money(s));}
+  {const r=W.normalize({currency:'eur',places:{a:{name:'A',lat:1,lng:1}},days:[{stops:[{place:'a',price:'€22',booking:'AB12'}]}]});
+    eq([r.t.cur,r.t.days[0].stops[0].cost,r.t.days[0].stops[0].ref],['EUR','22','AB12'],'导入费用、币种和预订号');
+    const b=W.normalize(W.exportObj(r.t)).t.days[0].stops[0];eq([b.cost,b.cur,b.ref],['22','EUR','AB12'],'导出再导入保留');}
+
+  group('导出到日历');
+  {const t=trip({a:Object.assign(P('卢浮宫',48.8611,2.3358),{nameLocal:'Musée du Louvre'}),h:P('H',48.87,2.34,'hotel')},
+      [{date:'2026-05-01',weekday:'',title:'抵达',notes:'晚饭在酒店附近',stops:[{place:'h',time:'',end:'08:45',leg:'步行'},{place:'a',time:'09:00',end:'12:30',leg:'',note:'先看蒙娜丽莎',ref:'LV-1'}]}]);
+    I.T=t;const ics=W.buildICS(t);
+    ok(ics&&ics.startsWith('BEGIN:VCALENDAR')&&ics.trim().endsWith('END:VCALENDAR'),'日历文件的开头和结尾');
+    ok(/DTSTART;VALUE=DATE:20260501/.test(ics),'整天的事件');
+    ok(/DTSTART:20260501T090000/.test(ics)&&/DTEND:20260501T123000/.test(ics),'到达和离开时间');
+    ok(/DTSTART:20260501T084500/.test(ics),'只有离开时间的一站也在日历里');
+    ok(/GEO:48\.8611;2\.3358/.test(ics)&&/LOCATION:卢浮宫\\, Musée du Louvre/.test(ics),'地点和坐标',ics);
+    ok(ics.split('\r\n').every(l=>new TextEncoder().encode(l).length<=75),'每行不超过 75 字节');
+    eq(W.buildICS(trip({},[{date:'',weekday:'',title:'',notes:'',stops:[]}])),null,'没有日期时不导出');}
+
+  group('官方攻略');
+  for(const sm of I.SAMPLES)for(const L of ['zh','en']){
+    const name=`${sm.id}（${L}）`;let r;
+    try{r=W.normalize(JSON.parse(doc.querySelector(sm[L]).textContent));}catch(e){ok(false,name+'：能读取',e.message);continue;}
+    eq([r.E,r.W],[[],[]],name+'：没有错误和警告');
+    I.T=r.t;W.derive();W.computeIssues();eq(I.issues.map(x=>x.msg),[],name+'：没有检查问题');
+    const t=r.t,kind=id=>t.places[id].kind,first=t.days[0].stops[0].place,last=t.days.at(-1).stops.at(-1).place;
+    ok(first===last&&kind(first)==='transport',name+'：从同一个交通点进出',`${first} / ${last}`);
+    ok(t.days.every((d,i)=>i===0||kind(d.stops[0].place)==='hotel'),name+'：每天从住处出发');
+    ok(t.days.every((d,i)=>i===t.days.length-1||kind(d.stops.at(-1).place)==='hotel'),name+'：每天回到住处');
+    ok(Object.values(t.places).every(p=>Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180&&!(p.lat===0&&p.lng===0)),name+'：坐标有效');
+  }
+  render();
+}
+
+const fr=document.getElementById('app');
+fr.addEventListener('load',()=>{const W=fr.contentWindow;
+  const go=()=>{try{run(W);}catch(e){group('运行出错');ok(false,e.message,e.stack);render();}};
+  if(W.__itinera&&W.document.querySelector('#guide-paris-zh'))go();else W.addEventListener('DOMContentLoaded',go);});
+</script>
+</body>
+</html>
