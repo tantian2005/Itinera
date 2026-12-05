@@ -192,6 +192,10 @@ function run(W){
     I.shiftDay(d,30);eq(d.stops.map(s=>[s.time,s.end||'',s.leg]),[['','09:30','09:30–10:00 地铁 7 号线；10:00–10:10 步行'],['10:10','00:20',''],['','','']],'推后 30 分钟：到达、离开和交通里的时间都改，跨过午夜');
     I.shiftDay(d,-30);eq([d.stops[0].end,d.stops[1].end,d.stops[0].leg],['09:00','23:50','09:00–09:30 地铁 7 号线；09:30–09:40 步行'],'再提前 30 分钟就回到原样');}
 
+  group('对调两天');
+  {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
+    I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}
+
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
       [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);
