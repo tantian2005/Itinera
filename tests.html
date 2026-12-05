@@ -209,6 +209,11 @@ function run(W){
     eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
     const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
 
+  group('离开日后面又加了一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),s:P('机场',1.05,1.05,'transport')},[[{place:'h'},{place:'a'},{place:'h'},{place:'s'}],[{place:'h'},{place:'a'},{place:'h'}]].map(stops=>({date:'',weekday:'',title:'',notes:'',stops})));
+    W.derive();W.computeIssues();const x=I.issues.find(x=>x.di===0&&x.fix&&/机场/.test(x.fix.label));ok(!!x,'检查给出去掉末尾机场的修复',I.issues.map(x=>x.msg+(x.fix?' ['+x.fix.label+']':'')).join(' | '));
+    if(x){x.fix.run();eq(I.T.days[0].stops.map(s=>s.place),['h','a','h'],'修复后这一天回到住处结束');}}
+
   group('插入一天');
   {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01)},[]);
     const D=(date,weekday,stops=[])=>({date,weekday,title:date,notes:'',stops});

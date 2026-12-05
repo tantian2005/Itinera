@@ -1981,7 +1981,10 @@ function computeIssues(){
     if(next&&stay&&!isHotel(last))
       out.push({di,msg:tr(`${dn}没有回到住处「${nm(stay)}」。`,`${dn} does not end at "${nm(stay)}".`),
         ai:tr(`${dn}的 stops 应该以住处「${nm(stay)}」结束，并在最后一站的 leg 里写出回去的交通。`,`${dn} should end at "${nm(stay)}", with the way back in the last stop's leg.`),
-        fix:{label:tr('在末尾加上住处','End at the stay'),run:()=>d.stops.push({place:stay,time:'',end:'',leg:''})}});
+        /* a former last day: back at the stay, then off to the airport, and the next day starts at the stay again */
+        fix:d.stops.length>1&&T.places[last]&&T.places[last].kind==='transport'&&d.stops[d.stops.length-2].place===stay&&nextStart===stay
+          ?{label:tr(`去掉末尾的「${nm(last)}」`,`Remove "${nm(last)}" at the end`),run:()=>{d.stops.pop();const z=d.stops[d.stops.length-1];z.leg='';delete z.mode;}}
+          :{label:tr('在末尾加上住处','End at the stay'),run:()=>d.stops.push({place:stay,time:'',end:'',leg:''})}});
     for(let i=1;i<d.stops.length;i++){
       const a=legParts(d.stops[i-1].leg),b=legParts(d.stops[i].leg);
       const dup=a.filter(x=>b.some(y=>(rangeKey(x)&&rangeKey(x)===rangeKey(y))||x.replace(/\s/g,'')===y.replace(/\s/g,'')));
