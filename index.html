@@ -1996,7 +1996,21 @@ function computeIssues(){
       :x.kind==='late'?tr(`${dn} ${x.at} 到「${p.name}」时已经关门（开放 ${x.hours}）。`,`${dn}: "${p.name}" is already closed at ${x.at} (open ${x.hours}).`)
       :tr(`${dn}在「${p.name}」待到 ${x.at}，晚于关门时间（开放 ${x.hours}）。`,`${dn}: the visit to "${p.name}" runs to ${x.at}, after it closes (open ${x.hours}).`);
     out.push({di,id:s.place,msg,ai:tr(`${dn}的「${p.name}」开放时间是 ${x.hours}，请把这一站调整到开放时间内。`,`On ${dn}, "${p.name}" is open ${x.hours}. Move this visit inside the opening hours.`)});}));
+  /* times that run backwards: arriving before leaving the stop before, or leaving before arriving */
+  T.days.forEach((d,di)=>timeProblems(d).forEach(x=>{const s=d.stops[x.i],p=T.places[s.place],dn=dayName(d,di),n=p?p.name:s.place;
+    const msg=x.kind==='order'?tr(`${dn}到「${n}」的时间 ${s.time} 比上一站的 ${x.prev} 还早。`,`${dn}: the arrival at "${n}" (${s.time}) is earlier than the stop before it (${x.prev}).`)
+      :tr(`${dn}离开「${n}」的时间 ${s.end} 比到达的 ${s.time} 还早。`,`${dn}: leaving "${n}" at ${s.end} is earlier than arriving at ${s.time}.`);
+    out.push({di,id:s.place,msg,ai:tr(`${dn}的「${n}」时间顺序不对，请按先后顺序改正到达和离开时间。`,`On ${dn} the times at "${n}" run backwards. Put the arrival and departure times in order.`)});}));
   issues=out;
+}
+/* stops whose times run backwards within a day; a jump past midnight (late evening to early morning) is allowed */
+function timeProblems(d){
+  const out=[];let clock=null,shown=null;
+  (d&&d.stops||[]).forEach((s,i)=>{let a=mins(s.time),e=mins(s.end);
+    if(a!=null&&clock!=null){while(a<clock&&clock-a>=1440-6*60&&a+1440-clock<=6*60)a+=1440;if(a<clock){out.push({i,kind:'order',prev:shown});a=null;}}
+    if(e!=null){const base=a!=null?a:clock;if(base!=null){while(e<base&&e+1440-base<=12*60)e+=1440;if(e<base){if(a!=null)out.push({i,kind:'end'});e=null;}}}
+    const t=e!=null?e:a;if(t!=null){clock=t;shown=e!=null?s.end:s.time;}});
+  return out;
 }
 document.getElementById('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('warnbox'))issOpen=e.target.open;},true);
 function warnBox(scope){
@@ -3214,7 +3228,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
