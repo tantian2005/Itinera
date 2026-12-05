@@ -383,6 +383,64 @@ days=[
 ], backups=['himeji', 'shirakawago', 'teamlab']))
 
 
+# ======================= Tokyo, 5 days, in and out through Haneda (shares places with the Japan guide) =======================
+_J = next(g for g in G if g['id'] == 'japan')['places']
+_t = lambda k, **o: (_J[k][:6] + (o['desc'],) + _J[k][7:]) if 'desc' in o else _J[k]
+G.append(dict(id='tokyo', area=('日本', 'Japan'), title=('东京 5 日', 'Tokyo in 5 days'), checked='2026-12',
+places={
+ **{k: _t(k) for k in ('hnd', 'tocho', 'omoide', 'meiji', 'takeshita', 'omotesando', 'shibuya', 'sky', 'tsukiji', 'hamarikyu', 'sensoji', 'skytree', 'garden', 'tokyo_st', 'ginza', 'teamlab')},
+ 'hotel_tyo': _t('hotel_tyo', desc=('住 4 晚', '4 nights')),
+ 'kamakura_st': ('镰仓站', 'Kamakura Station', '鎌倉駅', 35.3190, 139.5503, 'transport', ('JR 和江之电的换乘站', 'Where the JR and Enoden lines meet'), [], ''),
+ 'hachimangu': ('鹤冈八幡宫', 'Tsurugaoka Hachimangu', '鶴岡八幡宮', 35.3260, 139.5563, 'sight', ('镰仓幕府的守护神社', 'The guardian shrine of the Kamakura shogunate'), [('门票', '免费', 'Entry', 'Free')], 'https://www.hachimangu.or.jp'),
+ 'komachi': ('小町通', 'Komachi-dori', '小町通り', 35.3207, 139.5523, 'food', ('车站到八幡宫之间的小吃街', 'The snack street between the station and the shrine'), [], ''),
+ 'daibutsu': ('镰仓大佛', 'Great Buddha of Kamakura', '高徳院', 35.3167, 139.5358, 'sight', ('高德院露天的青铜大佛', 'The open-air bronze Buddha at Kotoku-in'), [], 'https://www.kotoku-in.jp'),
+ 'hasedera': ('长谷寺', 'Hase-dera', '長谷寺', 35.3124, 139.5332, 'sight', ('半山上能看到由比滨的海', 'A hillside temple looking over Yuigahama'), [], 'https://www.hasedera.jp'),
+},
+days=[
+ (('抵达东京', 'Arrive in Tokyo'), ('第一天轻松一点，晚上在新宿逛逛。', 'An easy first day; an evening around Shinjuku.'), [
+  ('hnd', '12:00', '12:45', 'train', ('12:45–13:05 京急 羽田机场第 3 航站楼–品川；13:15–13:35 JR 山手线 品川–新宿；13:35–13:45 步行', '12:45–13:05 Keikyu, Haneda T3 to Shinagawa; 13:15–13:35 JR Yamanote Line to Shinjuku; 13:35–13:45 walk'), N),
+  ('hotel_tyo', '13:45', '15:30', 'walk', ('15:30–15:45 步行', '15:30–15:45 walk'), ('办好入住休息一下', 'Check in and rest')),
+  ('tocho', '15:45', '17:00', 'walk', ('17:00–17:15 步行', '17:00–17:15 walk'), N),
+  ('omoide', '17:15', '19:30', 'walk', ('19:30–19:40 步行', '19:30–19:40 walk'), ('晚饭吃烤串', 'Yakitori for dinner')),
+  ('hotel_tyo', '19:40', '', '', N, N),
+ ]),
+ (('原宿和涩谷', 'Harajuku and Shibuya'), ('涩谷 SKY 提前订日落时段。', 'Book a sunset slot for Shibuya Sky.'), [
+  ('hotel_tyo', '', '09:00', 'train', ('09:00–09:05 JR 山手线 新宿–原宿；09:05–09:15 步行', '09:00–09:05 JR Yamanote Line to Harajuku; 09:05–09:15 walk'), N),
+  ('meiji', '09:15', '10:30', 'walk', ('10:30–10:40 步行', '10:30–10:40 walk'), N),
+  ('takeshita', '10:40', '11:40', 'walk', ('11:40–11:50 步行', '11:40–11:50 walk'), N),
+  ('omotesando', '11:50', '14:00', 'walk', ('14:00–14:25 步行经 Cat Street', '14:00–14:25 walk down Cat Street'), ('午饭在表参道', 'Lunch on Omotesando')),
+  ('shibuya', '14:25', '16:20', 'walk', ('16:20–16:30 步行', '16:20–16:30 walk'), N),
+  ('sky', '16:30', '18:30', 'train', ('18:40–18:50 JR 山手线 涩谷–新宿', '18:40–18:50 JR Yamanote Line to Shinjuku'), N),
+  ('hotel_tyo', '18:55', '', '', N, N),
+ ]),
+ (('筑地、浅草和晴空塔', 'Tsukiji, Asakusa and Skytree'), ('滨离宫到浅草的水上巴士班次少，提前查好时刻表。', 'Water buses from Hama-rikyu to Asakusa are few; check the timetable first.'), [
+  ('hotel_tyo', '', '07:30', 'subway', ('07:30–07:50 都营大江户线 新宿西口–筑地市场', '07:30–07:50 Toei Oedo Line to Tsukijishijo'), N),
+  ('tsukiji', '07:55', '09:30', 'walk', ('09:30–09:45 步行', '09:30–09:45 walk'), ('早饭在这里吃', 'Breakfast here')),
+  ('hamarikyu', '09:45', '11:00', 'boat', ('11:00–11:35 东京水上巴士 滨离宫–浅草', '11:00–11:35 Tokyo water bus to Asakusa'), N),
+  ('sensoji', '11:40', '13:30', 'walk', ('13:30–13:50 步行过隅田川', '13:30–13:50 walk across the Sumida River'), ('午饭在浅草', 'Lunch in Asakusa')),
+  ('skytree', '13:50', '16:00', 'train', ('16:10–16:15 半藏门线 押上–锦糸町；16:20–16:50 JR 总武线 锦糸町–新宿', '16:10–16:15 Hanzomon Line to Kinshicho; 16:20–16:50 JR Sobu Line to Shinjuku'), N),
+  ('hotel_tyo', '17:00', '', '', N, N),
+ ]),
+ (('镰仓一日', 'A day in Kamakura'), ('镰仓和长谷之间坐江之电，人多时排队进站。', 'The Enoden links Kamakura and Hase; expect queues on busy days.'), [
+  ('hotel_tyo', '', '08:00', 'train', ('08:10–09:10 JR 湘南新宿线 新宿–镰仓', '08:10–09:10 JR Shonan-Shinjuku Line, Shinjuku to Kamakura'), N),
+  ('kamakura_st', '09:10', '09:15', 'walk', ('09:15–09:30 步行经若宫大路', '09:15–09:30 walk up Wakamiya-oji'), N),
+  ('hachimangu', '09:30', '10:45', 'walk', ('10:45–10:55 步行', '10:45–10:55 walk'), N),
+  ('komachi', '10:55', '12:30', 'walk', ('12:30–12:35 步行', '12:30–12:35 walk'), ('午饭边逛边吃', 'Lunch along the street')),
+  ('kamakura_st', '12:35', '12:45', 'train', ('12:45–12:50 江之电 镰仓–长谷；12:50–13:00 步行', '12:45–12:50 Enoden, Kamakura to Hase; 12:50–13:00 walk'), N),
+  ('daibutsu', '13:00', '13:50', 'walk', ('13:50–14:00 步行', '13:50–14:00 walk'), N),
+  ('hasedera', '14:00', '15:30', 'train', ('15:30–15:40 步行到长谷站；15:40–15:45 江之电 长谷–镰仓；15:55–16:55 JR 湘南新宿线 镰仓–新宿', '15:30–15:40 walk to Hase; 15:40–15:45 Enoden to Kamakura; 15:55–16:55 JR Shonan-Shinjuku Line to Shinjuku'), N),
+  ('hotel_tyo', '17:05', '', '', N, ('晚饭在新宿', 'Dinner in Shinjuku')),
+ ]),
+ (('东京站、银座和返程', 'Tokyo Station, Ginza and home'), ('皇居东御苑周一、周五闭园。行李存在东京站的投币寄存柜。', 'The East Gardens close on Mondays and Fridays. Leave the luggage in a Tokyo Station locker.'), [
+  ('hotel_tyo', '', '08:30', 'train', ('08:30–08:45 JR 中央线快速 新宿–东京', '08:30–08:45 JR Chuo Line Rapid, Shinjuku to Tokyo'), ('退房', 'Check out')),
+  ('tokyo_st', '08:45', '09:20', 'walk', ('09:20–09:35 步行', '09:20–09:35 walk'), ('存好行李，看看红砖站舍', 'Leave the luggage and see the red-brick station')),
+  ('garden', '09:35', '11:00', 'walk', ('11:00–11:25 步行', '11:00–11:25 walk'), N),
+  ('ginza', '11:25', '14:30', 'walk', ('14:30–14:45 步行', '14:30–14:45 walk'), ('午饭，最后买买伴手礼', 'Lunch and last-minute souvenirs')),
+  ('tokyo_st', '14:45', '15:00', 'train', ('15:00–15:15 JR 山手线 东京–品川；15:25–15:45 京急 品川–羽田机场第 3 航站楼', '15:00–15:15 JR Yamanote Line to Shinagawa; 15:25–15:45 Keikyu to Haneda Terminal 3'), ('取行李', 'Collect the luggage')),
+  ('hnd', '15:45', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['teamlab']))
+
 # ======================= London, 5 days, in and out through Heathrow =======================
 G.append(dict(id='london', area=('英国', 'United Kingdom'), title=('伦敦 5 日', 'London in 5 days'), checked='2026-12',
 places={
@@ -485,7 +543,7 @@ def build(g, L):
             if n: s['note'] = n
             ss.append(s)
         days.append({'date': '', 'weekday': '', 'title': title[0 if zh else 1], 'notes': notes[0 if zh else 1], 'stops': ss})
-    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY', 'london': 'GBP'}.get(g['id'])
+    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY', 'tokyo': 'JPY', 'london': 'GBP'}.get(g['id'])
     return {'version': 1, 'title': g['title'][0 if zh else 1], 'dateRange': '', **({'currency': cur} if cur else {}), 'places': places, 'days': days, 'backups': list(g['backups'])}
 
 
