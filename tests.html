@@ -78,6 +78,8 @@ function run(W){
     eq([D.stops[2].leg,D.stops[2].mode,D.stops[1].leg],['步行回酒店','walk',''],'回住处的交通交给新的一站');}
   {const t=trip({a:P('A',1,1),k:P('K',2,2,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',time:'',leg:''},{place:'k',time:'',leg:''}]}]);
     I.T=t;W.insertStop(t.days[0],{place:'b',time:'',leg:''});eq(t.days[0].stops.map(s=>s.place),['a','k','b'],'不以住处结束时排在最后');}
+  {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1.01,1),b:P('B',1.02,1),k:P('机场',2,2,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'h',time:'',leg:'去机场',mode:'train'},{place:'k',time:'',leg:''}]}]);
+    I.T=t;W.insertStop(t.days[0],{place:'b',time:'',leg:''});eq(t.days[0].stops.map(s=>s.place),['h','a','b','h','k'],'最后一天回住处取行李再去机场：排在回住处之前');}
   {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1,1),k:P('K',1,1,'transport'),f:P('F',1,1,'food')},[{date:'',weekday:'',title:'',notes:'',stops:['h','a','k','f','a','h'].map(p=>({place:p,time:'',leg:''}))}]);
     I.T=t;const d=t.days[0];eq(['a','f','h','k'].map(id=>W.seqNum(d,id)),['1','2','',''],'只给景点和餐厅编号，重复的地点用第一次的号');}
   eq(['930','21','9.30','09:05'].map(W.parseTimeInput),['09:30','21:00','09:30','09:05'],'时间输入');
@@ -162,6 +164,84 @@ function run(W){
     const t=trip({a:Object.assign(P('熊猫基地',30.74,104.13),{facts:[['开放','07:30–18:00']]}),h:P('H',30.65,104.06,'hotel')},
       [{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',end:'17:30',leg:''},{place:'a',time:'18:30',end:'20:00',leg:''},{place:'h',time:'21:00',leg:''}]}]);
     I.T=t;W.derive();W.computeIssues();ok(I.issues.some(x=>x.id==='a'&&/关门|closed/.test(x.msg)),'到得太晚会提示',I.issues.map(x=>x.msg).join(' | '));}
+
+  group('空白行程');
+  {const blank=()=>({version:1,title:'新行程',dateRange:'',places:{},days:[{date:'',weekday:'',title:'',notes:'',stops:[]}],backups:[]});
+    ok(I.untouchedBlank(blank()),'刚建好、没动过的空白行程');
+    const a=blank();a.title='东京';const b=blank();b.days[0].date='5.1';const c=blank();c.places.x=P('X',1,1);
+    eq([a,b,c].map(t=>I.untouchedBlank(t)),[false,false,false],'改过标题、日期或加过地点就保留');}
+
+  group('添加地点默认加到哪天');
+  {const t2={days:[{stops:[]},{stops:[]}]},t1={days:[{stops:[]}]};
+    eq([I.defaultAddDay(t2,1,null,null),I.defaultAddDay(t2,null,0,1),I.defaultAddDay(t2,null,'all','1'),I.defaultAddDay(t2,null,'all','5'),I.defaultAddDay(t2,null,'all',null),I.defaultAddDay(t1,null,'all',null),I.defaultAddDay(t2,null,'all','b')],
+      ['1','0','1','','','0','b'],'指定的天、正在看的天、上次加到的天（已删除的不算）、只有一天时就加到那天');}
+
+  group('时间顺序');
+  {const D=(...st)=>({stops:st.map(([time,end])=>({place:'x',time,end:end||''}))}),k=d=>I.timeProblems(d).map(x=>x.i+':'+x.kind);
+    eq(k(D(['','09:00'],['09:30','11:00'],['11:20','13:00'],['13:30',''])),[],'顺序正常');
+    eq(k(D(['','09:00'],['08:30','10:00'])),['1:order'],'到达早于上一站离开');
+    eq(k(D(['10:00','09:00'])),['0:end'],'离开早于到达');
+    eq(k(D(['','09:00'],['09:30','11:00'],['10:30','12:00'])),['2:order'],'中间一站倒着走');
+    eq(k(D(['22:00','23:30'],['00:30','02:00'],['02:20',''])),[],'过了午夜');
+    eq(k(D(['23:00','01:00'])),[],'待到午夜以后');
+    eq(k(D(['','09:00'],['',''],['09:30',''])),[],'没写时间的站跳过');
+    const t=trip({a:P('A',1,1),b:P('B',1.01,1.01),h:P('H',1.005,1.005,'hotel')},
+      [{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',end:'09:00',leg:''},{place:'a',time:'10:00',end:'12:00',leg:''},{place:'b',time:'11:00',end:'13:00',leg:''},{place:'h',time:'14:00',leg:''}]}]);
+    I.T=t;W.derive();W.computeIssues();ok(I.issues.some(x=>x.id==='b'&&/(比上一站|earlier than the stop)/.test(x.msg)),'检查结果里列出时间倒着走的一站',I.issues.map(x=>x.msg).join(' | '));}
+
+  group('整天时间平移');
+  {const d={stops:[{place:'h',time:'',end:'09:00',leg:'09:00–09:30 地铁 7 号线；09:30–09:40 步行'},{place:'a',time:'09:40',end:'23:50',leg:''},{place:'h',time:'',leg:''}]};
+    I.shiftDay(d,30);eq(d.stops.map(s=>[s.time,s.end||'',s.leg]),[['','09:30','09:30–10:00 地铁 7 号线；10:00–10:10 步行'],['10:10','00:20',''],['','','']],'推后 30 分钟：到达、离开和交通里的时间都改，跨过午夜');
+    I.shiftDay(d,-30);eq([d.stops[0].end,d.stops[1].end,d.stops[0].leg],['09:00','23:50','09:00–09:30 地铁 7 号线；09:30–09:40 步行'],'再提前 30 分钟就回到原样');}
+
+  group('对调两天');
+  {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
+    I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}
+
+  group('添加一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),s:P('车站',1.02,1.02,'transport')},[]);
+    const nd=(date,weekday,last)=>{const x=I.nextDay({date,weekday,title:'',notes:'',stops:last?[{place:last}]:[]});return [x.date,x.weekday,x.stops.map(s=>s.place).join(',')];};
+    eq(nd('5.1','周五','h'),['5.2','周六','h,h'],'下一天的日期和星期，住处放在首尾');
+    eq(nd('2026-05-31','Sun','a'),['2026-06-01','Mon','a'],'跨月，英文星期缩写，不是住处只放一次');
+    eq(nd('12月31日','星期四','s'),['1月1日','星期五','s'],'跨年，中文日期写法');
+    eq(nd('','',null),['','',''],'没有日期也没有地点');
+    {const x=I.nextDay({date:'',weekday:'',stops:[{place:'h'},{place:'s'}]});eq(x.stops.map(s=>s.place),['h','h'],'最后一天是住处 → 机场时，新加的一天从住处出发');}
+    eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
+    const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
+
+  group('按时间排好顺序');
+  {const st=[{place:'h',time:'08:00',leg:'L1'},{place:'a',time:'10:00',leg:'L2'},{place:'c',time:'15:00',leg:'L3'},{place:'b',time:'12:00',leg:'L4'},{place:'x',time:'',leg:'L5'},{place:'h',time:'18:00',leg:''}];
+    const r=I.sortByTime(st);eq(r.map(s=>s.place+(s.leg?':'+s.leg:'')),['h:L1','a','b','c','x:L5','h'],'有时间的几站按时间排，没写时间的留在原处，换了下一站的交通清空');
+    I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),b:P('B',1.02,1.02)},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'09:00'},{place:'b',time:'14:00'},{place:'a',time:'10:00'},{place:'h',time:'19:00'}]}]);
+    W.derive();W.computeIssues();const x=I.issues.find(x=>x.fix&&/时间|time/i.test(x.fix.label));ok(!!x,'时间顺序问题带一键修复',I.issues.map(x=>x.msg).join(' | '));
+    if(x){x.fix.run();W.computeIssues();eq([I.T.days[0].stops.map(s=>s.place),I.issues.length],[['h','a','b','h'],0],'修复后顺序对了，没有问题');}}
+
+  group('离开日后面又加了一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),s:P('机场',1.05,1.05,'transport')},[[{place:'h'},{place:'a'},{place:'h'},{place:'s'}],[{place:'h'},{place:'a'},{place:'h'}]].map(stops=>({date:'',weekday:'',title:'',notes:'',stops})));
+    W.derive();W.computeIssues();const x=I.issues.find(x=>x.di===0&&x.fix&&/机场/.test(x.fix.label));ok(!!x,'检查给出去掉末尾机场的修复',I.issues.map(x=>x.msg+(x.fix?' ['+x.fix.label+']':'')).join(' | '));
+    if(x){x.fix.run();eq(I.T.days[0].stops.map(s=>s.place),['h','a','h'],'修复后这一天回到住处结束');}}
+
+  group('插入一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01)},[]);
+    const D=(date,weekday,stops=[])=>({date,weekday,title:date,notes:'',stops});
+    const ds=[D('5.1','周五',[{place:'h'},{place:'a'},{place:'h'}]),D('5.2','周六'),D('5.3','周日'),D('5.9','')];
+    const n=I.insertDayAfter(ds,0);
+    eq([n,ds.map(d=>[d.date,d.weekday,d.title]),ds[1].stops.map(s=>s.place)],[2,[['5.1','周五','5.1'],['5.2','周六',''],['5.3','周日','5.2'],['5.4','周一','5.3'],['5.9','','5.9']],['h','h']],'新的一天排在后面，连续的日期往后顺延，不连续的不动');
+    const es=[D('',''),D('','')];eq([I.insertDayAfter(es,1),es.length,es[2].date],[0,3,''],'没有日期时只是多一天');
+    const rs=[D('5.1','周五'),D('5.2','周六'),D('5.3','周日'),D('5.4','周一'),D('5.9','')];
+    eq([I.removeDay(rs,1),rs.map(d=>[d.date,d.weekday,d.title])],[2,[['5.1','周五','5.1'],['5.2','周六','5.3'],['5.3','周日','5.4'],['5.9','','5.9']]],'删掉中间一天，后面连续的日期提前一天');
+    const fs=[D('5.1','周五'),D('5.2','周六')];eq([I.removeDay(fs,0),fs.map(d=>d.date)],[0,['5.2']],'删掉第一天，其余日期不动');
+    const gs=[D('5.1',''),D('5.5',''),D('5.6','')];eq([I.removeDay(gs,1),gs.map(d=>d.date)],[0,['5.1','5.6']],'删掉的那天本来就不连续，不动');}
+
+  group('自动填日期');
+  {const D=(date,weekday)=>({date,weekday,title:'',notes:'',stops:[]});
+    const ds=[D('5.1',''),D('',''),D('',''),D('5.10',''),D('','')];const n=I.fillDates(ds,0);
+    eq([n,ds.map(d=>d.date),ds[0].weekday!==''],[2,['5.1','5.2','5.3','5.10',''],true],'第一天填了日期，后面空着的几天按顺序填上，遇到已有日期的就停');
+    eq(I.fillDates([D('下周',''),D('','')],0),0,'看不懂的日期不填');
+    {const ar=I.autoRange([D('5.4',''),D('5.5',''),D('5.7','')]);ok(/^5\.4–5\.7 · 3 (天|days)$/.test(ar)&&I.autoRange([D('5.4',''),D('','')])===''&&I.autoRange([])==='','没写日期范围时，用首尾两天的日期',ar);}}
+
+  group('按标题找地方');
+  eq(['我的东京','东京 5 日','My Lisbon trip','Kyoto in 3 days','云南自由行','冰岛（环岛）之旅'].map(x=>I.tripPlaceName(x)),['东京','东京','Lisbon','Kyoto','云南','冰岛'],'从行程标题里取出地名');
 
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},

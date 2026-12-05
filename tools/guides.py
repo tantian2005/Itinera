@@ -6,6 +6,8 @@
 
 Rules every guide follows: it arrives and leaves through the same transport hub; every day starts and ends at
 where you sleep; coordinates are checked with tools/verify_guides.py; only prices that are certain are written.
+Each guide records when its line names, closing days, tickets and transfers were last checked (checked='YYYY-MM');
+the check lists guides older than six months, and those should be checked again.
 """
 import json
 # place: id: (zh, en, local, lat, lng, kind, (desc zh, desc en), [(k zh, v zh, k en, v en)], link)
@@ -14,7 +16,7 @@ N = ('', '')
 G = []
 
 # ======================= Paris, 3 days, in and out through CDG =======================
-G.append(dict(id='paris', area=('法国', 'France'), title=('巴黎 3 日', 'Paris in 3 days'),
+G.append(dict(id='paris', area=('法国', 'France'), title=('巴黎 3 日', 'Paris in 3 days'), checked='2026-12',
 places={
  'cdg': ('戴高乐机场', 'Paris Charles de Gaulle Airport', 'Aéroport Paris-Charles-de-Gaulle', 49.0097, 2.5479, 'transport', ('Roissybus 直达歌剧院，约 75 分钟', 'The Roissybus runs straight to the Opéra in about 75 min'), [], ''),
  'hotel': ('歌剧院附近的酒店', 'Hotel near the Opéra', '', 48.8722, 2.3366, 'hotel', ('住 2 晚', '2 nights'), [], ''),
@@ -71,7 +73,7 @@ days=[
 ], backups=['versailles', 'orangerie']))
 
 # ======================= Chengdu, 5 days, in and out through Tianfu airport =======================
-G.append(dict(id='chengdu', area=('中国', 'China'), title=('成都 5 日', 'Chengdu in 5 days'),
+G.append(dict(id='chengdu', area=('中国', 'China'), title=('成都 5 日', 'Chengdu in 5 days'), checked='2026-12',
 places={
  'tfu': ('成都天府国际机场', 'Chengdu Tianfu International Airport', '', 30.3036, 104.4457, 'transport', ('坐地铁 18 号线进城约 1 小时', 'About an hour to the city on Metro line 18'), [], ''),
  'hotel': ('春熙路附近的酒店', 'Hotel near Chunxi Road', '', 30.6560, 104.0785, 'hotel', ('住 4 晚', '4 nights'), [], ''),
@@ -131,7 +133,7 @@ days=[
 ], backups=['sanxingdui', 'huanglongxi']))
 
 # ======================= Switzerland, 7 days, in and out through Zurich Airport =======================
-G.append(dict(id='swiss', area=('瑞士', 'Switzerland'), title=('瑞士 7 日', 'Switzerland in 7 days'),
+G.append(dict(id='swiss', area=('瑞士', 'Switzerland'), title=('瑞士 7 日', 'Switzerland in 7 days'), checked='2026-12',
 places={
  'zrh': ('苏黎世机场', 'Zurich Airport', 'Flughafen Zürich', 47.4502, 8.5622, 'transport', ('火车站就在航站楼下面', 'The railway station is right under the terminals'), [], ''),
  'zurich_hb': ('苏黎世火车总站', 'Zürich HB', 'Zürich Hauptbahnhof', 47.3779, 8.5403, 'transport', ('', ''), [], ''),
@@ -211,7 +213,7 @@ days=[
 ], backups=['pilatus', 'schilthorn']))
 
 # ======================= Japan, 14 days, in and out through Haneda =======================
-G.append(dict(id='japan', area=('日本', 'Japan'), title=('日本 14 日', 'Japan in 14 days'),
+G.append(dict(id='japan', area=('日本', 'Japan'), title=('日本 14 日', 'Japan in 14 days'), checked='2026-12',
 places={
  'hnd': ('羽田机场第 3 航站楼', 'Haneda Airport Terminal 3', '羽田空港第3ターミナル', 35.5437, 139.7684, 'transport', ('国际航班', 'International flights'), [], ''),
  'hotel_tyo': ('新宿站附近的酒店', 'Hotel near Shinjuku Station', '', 35.6909, 139.7003, 'hotel', ('住 3 晚', '3 nights'), [], ''),
@@ -381,6 +383,195 @@ days=[
 ], backups=['himeji', 'shirakawago', 'teamlab']))
 
 
+# ======================= Tokyo, 5 days, in and out through Haneda (shares places with the Japan guide) =======================
+_J = next(g for g in G if g['id'] == 'japan')['places']
+_t = lambda k, **o: (_J[k][:6] + (o['desc'],) + _J[k][7:]) if 'desc' in o else _J[k]
+G.append(dict(id='tokyo', area=('日本', 'Japan'), title=('东京 5 日', 'Tokyo in 5 days'), checked='2026-12',
+places={
+ **{k: _t(k) for k in ('hnd', 'tocho', 'omoide', 'meiji', 'takeshita', 'omotesando', 'shibuya', 'sky', 'tsukiji', 'hamarikyu', 'sensoji', 'skytree', 'garden', 'tokyo_st', 'ginza', 'teamlab')},
+ 'hotel_tyo': _t('hotel_tyo', desc=('住 4 晚', '4 nights')),
+ 'kamakura_st': ('镰仓站', 'Kamakura Station', '鎌倉駅', 35.3190, 139.5503, 'transport', ('JR 和江之电的换乘站', 'Where the JR and Enoden lines meet'), [], ''),
+ 'hachimangu': ('鹤冈八幡宫', 'Tsurugaoka Hachimangu', '鶴岡八幡宮', 35.3260, 139.5563, 'sight', ('镰仓幕府的守护神社', 'The guardian shrine of the Kamakura shogunate'), [('门票', '免费', 'Entry', 'Free')], 'https://www.hachimangu.or.jp'),
+ 'komachi': ('小町通', 'Komachi-dori', '小町通り', 35.3207, 139.5523, 'food', ('车站到八幡宫之间的小吃街', 'The snack street between the station and the shrine'), [], ''),
+ 'daibutsu': ('镰仓大佛', 'Great Buddha of Kamakura', '高徳院', 35.3167, 139.5358, 'sight', ('高德院露天的青铜大佛', 'The open-air bronze Buddha at Kotoku-in'), [], 'https://www.kotoku-in.jp'),
+ 'hasedera': ('长谷寺', 'Hase-dera', '長谷寺', 35.3124, 139.5332, 'sight', ('半山上能看到由比滨的海', 'A hillside temple looking over Yuigahama'), [], 'https://www.hasedera.jp'),
+},
+days=[
+ (('抵达东京', 'Arrive in Tokyo'), ('第一天轻松一点，晚上在新宿逛逛。', 'An easy first day; an evening around Shinjuku.'), [
+  ('hnd', '12:00', '12:45', 'train', ('12:45–13:05 京急 羽田机场第 3 航站楼–品川；13:15–13:35 JR 山手线 品川–新宿；13:35–13:45 步行', '12:45–13:05 Keikyu, Haneda T3 to Shinagawa; 13:15–13:35 JR Yamanote Line to Shinjuku; 13:35–13:45 walk'), N),
+  ('hotel_tyo', '13:45', '15:30', 'walk', ('15:30–15:45 步行', '15:30–15:45 walk'), ('办好入住休息一下', 'Check in and rest')),
+  ('tocho', '15:45', '17:00', 'walk', ('17:00–17:15 步行', '17:00–17:15 walk'), N),
+  ('omoide', '17:15', '19:30', 'walk', ('19:30–19:40 步行', '19:30–19:40 walk'), ('晚饭吃烤串', 'Yakitori for dinner')),
+  ('hotel_tyo', '19:40', '', '', N, N),
+ ]),
+ (('原宿和涩谷', 'Harajuku and Shibuya'), ('涩谷 SKY 提前订日落时段。', 'Book a sunset slot for Shibuya Sky.'), [
+  ('hotel_tyo', '', '09:00', 'train', ('09:00–09:05 JR 山手线 新宿–原宿；09:05–09:15 步行', '09:00–09:05 JR Yamanote Line to Harajuku; 09:05–09:15 walk'), N),
+  ('meiji', '09:15', '10:30', 'walk', ('10:30–10:40 步行', '10:30–10:40 walk'), N),
+  ('takeshita', '10:40', '11:40', 'walk', ('11:40–11:50 步行', '11:40–11:50 walk'), N),
+  ('omotesando', '11:50', '14:00', 'walk', ('14:00–14:25 步行经 Cat Street', '14:00–14:25 walk down Cat Street'), ('午饭在表参道', 'Lunch on Omotesando')),
+  ('shibuya', '14:25', '16:20', 'walk', ('16:20–16:30 步行', '16:20–16:30 walk'), N),
+  ('sky', '16:30', '18:30', 'train', ('18:40–18:50 JR 山手线 涩谷–新宿', '18:40–18:50 JR Yamanote Line to Shinjuku'), N),
+  ('hotel_tyo', '18:55', '', '', N, N),
+ ]),
+ (('筑地、浅草和晴空塔', 'Tsukiji, Asakusa and Skytree'), ('滨离宫到浅草的水上巴士班次少，提前查好时刻表。', 'Water buses from Hama-rikyu to Asakusa are few; check the timetable first.'), [
+  ('hotel_tyo', '', '07:30', 'subway', ('07:30–07:50 都营大江户线 新宿西口–筑地市场', '07:30–07:50 Toei Oedo Line to Tsukijishijo'), N),
+  ('tsukiji', '07:55', '09:30', 'walk', ('09:30–09:45 步行', '09:30–09:45 walk'), ('早饭在这里吃', 'Breakfast here')),
+  ('hamarikyu', '09:45', '11:00', 'boat', ('11:00–11:35 东京水上巴士 滨离宫–浅草', '11:00–11:35 Tokyo water bus to Asakusa'), N),
+  ('sensoji', '11:40', '13:30', 'walk', ('13:30–13:50 步行过隅田川', '13:30–13:50 walk across the Sumida River'), ('午饭在浅草', 'Lunch in Asakusa')),
+  ('skytree', '13:50', '16:00', 'train', ('16:10–16:15 半藏门线 押上–锦糸町；16:20–16:50 JR 总武线 锦糸町–新宿', '16:10–16:15 Hanzomon Line to Kinshicho; 16:20–16:50 JR Sobu Line to Shinjuku'), N),
+  ('hotel_tyo', '17:00', '', '', N, N),
+ ]),
+ (('镰仓一日', 'A day in Kamakura'), ('镰仓和长谷之间坐江之电，人多时排队进站。', 'The Enoden links Kamakura and Hase; expect queues on busy days.'), [
+  ('hotel_tyo', '', '08:00', 'train', ('08:10–09:10 JR 湘南新宿线 新宿–镰仓', '08:10–09:10 JR Shonan-Shinjuku Line, Shinjuku to Kamakura'), N),
+  ('kamakura_st', '09:10', '09:15', 'walk', ('09:15–09:30 步行经若宫大路', '09:15–09:30 walk up Wakamiya-oji'), N),
+  ('hachimangu', '09:30', '10:45', 'walk', ('10:45–10:55 步行', '10:45–10:55 walk'), N),
+  ('komachi', '10:55', '12:30', 'walk', ('12:30–12:35 步行', '12:30–12:35 walk'), ('午饭边逛边吃', 'Lunch along the street')),
+  ('kamakura_st', '12:35', '12:45', 'train', ('12:45–12:50 江之电 镰仓–长谷；12:50–13:00 步行', '12:45–12:50 Enoden, Kamakura to Hase; 12:50–13:00 walk'), N),
+  ('daibutsu', '13:00', '13:50', 'walk', ('13:50–14:00 步行', '13:50–14:00 walk'), N),
+  ('hasedera', '14:00', '15:30', 'train', ('15:30–15:40 步行到长谷站；15:40–15:45 江之电 长谷–镰仓；15:55–16:55 JR 湘南新宿线 镰仓–新宿', '15:30–15:40 walk to Hase; 15:40–15:45 Enoden to Kamakura; 15:55–16:55 JR Shonan-Shinjuku Line to Shinjuku'), N),
+  ('hotel_tyo', '17:05', '', '', N, ('晚饭在新宿', 'Dinner in Shinjuku')),
+ ]),
+ (('东京站、银座和返程', 'Tokyo Station, Ginza and home'), ('皇居东御苑周一、周五闭园。行李存在东京站的投币寄存柜。', 'The East Gardens close on Mondays and Fridays. Leave the luggage in a Tokyo Station locker.'), [
+  ('hotel_tyo', '', '08:30', 'train', ('08:30–08:45 JR 中央线快速 新宿–东京', '08:30–08:45 JR Chuo Line Rapid, Shinjuku to Tokyo'), ('退房', 'Check out')),
+  ('tokyo_st', '08:45', '09:20', 'walk', ('09:20–09:35 步行', '09:20–09:35 walk'), ('存好行李，看看红砖站舍', 'Leave the luggage and see the red-brick station')),
+  ('garden', '09:35', '11:00', 'walk', ('11:00–11:25 步行', '11:00–11:25 walk'), N),
+  ('ginza', '11:25', '14:30', 'walk', ('14:30–14:45 步行', '14:30–14:45 walk'), ('午饭，最后买买伴手礼', 'Lunch and last-minute souvenirs')),
+  ('tokyo_st', '14:45', '15:00', 'train', ('15:00–15:15 JR 山手线 东京–品川；15:25–15:45 京急 品川–羽田机场第 3 航站楼', '15:00–15:15 JR Yamanote Line to Shinagawa; 15:25–15:45 Keikyu to Haneda Terminal 3'), ('取行李', 'Collect the luggage')),
+  ('hnd', '15:45', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['teamlab']))
+
+# ======================= Kyoto and Osaka, 5 days, in and out through Kansai airport (shares places with the Japan guide) =======================
+_K = lambda k, desc=None, kind=None: _J[k][:5] + ((kind or _J[k][5]),) + ((desc,) if desc else (_J[k][6],)) + _J[k][7:]
+G.append(dict(id='kansai', area=('日本', 'Japan'), title=('京都·大阪 5 日', 'Kyoto and Osaka in 5 days'), checked='2026-12',
+places={
+ **{k: _K(k) for k in ('hotel_kyo', 'kiyomizu', 'sannenzaka', 'yasaka', 'gion', 'inari', 'nishiki', 'nijo', 'bamboo', 'tenryuji', 'togetsukyo', 'kinkakuji', 'nara_park', 'todaiji', 'kasuga', 'osaka_castle', 'kuromon', 'dotonbori', 'himeji')},
+ 'kix': ('关西国际机场', 'Kansai International Airport', '関西国際空港', 34.4347, 135.2440, 'transport', ('JR 特急 Haruka 直达京都，南海 rapi:t 直达难波', 'The JR Haruka runs straight to Kyoto, the Nankai rapi:t to Namba'), [], ''),
+ 'hotel_osa': _K('hotel_osa', desc=('住 1 晚', '1 night')),
+ 'shinsekai': _K('shinsekai', kind='backup', desc=('昭和风的老街，炸串；地铁御堂筋线到动物园前', 'An old-style quarter famous for kushikatsu; Midosuji Line to Dobutsuen-mae')),
+},
+days=[
+ (('抵达京都，东山', 'Arrive in Kyoto: Higashiyama'), ('Haruka 的票可以在机场站买，也可以提前在网上订。', 'Buy Haruka tickets at the airport station or book them online.'), [
+  ('kix', '12:00', '12:30', 'train', ('12:30–13:50 JR 特急 Haruka 关西机场–京都；13:50–14:00 步行', '12:30–13:50 JR Haruka, Kansai Airport to Kyoto; 13:50–14:00 walk'), N),
+  ('hotel_kyo', '14:00', '14:30', 'bus', ('14:30–14:50 打车或巴士', '14:30–14:50 taxi or bus'), ('寄存行李', 'Leave the luggage')),
+  ('kiyomizu', '14:50', '16:00', 'walk', ('16:00–16:10 步行下坡', '16:00–16:10 walk downhill'), N),
+  ('sannenzaka', '16:10', '17:00', 'walk', ('17:00–17:15 步行', '17:00–17:15 walk'), N),
+  ('yasaka', '17:15', '17:45', 'walk', ('17:45–17:55 步行', '17:45–17:55 walk'), N),
+  ('gion', '17:55', '19:30', 'car', ('19:30–19:45 打车回京都站', '19:30–19:45 taxi to Kyoto Station'), ('花见小路旁的私家小巷禁止游客进入；在附近吃晚饭', 'The private side alleys are closed to visitors; dinner nearby')),
+  ('hotel_kyo', '19:45', '', '', N, N),
+ ]),
+ (('伏见稻荷、锦市场和二条城', 'Fushimi Inari, Nishiki and Nijo Castle'), ('伏见稻荷要早去。', 'Go to Fushimi Inari early.'), [
+  ('hotel_kyo', '', '07:30', 'train', ('07:30–07:35 JR 奈良线 京都–稻荷', '07:30–07:35 JR Nara Line to Inari'), N),
+  ('inari', '07:40', '10:00', 'train', ('10:05–10:20 京阪本线 伏见稻荷–祇园四条；10:20–10:35 步行', '10:05–10:20 Keihan Line to Gion-Shijo; 10:20–10:35 walk'), ('登到四辻约 1 小时，那里能看京都全城', 'About an hour up to Yotsutsuji, with a view over the city')),
+  ('nishiki', '10:35', '12:30', 'subway', ('12:30–12:45 步行到乌丸御池；12:45–12:50 地铁东西线 到二条城前', '12:30–12:45 walk to Karasuma-Oike; 12:45–12:50 Tozai Line to Nijojo-mae'), ('不要边走边吃，在店门口吃完再走', 'Eat at the stall, not while walking')),
+  ('nijo', '12:50', '15:00', 'subway', ('15:05–15:20 地铁东西线、乌丸线 二条城前–京都', '15:05–15:20 Tozai and Karasuma lines to Kyoto'), N),
+  ('hotel_kyo', '15:25', '', '', N, ('晚上去京都站大楼的空中步道', 'The Kyoto Station skyway in the evening')),
+ ]),
+ (('岚山和金阁寺', 'Arashiyama and Kinkaku-ji'), ('8 点前到竹林。', 'Reach the bamboo before 8:00.'), [
+  ('hotel_kyo', '', '07:00', 'train', ('07:00–07:15 JR 嵯峨野线 京都–嵯峨岚山；07:15–07:30 步行', '07:00–07:15 JR Sagano Line to Saga-Arashiyama; 07:15–07:30 walk'), N),
+  ('bamboo', '07:30', '08:15', 'walk', ('08:15–08:25 步行', '08:15–08:25 walk'), N),
+  ('tenryuji', '08:30', '09:30', 'walk', ('09:30–09:40 步行', '09:30–09:40 walk'), N),
+  ('togetsukyo', '09:40', '11:00', 'car', ('11:00–11:25 打车', '11:00–11:25 taxi'), ('河边吃早午饭', 'Brunch by the river')),
+  ('kinkakuji', '11:25', '12:30', 'bus', ('12:40–13:20 205 路巴士 金阁寺道–京都站', '12:40–13:20 bus 205 to Kyoto Station'), N),
+  ('hotel_kyo', '13:25', '', '', N, ('下午自由活动', 'A free afternoon')),
+ ]),
+ (('奈良，然后去大阪', 'Nara, then Osaka'), ('近铁在京都站有站台；鹿会抢食物，鹿饼喂完就把手摊开。', 'Kintetsu trains leave from Kyoto Station; deer grab food, so show empty hands when the crackers are gone.'), [
+  ('hotel_kyo', '', '08:30', 'train', ('08:30–08:40 步行；08:45–09:20 近铁特急 京都–近铁奈良；09:20–09:40 步行', '08:30–08:40 walk; 08:45–09:20 Kintetsu Limited Express to Kintetsu-Nara; 09:20–09:40 walk'), ('带上行李，近铁奈良站有寄存柜', 'Take the luggage; Kintetsu-Nara has lockers')),
+  ('nara_park', '09:40', '10:20', 'walk', ('10:20–10:30 步行', '10:20–10:30 walk'), N),
+  ('todaiji', '10:30', '12:00', 'walk', ('12:00–12:20 步行', '12:00–12:20 walk'), N),
+  ('kasuga', '12:20', '13:30', 'train', ('13:30–13:55 步行回近铁奈良；14:05–14:45 近铁奈良线 到大阪难波；14:45–14:55 步行', '13:30–13:55 walk back to Kintetsu-Nara; 14:05–14:45 Kintetsu Nara Line to Osaka-Namba; 14:45–14:55 walk'), N),
+  ('hotel_osa', '14:55', '17:00', 'walk', ('17:00–17:10 步行', '17:00–17:10 walk'), N),
+  ('dotonbori', '17:10', '20:00', 'walk', ('20:00–20:10 步行', '20:00–20:10 walk'), ('晚饭吃章鱼烧和大阪烧', 'Takoyaki and okonomiyaki for dinner')),
+  ('hotel_osa', '20:10', '', '', N, N),
+ ]),
+ (('大阪城和返程', 'Osaka Castle and home'), ('退房后把行李寄存在酒店，坐傍晚的航班。', 'Leave the luggage at the hotel after checking out; take an evening flight.'), [
+  ('hotel_osa', '', '09:00', 'subway', ('09:00–09:20 地铁 难波–谷町四丁目；09:20–09:40 步行', '09:00–09:20 subway, Namba to Tanimachi 4-chome; 09:20–09:40 walk'), N),
+  ('osaka_castle', '09:40', '11:40', 'car', ('11:40–12:00 打车', '11:40–12:00 taxi'), N),
+  ('kuromon', '12:00', '13:30', 'walk', ('13:30–13:45 步行', '13:30–13:45 walk'), ('午饭吃海鲜', 'Seafood for lunch')),
+  ('hotel_osa', '13:45', '14:15', 'train', ('14:30–15:10 南海 rapi:t 难波–关西机场', '14:30–15:10 Nankai rapi:t, Namba to Kansai Airport'), ('取行李', 'Collect the luggage')),
+  ('kix', '15:10', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['shinsekai', 'himeji']))
+
+# ======================= London, 5 days, in and out through Heathrow =======================
+G.append(dict(id='london', area=('英国', 'United Kingdom'), title=('伦敦 5 日', 'London in 5 days'), checked='2026-12',
+places={
+ 'lhr': ('希思罗机场', 'Heathrow Airport', 'London Heathrow Airport', 51.4700, -0.4543, 'transport', ('伊丽莎白线直达市中心，约 35 分钟', 'The Elizabeth line runs straight to the centre in about 35 min'), [], ''),
+ 'hotel': ('托特纳姆宫路附近的酒店', 'Hotel near Tottenham Court Road', '', 51.5165, -0.1310, 'hotel', ('住 4 晚', '4 nights'), [], ''),
+ 'bm': ('大英博物馆', 'The British Museum', 'The British Museum', 51.5194, -0.1270, 'sight', ('罗塞塔石碑、帕特农神庙雕塑和埃及木乃伊', 'The Rosetta Stone, the Parthenon sculptures and the Egyptian mummies'), [('开放', '10:00–17:00，周五到 20:30', 'Hours', '10:00–17:00, Fridays until 20:30'), ('门票', '免费', 'Entry', 'Free')], 'https://www.britishmuseum.org'),
+ 'covent': ('科文特花园', 'Covent Garden', 'Covent Garden Market', 51.5117, -0.1229, 'food', ('老市场大厅和街头表演', 'The old market hall and street performers'), [], ''),
+ 'ng': ('英国国家美术馆', 'The National Gallery', 'The National Gallery', 51.5089, -0.1283, 'sight', ('正对特拉法加广场', 'Right on Trafalgar Square'), [('开放', '10:00–18:00，周五到 21:00', 'Hours', '10:00–18:00, Fridays until 21:00'), ('门票', '免费', 'Entry', 'Free')], 'https://www.nationalgallery.org.uk'),
+ 'chinatown': ('唐人街', 'Chinatown', 'Chinatown, London', 51.5112, -0.1313, 'food', ('莱斯特广场旁的中餐馆', 'Chinese restaurants by Leicester Square'), [], ''),
+ 'buckingham': ('白金汉宫', 'Buckingham Palace', 'Buckingham Palace', 51.5014, -0.1419, 'sight', ('卫兵交接不是每天都有，出发前查官网日程', 'The Changing the Guard is not daily; check the schedule before you go'), [], 'https://www.rct.uk'),
+ 'stjames': ('圣詹姆斯公园', "St James's Park", "St James's Park", 51.5025, -0.1348, 'sight', ('湖上有鹈鹕', 'Pelicans on the lake'), [], ''),
+ 'abbey': ('威斯敏斯特教堂', 'Westminster Abbey', 'Westminster Abbey', 51.4993, -0.1273, 'sight', ('历代国王加冕的地方，牛顿和达尔文葬在这里', 'Where monarchs are crowned; Newton and Darwin are buried here'), [('闭馆', '周日（只做礼拜）', 'Closed', 'Sundays (worship only)'), ('门票', '官网订票', 'Tickets', 'book online')], 'https://www.westminster-abbey.org'),
+ 'bigben': ('大本钟', 'Big Ben', 'Elizabeth Tower', 51.5007, -0.1246, 'sight', ('议会大厦北端的钟楼', 'The clock tower at the north end of the Houses of Parliament'), [], ''),
+ 'eye': ('伦敦眼', 'London Eye', 'London Eye', 51.5033, -0.1196, 'sight', ('转一圈约 30 分钟', 'One turn takes about 30 min'), [('门票', '官网订时段票', 'Tickets', 'timed tickets online')], 'https://www.londoneye.com'),
+ 'tate': ('泰特现代美术馆', 'Tate Modern', 'Tate Modern', 51.5076, -0.0994, 'sight', ('电厂改建的现代艺术馆，十楼观景层免费', 'Modern art in a former power station; a free viewing level on the 10th floor'), [('开放', '10:00–18:00', 'Hours', '10:00–18:00'), ('门票', '免费', 'Entry', 'Free')], 'https://www.tate.org.uk'),
+ 'tower': ('伦敦塔', 'Tower of London', 'Tower of London', 51.5081, -0.0759, 'sight', ('王冠珠宝和千年城堡', 'The Crown Jewels in a thousand-year-old fortress'), [('门票', '官网订票', 'Tickets', 'book online')], 'https://www.hrp.org.uk/tower-of-london'),
+ 'towerbridge': ('伦敦塔桥', 'Tower Bridge', 'Tower Bridge', 51.5055, -0.0754, 'sight', ('桥顶的玻璃步道', 'The glass walkway at the top'), [], 'https://www.towerbridge.org.uk'),
+ 'borough': ('博罗市场', 'Borough Market', 'Borough Market', 51.5055, -0.0910, 'food', ('伦敦最老的食品市场', "London's oldest food market"), [('关闭', '周一', 'Closed', 'Mondays')], 'https://boroughmarket.org.uk'),
+ 'stpauls': ('圣保罗大教堂', "St Paul's Cathedral", "St Paul's Cathedral", 51.5138, -0.0984, 'sight', ('爬上穹顶的回音廊和金廊', 'Climb to the Whispering Gallery and the Golden Gallery'), [('闭馆', '周日（只做礼拜）', 'Closed', 'Sundays (worship only)'), ('最后入场', '约 16:00', 'Last entry', 'about 16:00')], 'https://www.stpauls.co.uk'),
+ 'epier': ('堤岸码头', 'Embankment Pier', 'Embankment Pier', 51.5074, -0.1219, 'transport', ('Uber Boat 河船可以直接刷银行卡', 'Uber Boat takes contactless cards'), [], ''),
+ 'cutty': ('卡蒂萨克号', 'Cutty Sark', 'Cutty Sark', 51.4828, -0.0096, 'sight', ('格林尼治码头旁的运茶快船', 'The tea clipper by Greenwich Pier'), [], ''),
+ 'observatory': ('格林尼治天文台', 'Royal Observatory Greenwich', 'Royal Observatory', 51.4769, -0.0005, 'sight', ('站在本初子午线上', 'Stand on the Prime Meridian'), [('开放', '10:00–17:00', 'Hours', '10:00–17:00'), ('门票', '官网订票', 'Tickets', 'book online')], 'https://www.rmg.co.uk'),
+ 'gmarket': ('格林尼治市场', 'Greenwich Market', 'Greenwich Market', 51.4816, -0.0090, 'food', ('有顶棚的小吃和手作市场', 'A covered market of street food and crafts'), [], ''),
+ 'nhm': ('自然史博物馆', 'Natural History Museum', 'Natural History Museum', 51.4967, -0.1764, 'sight', ('大厅的蓝鲸骨架和恐龙馆', 'The blue whale in the hall and the dinosaur gallery'), [('开放', '10:00–17:50', 'Hours', '10:00–17:50'), ('门票', '免费', 'Entry', 'Free')], 'https://www.nhm.ac.uk'),
+ 'harrods': ('哈罗德百货', 'Harrods', 'Harrods', 51.4994, -0.1632, 'food', ('一楼的食品大厅', 'The Food Halls on the ground floor'), [], ''),
+ 'portobello': ('波多贝罗路市集', 'Portobello Road Market', 'Portobello Road', 51.5161, -0.2051, 'sight', ('诺丁山的彩色房子和古董摊，周六最热闹', "Notting Hill's coloured houses and antique stalls; busiest on Saturdays"), [], ''),
+ 'kgardens': ('肯辛顿花园', 'Kensington Gardens', 'The Italian Gardens', 51.5103, -0.1757, 'sight', ('长湖北端的意大利花园', 'The Italian Gardens at the head of the Long Water'), [], ''),
+ 'windsor': ('温莎城堡', 'Windsor Castle', 'Windsor Castle', 51.4839, -0.6044, 'backup', ('周二、周三闭馆；从帕丁顿坐火车在斯劳换车，约 40 分钟', 'Closed Tuesdays and Wednesdays; train from Paddington, changing at Slough, about 40 min'), [], 'https://www.rct.uk'),
+ 'kew': ('邱园', 'Kew Gardens', 'Royal Botanic Gardens, Kew', 51.4787, -0.2956, 'backup', ('世界遗产植物园；地铁 District 线到 Kew Gardens 站', 'A World Heritage botanic garden; District line to Kew Gardens'), [], 'https://www.kew.org'),
+},
+days=[
+ (('抵达，大英博物馆和西区', 'Arrival, the British Museum and the West End'), ('大英博物馆和国家美术馆都免费。', 'The British Museum and the National Gallery are free.'), [
+  ('lhr', '08:30', '09:00', 'train', ('09:00–09:35 伊丽莎白线 希思罗–托特纳姆宫路；09:35–09:45 步行', '09:00–09:35 Elizabeth line, Heathrow to Tottenham Court Road; 09:35–09:45 walk'), N),
+  ('hotel', '09:45', '10:15', 'walk', ('10:15–10:25 步行', '10:15–10:25 walk'), ('先寄存行李', 'Leave the luggage first')),
+  ('bm', '10:25', '13:30', 'walk', ('13:30–13:50 步行', '13:30–13:50 walk'), N),
+  ('covent', '13:50', '15:30', 'walk', ('15:30–15:40 步行', '15:30–15:40 walk'), ('在市场里吃午饭，看街头表演', 'Lunch in the market and a street show')),
+  ('ng', '15:40', '17:40', 'walk', ('17:40–17:50 步行', '17:40–17:50 walk'), ('梵高的《向日葵》', "Van Gogh's Sunflowers")),
+  ('chinatown', '17:50', '19:30', 'walk', ('19:30–19:45 步行', '19:30–19:45 walk'), ('晚饭', 'Dinner')),
+  ('hotel', '19:45', '', '', N, N),
+ ]),
+ (('白金汉宫、威斯敏斯特和南岸', 'Buckingham Palace, Westminster and the South Bank'), ('威斯敏斯特教堂周日只做礼拜，不开放参观；伦敦眼提前订票。', 'Westminster Abbey is open only for worship on Sundays; book the London Eye ahead.'), [
+  ('hotel', '', '09:30', 'subway', ('09:30–09:45 步行到牛津广场；09:45–09:50 地铁维多利亚线 牛津广场–格林公园；09:50–10:05 步行穿过格林公园', '09:30–09:45 walk to Oxford Circus; 09:45–09:50 Victoria line to Green Park; 09:50–10:05 walk through Green Park'), N),
+  ('buckingham', '10:05', '11:15', 'walk', ('11:15–11:20 步行', '11:15–11:20 walk'), ('有卫兵交接的日子 11:00 开始，提前占位', 'On guard-change days it starts at 11:00; arrive early for a spot')),
+  ('stjames', '11:20', '12:15', 'walk', ('12:15–12:30 步行', '12:15–12:30 walk'), ('公园的咖啡馆吃简单的午饭', 'A light lunch at the park café')),
+  ('abbey', '12:30', '14:10', 'walk', ('14:10–14:15 步行', '14:10–14:15 walk'), N),
+  ('bigben', '14:15', '14:35', 'walk', ('14:35–14:50 步行过威斯敏斯特桥', '14:35–14:50 walk over Westminster Bridge'), N),
+  ('eye', '14:50', '15:50', 'walk', ('15:50–16:30 沿南岸步行', '15:50–16:30 walk along the South Bank'), N),
+  ('tate', '16:30', '17:45', 'subway', ('17:45–18:00 步行过千禧桥到圣保罗站；18:00–18:10 地铁中央线 圣保罗–托特纳姆宫路；18:10–18:20 步行', "17:45–18:00 walk over the Millennium Bridge to St Paul's; 18:00–18:10 Central line to Tottenham Court Road; 18:10–18:20 walk"), N),
+  ('hotel', '18:20', '', '', N, ('晚上可以在西区看音乐剧', 'A West End musical in the evening')),
+ ]),
+ (('伦敦塔、博罗市场和圣保罗', "The Tower, Borough Market and St Paul's"), ('伦敦塔周日、周一 10:00 开门；博罗市场周一不开；圣保罗大教堂周日不开放参观。', "The Tower opens at 10:00 on Sundays and Mondays; Borough Market is closed on Mondays; St Paul's is closed to visitors on Sundays."), [
+  ('hotel', '', '08:40', 'subway', ('08:40–08:55 地铁中央线 托特纳姆宫路–银行；08:55–09:15 步行', '08:40–08:55 Central line, Tottenham Court Road to Bank; 08:55–09:15 walk'), N),
+  ('tower', '09:15', '12:15', 'walk', ('12:15–12:25 步行', '12:15–12:25 walk'), ('先看王冠珠宝，再跟伦敦塔卫士的导览走一圈', 'See the Crown Jewels first, then join a Yeoman Warder tour')),
+  ('towerbridge', '12:25', '13:15', 'walk', ('13:15–13:35 沿河南岸步行', '13:15–13:35 walk along the south bank'), N),
+  ('borough', '13:35', '14:50', 'walk', ('14:50–15:15 步行过萨瑟克桥', '14:50–15:15 walk over Southwark Bridge'), ('午饭在市场里吃', 'Lunch in the market')),
+  ('stpauls', '15:15', '16:30', 'subway', ('16:30–16:40 地铁中央线 圣保罗–托特纳姆宫路；16:40–16:50 步行', "16:30–16:40 Central line, St Paul's to Tottenham Court Road; 16:40–16:50 walk"), N),
+  ('hotel', '16:50', '', '', N, N),
+ ]),
+ (('格林尼治和南肯辛顿', 'Greenwich and South Kensington'), ('去程坐河船，回程坐 DLR 轻轨和地铁。', 'Out by river boat, back by DLR and Tube.'), [
+  ('hotel', '', '08:50', 'subway', ('08:50–09:05 地铁北线 托特纳姆宫路–堤岸；09:05–09:15 步行', '08:50–09:05 Northern line, Tottenham Court Road to Embankment; 09:05–09:15 walk'), N),
+  ('epier', '09:15', '09:30', 'boat', ('09:30–10:15 Uber Boat 河船 堤岸码头–格林尼治码头', '09:30–10:15 Uber Boat, Embankment Pier to Greenwich Pier'), ('坐船头一侧看沿岸', 'Sit near the front for the riverside')),
+  ('cutty', '10:15', '11:00', 'walk', ('11:00–11:20 步行上山穿过格林尼治公园', '11:00–11:20 walk up through Greenwich Park'), N),
+  ('observatory', '11:20', '12:40', 'walk', ('12:40–13:00 步行', '12:40–13:00 walk'), ('山顶能看到金丝雀码头', 'The hilltop looks over Canary Wharf')),
+  ('gmarket', '13:00', '14:00', 'train', ('14:05–14:25 DLR 卡蒂萨克–银行；14:30–14:55 地铁区域线 纪念碑–南肯辛顿；14:55–15:05 步行', '14:05–14:25 DLR, Cutty Sark to Bank; 14:30–14:55 District line, Monument to South Kensington; 14:55–15:05 walk'), ('午饭', 'Lunch')),
+  ('nhm', '15:05', '17:30', 'walk', ('17:30–17:45 步行', '17:30–17:45 walk'), N),
+  ('harrods', '17:45', '19:00', 'subway', ('19:00–19:15 地铁皮卡迪利线 骑士桥–莱斯特广场；19:15–19:25 步行', '19:00–19:15 Piccadilly line, Knightsbridge to Leicester Square; 19:15–19:25 walk'), ('晚饭在食品大厅', 'Dinner in the Food Halls')),
+  ('hotel', '19:25', '', '', N, N),
+ ]),
+ (('诺丁山和返程', 'Notting Hill and home'), ('退房后把行李寄存在酒店，坐傍晚的航班。', 'Leave the luggage at the hotel after checking out; take an evening flight.'), [
+  ('hotel', '', '09:00', 'subway', ('09:00–09:15 地铁中央线 托特纳姆宫路–诺丁山门；09:15–09:25 步行', '09:00–09:15 Central line, Tottenham Court Road to Notting Hill Gate; 09:15–09:25 walk'), N),
+  ('portobello', '09:25', '11:00', 'walk', ('11:00–11:30 步行', '11:00–11:30 walk'), N),
+  ('kgardens', '11:30', '12:30', 'subway', ('12:30–12:40 步行到兰开斯特门；12:40–12:55 地铁中央线 兰开斯特门–托特纳姆宫路；12:55–13:00 步行', '12:30–12:40 walk to Lancaster Gate; 12:40–12:55 Central line to Tottenham Court Road; 12:55–13:00 walk'), N),
+  ('hotel', '13:00', '13:30', 'train', ('13:30–14:05 伊丽莎白线 托特纳姆宫路–希思罗', '13:30–14:05 Elizabeth line, Tottenham Court Road to Heathrow'), ('取行李，顺便吃午饭', 'Collect the luggage and have lunch')),
+  ('lhr', '14:05', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['windsor', 'kew']))
+
+G.sort(key=lambda g: len(g['days']))  # the home page lists guides from shortest to longest
+
 def build(g, L):
     zh = L == 'zh'
     places = {}
@@ -404,7 +595,7 @@ def build(g, L):
             if n: s['note'] = n
             ss.append(s)
         days.append({'date': '', 'weekday': '', 'title': title[0 if zh else 1], 'notes': notes[0 if zh else 1], 'stops': ss})
-    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY'}.get(g['id'])
+    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY', 'tokyo': 'JPY', 'kansai': 'JPY', 'london': 'GBP'}.get(g['id'])
     return {'version': 1, 'title': g['title'][0 if zh else 1], 'dateRange': '', **({'currency': cur} if cur else {}), 'places': places, 'days': days, 'backups': list(g['backups'])}
 
 
@@ -412,9 +603,23 @@ import io, os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def stale(today=None):
+    """Guides whose facts were last checked more than six months ago."""
+    import datetime
+    t = today or datetime.date.today()
+    out = []
+    for g in G:
+        y, m = map(int, g['checked'].split('-'))
+        if (t.year - y) * 12 + t.month - m > 6: out.append((g['id'], g['checked']))
+    return out
+
+
 def check():
     out = {}
+    ids = [g['id'] for g in G]
+    assert len(ids) == len(set(ids)), 'duplicate guide ids'
     for g in G:
+        assert re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', g.get('checked', '')), f"{g['id']}: checked='YYYY-MM' is missing"
         first, last = g['days'][0][2][0][0], g['days'][-1][2][-1][0]
         assert first == last and g['places'][first][5] == 'transport', f"{g['id']}: must arrive and leave through the same hub ({first} / {last})"
         for L in ('zh', 'en'):
@@ -424,7 +629,8 @@ def check():
                 for s in d['stops']: assert s['place'] in t['places'], (g['id'], s['place'])
             assert used == set(t['places']), (g['id'], 'unused places', set(t['places']) - used)
             out[f"{g['id']}-{L}"] = t
-        print(f"{g['id']:8} {len(g['days']):2} days {len(g['places']):3} places")
+        print(f"{g['id']:8} {len(g['days']):2} days {len(g['places']):3} places  checked {g['checked']}")
+    for gid, c in stale(): print(f'** {gid} was last checked {c}: check line names, closing days, tickets and transfers again')
     return out
 
 
