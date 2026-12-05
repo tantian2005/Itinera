@@ -408,6 +408,8 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .erow .ops{display:flex;gap:0}
 .ed-foot{display:flex;gap:8px;align-items:center;margin-top:8px}
 .ed-foot .sp{flex:1}
+.ed-foot .fi.addstop[data-shift]{flex:0 0 auto;width:auto}
+.ed-foot .fi.addstop:not([data-shift]){flex:3 1 0}
 /* detail */
 .back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;padding:12px max(18px,env(safe-area-inset-left))}
 .d-body{padding:4px 18px 24px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
