@@ -609,6 +609,7 @@ button.ttl:focus-visible{outline:2px solid var(--accent)}
 button.ttl .ico{flex:none;color:var(--muted);width:20px;height:20px}
 /* icon buttons */
 .ibtn{appearance:none;flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;padding:0}
+.ibtn:disabled{opacity:.3;cursor:default}
 .ibtn:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .ibtn .ico{width:17px;height:17px}
 .ibtn.pri{background:var(--c,var(--accent));border-color:var(--c,var(--accent));color:var(--on-c)}
@@ -2171,7 +2172,10 @@ panel.addEventListener('click',e=>{
     commit(()=>{delete T.places[id];T.days.forEach(d=>{d.stops=d.stops.filter(s=>s.place!==id);});T.backups=T.backups.filter(x=>x!==id);},tr(`已删除「${p.name}」`,`Deleted "${p.name}"`));}
 });
 panel.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+2+'px';}});
-panel.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&((t.tagName==='INPUT'&&t.type!=='checkbox')||(t.tagName==='TEXTAREA'&&t.dataset.fi!=null))){e.preventDefault();t.blur();}});
+panel.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&((t.tagName==='INPUT'&&t.type!=='checkbox')||(t.tagName==='TEXTAREA'&&t.dataset.fi!=null))){e.preventDefault();
+  /* typing a day's schedule: Enter in a time goes on to the next time */
+  const ts=(t.dataset.sf==='time'||t.dataset.sf==='end')&&t.closest('[data-ed]')?[...panel.querySelectorAll('[data-ed] input[data-sf=time],[data-ed] input[data-sf=end]')]:null,k=ts?ts.indexOf(t):-1;
+  t.blur();if(ts&&ts[k+1]){const n=panel.querySelector(`[data-ed] [data-i="${ts[k+1].closest('[data-i]').dataset.i}"] input[data-sf=${ts[k+1].dataset.sf}]`);if(n){n.focus();if(n.select)n.select();}}}});
 panel.addEventListener('change',e=>{
   const el=e.target;
   /* add a stop, from a day in the list or in the day editor */
