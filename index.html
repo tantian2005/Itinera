@@ -2170,8 +2170,8 @@ panel.addEventListener('click',e=>{
     let n=0;commit(()=>{n=removeDay(T.days,di);});if(activeDay!=null&&activeDay>di)activeDay--;
     toast(tr(`已删除${D.date?' '+D.date:'这一天'}`,`Deleted ${D.date||'the day'}`)+(n?tr(`，后面 ${n} 天的日期提前一天`,`; the ${n} day${n>1?'s':''} after it moved one day earlier`):''),undo);renderAll();fitView(true);return;}
   if(b.dataset.sa==='mv'){e.stopPropagation();const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,st=T.days[di].stops[i],nm=T.places[st.place]?T.places[st.place].name:st.place;
-    openMenu(b,`<div class="mh">${tr(`把「${esc(nm)}」移到`,`Move "${esc(nm)}" to`)}</div>`+T.days.map((d,k)=>k===di?'':`<button type="button" role="menuitem" data-m="${k}">${esc(dayName(d,k)+(d.title?' '+d.title:''))}</button>`).join(''),
-      m=>{const k=+m;if(!T.days[k])return;commit(()=>{const [x]=T.days[di].stops.splice(i,1);x.time='';x.leg='';delete x.end;delete x.mode;insertStop(T.days[k],x);},tr(`已把「${nm}」移到${dayName(T.days[k],k)}`,`Moved "${nm}" to ${dayName(T.days[k],k)}`));},true);
+    openMenu(b,`<div class="mh">${tr(`把「${esc(nm)}」移到`,`Move "${esc(nm)}" to`)}</div>`+T.days.map((d,k)=>k===di?'':`<button type="button" role="menuitem" data-m="${k}">${esc(dayName(d,k)+(d.title?' '+d.title:''))}</button>`).join('')+`<hr><button type="button" role="menuitem" data-m="new">${tr('＋ 新的一天','+ A new day')}</button>`,
+      m=>{const k=m==='new'?T.days.length:+m;if(m!=='new'&&!T.days[k])return;commit(()=>{if(m==='new')T.days.push(nextDay(T.days[k-1]));const [x]=T.days[di].stops.splice(i,1);x.time='';x.leg='';delete x.end;delete x.mode;insertStop(T.days[k],x);});toast(tr(`已把「${nm}」移到${dayName(T.days[k],k)}`,`Moved "${nm}" to ${dayName(T.days[k],k)}`),undo);},true);
     return;}
   if(b.dataset.sa){const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,a=b.dataset.sa;
     commit(()=>{const s=T.days[di].stops;
