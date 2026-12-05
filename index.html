@@ -2071,11 +2071,21 @@ function stopRowEdit(d,di,s,i){
   }
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${ibtn('data-sa="rm"',ICON.trash,tr('删除这一站','Remove stop'),'sm del')}</span></div><div class="st-leg st-nrow"><span></span><span class="${nx?'st-rail':''}"></span><div class="leg-list"><textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div>${leg}</li>`;
 }
+/* move every time of a day earlier or later, for when the whole plan slips (a late flight, a slow morning) */
+function shiftBox(di){
+  const o=[-60,-30,-15,15,30,60].map(m=>`<option value="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</option>`).join('');
+  return `<select class="fi addstop" data-shift="${di}" aria-label="${tr('整天的时间提前或推后','Move the whole day earlier or later')}"><option value="">${tr('整天时间…','Shift times…')}</option>${o}</select>`;
+}
+function shiftTime(t,m){const x=mins(t);if(x==null)return t;const y=((x+m)%1440+1440)%1440;return String(Math.floor(y/60)).padStart(2,'0')+':'+String(y%60).padStart(2,'0');}
+function shiftDay(d,m){
+  d.stops.forEach(s=>{if(s.time)s.time=shiftTime(s.time,m);if(s.end)s.end=shiftTime(s.end,m);
+    if(s.leg)s.leg=s.leg.replace(/\b(\d{1,2}):(\d{2})\b/g,(t,h,mm)=>+h<24&&+mm<60?shiftTime(String(h).padStart(2,'0')+':'+mm,m):t);});
+}
 function dayEdit(d,di){
   return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
     +`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot">${addStopBox(di)}<span class="sp"></span>${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
+    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
 }
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
@@ -2145,6 +2155,8 @@ panel.addEventListener('change',e=>{
     if(v==='__new'){newPlace(di);return;}
     commit(()=>{insertStop(D,{place:v,time:'',leg:''});},tr(`已加入 ${dayName(D,di)}`,`Added to ${dayName(D,di)}`));
     const b=panel.querySelector(`[data-add-stop="${di}"]`);if(b&&!mob.matches)b.focus();return;}
+  if(el.dataset.shift!=null){const di=+el.dataset.shift,D=T.days[di],m=+el.value;el.value='';if(!m||!D)return;
+    commit(()=>shiftDay(D,m),m<0?tr(`${dayName(D,di)}的时间提前了 ${-m} 分钟`,`${dayName(D,di)} moved ${-m} min earlier`):tr(`${dayName(D,di)}的时间推后了 ${m} 分钟`,`${dayName(D,di)} moved ${m} min later`));return;}
   /* day editor */
   const sec=el.closest('[data-ed]');
   if(sec){const di=+sec.dataset.ed,D=T.days[di];
@@ -3230,7 +3242,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
