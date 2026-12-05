@@ -210,7 +210,8 @@ function run(W){
   {const D=(date,weekday)=>({date,weekday,title:'',notes:'',stops:[]});
     const ds=[D('5.1',''),D('',''),D('',''),D('5.10',''),D('','')];const n=I.fillDates(ds,0);
     eq([n,ds.map(d=>d.date),ds[0].weekday!==''],[2,['5.1','5.2','5.3','5.10',''],true],'第一天填了日期，后面空着的几天按顺序填上，遇到已有日期的就停');
-    eq(I.fillDates([D('下周',''),D('','')],0),0,'看不懂的日期不填');}
+    eq(I.fillDates([D('下周',''),D('','')],0),0,'看不懂的日期不填');
+    {const ar=I.autoRange([D('5.4',''),D('5.5',''),D('5.7','')]);ok(/^5\.4–5\.7 · 3 (天|days)$/.test(ar)&&I.autoRange([D('5.4',''),D('','')])===''&&I.autoRange([])==='','没写日期范围时，用首尾两天的日期',ar);}}
 
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
