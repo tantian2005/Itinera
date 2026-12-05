@@ -206,6 +206,12 @@ function run(W){
     eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
     const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
 
+  group('自动填日期');
+  {const D=(date,weekday)=>({date,weekday,title:'',notes:'',stops:[]});
+    const ds=[D('5.1',''),D('',''),D('',''),D('5.10',''),D('','')];const n=I.fillDates(ds,0);
+    eq([n,ds.map(d=>d.date),ds[0].weekday!==''],[2,['5.1','5.2','5.3','5.10',''],true],'第一天填了日期，后面空着的几天按顺序填上，遇到已有日期的就停');
+    eq(I.fillDates([D('下周',''),D('','')],0),0,'看不懂的日期不填');}
+
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
       [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);

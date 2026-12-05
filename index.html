@@ -2169,7 +2169,11 @@ panel.addEventListener('change',e=>{
   /* day editor */
   const sec=el.closest('[data-ed]');
   if(sec){const di=+sec.dataset.ed,D=T.days[di];
-    if(el.dataset.df){const k=el.dataset.df,v=el.value.trim();if(D[k]!==v)commit(()=>{D[k]=v;},null,true);return;}
+    if(el.dataset.df){const k=el.dataset.df,v=el.value.trim();if(D[k]===v)return;let n=0;
+      commit(()=>{D[k]=v;if(k==='date'||k==='weekday')n=fillDates(T.days,di);},null,true);
+      if(n){renderAll();toast(tr(`已按顺序填好后面 ${n} 天的日期`,`Filled in the dates of the next ${n} day${n>1?'s':''}`),undo);}
+      else if(k==='date'){const w=sec.querySelector('[data-df=weekday]');if(w&&w.value!==D.weekday)w.value=D.weekday;}
+      return;}
     if(el.dataset.sf){const i=+el.closest('[data-i]').dataset.i,k=el.dataset.sf,v=k==='time'||k==='end'?parseTimeInput(el.value):el.value.trim();if(k==='time'||k==='end'){el.value=v;const tp=el.closest('.tpick');if(tp)tp.firstElementChild.textContent=v||'--:--';}if((D.stops[i][k]||'')!==v)commit(()=>{D.stops[i][k]=v;},null,true);
       if(k==='mode'||k==='leg'){const li=panel.querySelector(`[data-ed] li[data-i="${i}"] .md-pick svg`),info=legInfo(D,i);if(li)li.outerHTML=MODE_ICON[D.stops[i].mode||(info&&info.items[0]?info.items[0].mode:'route')];}
       if(k==='time'||k==='end'){const h=panel.querySelector('[data-ed] .day-t p');if(h)h.innerHTML=daySpan(D);}
@@ -2295,6 +2299,13 @@ function nextDay(last){
     if(z)n.weekday=z[1]+WD_ZH[v];else if(/^[a-z]{3}$/i.test(ws))n.weekday=WD_EN[v].slice(0,3);else if(/^[a-z]+$/i.test(ws))n.weekday=WD_EN[v];}
   const end=last.stops.length?last.stops[last.stops.length-1].place:null;
   if(end){n.stops.push({place:end,time:'',leg:''});if(T.places[end]&&T.places[end].kind==='hotel')n.stops.push({place:end,time:'',leg:''});}
+  return n;
+}
+/* after a date is written: give that day its weekday if it has none, then date the days after it that have no date yet */
+function fillDates(days,from){
+  const d=days[from];if(!d||!dayDate(d))return 0;
+  if(!String(d.weekday||'').trim()){const w=dayDate(d).getDay();d.weekday=tr('周'+WD_ZH[w],WD_EN[w].slice(0,3));}
+  let n=0;for(let j=from+1;j<days.length&&!String(days[j].date||'').trim();j++){const x=nextDay(days[j-1]);if(!x.date)break;days[j].date=x.date;if(!String(days[j].weekday||'').trim())days[j].weekday=x.weekday;n++;}
   return n;
 }
 function addDay(){
@@ -3267,7 +3278,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),nextDay:d=>nextDay(d),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
