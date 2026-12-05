@@ -1704,6 +1704,8 @@ function renderAll(){
   document.title=`${T.title} | ${tr('路书','Itinera')}`;
 }
 /* save the title and dates, then show the title again */
+/* a trip with no places yet: after naming it, the next step is finding the first place, so go to the search box */
+function toFirstPlace(){if(Object.keys(T.places).length||$('#app').hidden)return;if(mob.matches)setSheet('peek');const q=$('#msq');if(q)q.focus();}
 function endTripEdit(save){
   if(!editTrip)return;
   const ti=$('#tTitle'),ra=$('#tRange');
@@ -1721,8 +1723,8 @@ function renderHead(){
     :`<div class="eyebrow">${esc([T.dateRange||tr(`${T.days.length} 天`,`${T.days.length} days`),money(costSums(T.days))].filter(Boolean).join(' · '))}</div><button type="button" class="ttl" id="tripMenu" aria-haspopup="menu"><h1>${esc(T.title)}</h1>${ICON.down}</button>`;
   if(editTrip){
     const ti=$('#tTitle'),ra=$('#tRange');
-    [ti,ra].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();endTripEdit(true);}else if(e.key==='Escape'){e.preventDefault();endTripEdit(false);}});
-    $('#tripOk').onclick=()=>endTripEdit(true);
+    [ti,ra].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();endTripEdit(true);toFirstPlace();}else if(e.key==='Escape'){e.preventDefault();endTripEdit(false);}});
+    $('#tripOk').onclick=()=>{endTripEdit(true);toFirstPlace();};
   }else $('#tripMenu').onclick=tripMenu;
 }
 function renderChips(){
