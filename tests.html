@@ -169,6 +169,11 @@ function run(W){
     const a=blank();a.title='东京';const b=blank();b.days[0].date='5.1';const c=blank();c.places.x=P('X',1,1);
     eq([a,b,c].map(t=>I.untouchedBlank(t)),[false,false,false],'改过标题、日期或加过地点就保留');}
 
+  group('添加地点默认加到哪天');
+  {const t2={days:[{stops:[]},{stops:[]}]},t1={days:[{stops:[]}]};
+    eq([I.defaultAddDay(t2,1,null,null),I.defaultAddDay(t2,null,0,1),I.defaultAddDay(t2,null,'all','1'),I.defaultAddDay(t2,null,'all','5'),I.defaultAddDay(t2,null,'all',null),I.defaultAddDay(t1,null,'all',null),I.defaultAddDay(t2,null,'all','b')],
+      ['1','0','1','','','0','b'],'指定的天、正在看的天、上次加到的天（已删除的不算）、只有一天时就加到那天');}
+
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
       [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);

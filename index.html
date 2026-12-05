@@ -1673,7 +1673,7 @@ function todayIdx(){
     m=s.match(/(\d{1,2})\s*[./月-]\s*(\d{1,2})/);return m&&+m[1]===M&&+m[2]===D?i:-1;}).filter(i=>i>=0);
   return hits.length===1?hits[0]:null;
 }
-function openTrip(id){
+function openTrip(id){lastAddDay=null;
   const e=id==='demo'?demoEntry:store.trips.find(x=>x.id===id);if(!e)return;
   curId=id;T=e.trip;undoStack=[];redoStack=[];moveMode=false;issOpen=null;activeDay=null;selected=null;editDay=null;editTrip=false;
   activeDay=todayIdx();
@@ -2456,7 +2456,12 @@ panel.addEventListener('mouseleave',()=>hlMarker(null));
 
 /* ================= adding places: search, links, coordinates and picking on the map ================= */
 const ms={q:$('#msq'),res:$('#msres'),x:$('#msx'),t:0,seq:0,items:[],active:-1};
-let pv=null,pvMarker=null,pendingDay=null,pickMode=false;
+let pv=null,pvMarker=null,pendingDay=null,pickMode=false,lastAddDay=null;
+/* which day a new place goes to: the day asked for, else the day on screen, else the day the last place went to, else the only day */
+function defaultAddDay(t,pending,active,last){
+  if(pending!=null)return String(pending);if(typeof active==='number')return String(active);
+  if(last!=null&&(last==='b'||t.days[+last]))return String(last);return t.days.length===1?'0':'';
+}
 const BED='<svg class="bed" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19V6M3 15h18v4M21 15v-2.5A3.5 3.5 0 0 0 17.5 9H11v6"/><circle cx="7" cy="11.5" r="2"/></svg>';
 const KIND_MARK={sight:['景','S','var(--d3)'],food:['食','F','var(--d2)'],hotel:['宿','H','var(--d1)'],transport:['交','T','var(--d4)'],backup:['备','B','var(--backup)']};
 const fmtKm=d=>d<1?`${Math.round(d*1000)} m`:d<100?`${d.toFixed(1)} km`:`${Math.round(d)} km`;
@@ -2640,7 +2645,7 @@ async function runSearch(){
 }
 function previewAt(ll,name,addr,kind,fromText){
   pv={lat:+(+ll[0]).toFixed(6),lng:+(+ll[1]).toFixed(6),name:name||'',addr:addr||'',kind:kind||'sight',touched:!!name,kindTouched:!!kind,
-    day:pendingDay!=null?String(pendingDay):typeof activeDay==='number'?String(activeDay):''};
+    day:defaultAddDay(T,pendingDay,activeDay,lastAddDay)};
   if(pvMarker)pvMarker.remove();
   pvMarker=L.marker([pv.lat,pv.lng],{icon:L.divIcon({className:'mkw',html:'<div class="mk-new"></div>',iconSize:[28,28],iconAnchor:[14,14]}),draggable:true,keyboard:false,zIndexOffset:90000}).addTo(map);
   pvMarker.on('dragend',()=>{const p=pvMarker.getLatLng().wrap();pv.lat=+p.lat.toFixed(6);pv.lng=+p.lng.toFixed(6);revGeo();renderCard();});
@@ -2698,7 +2703,7 @@ function addFromPreview(){
     if(day==='b'){if(!T.backups.includes(id))T.backups.push(id);}
     else if(day!==''&&T.days[+day])curVisit={di:+day,i:insertStop(T.days[+day],{place:id,time:'',leg:''})};
   },day!==''&&day!=='b'?tr(`已把「${name}」加入 ${dayName(T.days[+day],+day)}`,`Added "${name}" to ${dayName(T.days[+day],+day)}`):tr(`已添加「${name}」`,`Added "${name}"`));
-  clearPreview();pendingDay=null;ms.q.value='';ms.x.hidden=true;
+  lastAddDay=day===''?null:day;clearPreview();pendingDay=null;ms.q.value='';ms.x.hidden=true;
   openPlace(id,false,curVisit);
 }
 function syncHint(){$('#dragHint').hidden=!moveMode||pickMode||!!pv;}
@@ -3209,7 +3214,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
