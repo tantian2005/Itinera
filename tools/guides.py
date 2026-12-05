@@ -441,6 +441,58 @@ days=[
  ]),
 ], backups=['teamlab']))
 
+# ======================= Kyoto and Osaka, 5 days, in and out through Kansai airport (shares places with the Japan guide) =======================
+_K = lambda k, desc=None, kind=None: _J[k][:5] + ((kind or _J[k][5]),) + ((desc,) if desc else (_J[k][6],)) + _J[k][7:]
+G.append(dict(id='kansai', area=('日本', 'Japan'), title=('京都·大阪 5 日', 'Kyoto and Osaka in 5 days'), checked='2026-12',
+places={
+ **{k: _K(k) for k in ('hotel_kyo', 'kiyomizu', 'sannenzaka', 'yasaka', 'gion', 'inari', 'nishiki', 'nijo', 'bamboo', 'tenryuji', 'togetsukyo', 'kinkakuji', 'nara_park', 'todaiji', 'kasuga', 'osaka_castle', 'kuromon', 'dotonbori', 'himeji')},
+ 'kix': ('关西国际机场', 'Kansai International Airport', '関西国際空港', 34.4347, 135.2440, 'transport', ('JR 特急 Haruka 直达京都，南海 rapi:t 直达难波', 'The JR Haruka runs straight to Kyoto, the Nankai rapi:t to Namba'), [], ''),
+ 'hotel_osa': _K('hotel_osa', desc=('住 1 晚', '1 night')),
+ 'shinsekai': _K('shinsekai', kind='backup', desc=('昭和风的老街，炸串；地铁御堂筋线到动物园前', 'An old-style quarter famous for kushikatsu; Midosuji Line to Dobutsuen-mae')),
+},
+days=[
+ (('抵达京都，东山', 'Arrive in Kyoto: Higashiyama'), ('Haruka 的票可以在机场站买，也可以提前在网上订。', 'Buy Haruka tickets at the airport station or book them online.'), [
+  ('kix', '12:00', '12:30', 'train', ('12:30–13:50 JR 特急 Haruka 关西机场–京都；13:50–14:00 步行', '12:30–13:50 JR Haruka, Kansai Airport to Kyoto; 13:50–14:00 walk'), N),
+  ('hotel_kyo', '14:00', '14:30', 'bus', ('14:30–14:50 打车或巴士', '14:30–14:50 taxi or bus'), ('寄存行李', 'Leave the luggage')),
+  ('kiyomizu', '14:50', '16:00', 'walk', ('16:00–16:10 步行下坡', '16:00–16:10 walk downhill'), N),
+  ('sannenzaka', '16:10', '17:00', 'walk', ('17:00–17:15 步行', '17:00–17:15 walk'), N),
+  ('yasaka', '17:15', '17:45', 'walk', ('17:45–17:55 步行', '17:45–17:55 walk'), N),
+  ('gion', '17:55', '19:30', 'car', ('19:30–19:45 打车回京都站', '19:30–19:45 taxi to Kyoto Station'), ('花见小路旁的私家小巷禁止游客进入；在附近吃晚饭', 'The private side alleys are closed to visitors; dinner nearby')),
+  ('hotel_kyo', '19:45', '', '', N, N),
+ ]),
+ (('伏见稻荷、锦市场和二条城', 'Fushimi Inari, Nishiki and Nijo Castle'), ('伏见稻荷要早去。', 'Go to Fushimi Inari early.'), [
+  ('hotel_kyo', '', '07:30', 'train', ('07:30–07:35 JR 奈良线 京都–稻荷', '07:30–07:35 JR Nara Line to Inari'), N),
+  ('inari', '07:40', '10:00', 'train', ('10:05–10:20 京阪本线 伏见稻荷–祇园四条；10:20–10:35 步行', '10:05–10:20 Keihan Line to Gion-Shijo; 10:20–10:35 walk'), ('登到四辻约 1 小时，那里能看京都全城', 'About an hour up to Yotsutsuji, with a view over the city')),
+  ('nishiki', '10:35', '12:30', 'subway', ('12:30–12:45 步行到乌丸御池；12:45–12:50 地铁东西线 到二条城前', '12:30–12:45 walk to Karasuma-Oike; 12:45–12:50 Tozai Line to Nijojo-mae'), ('不要边走边吃，在店门口吃完再走', 'Eat at the stall, not while walking')),
+  ('nijo', '12:50', '15:00', 'subway', ('15:05–15:20 地铁东西线、乌丸线 二条城前–京都', '15:05–15:20 Tozai and Karasuma lines to Kyoto'), N),
+  ('hotel_kyo', '15:25', '', '', N, ('晚上去京都站大楼的空中步道', 'The Kyoto Station skyway in the evening')),
+ ]),
+ (('岚山和金阁寺', 'Arashiyama and Kinkaku-ji'), ('8 点前到竹林。', 'Reach the bamboo before 8:00.'), [
+  ('hotel_kyo', '', '07:00', 'train', ('07:00–07:15 JR 嵯峨野线 京都–嵯峨岚山；07:15–07:30 步行', '07:00–07:15 JR Sagano Line to Saga-Arashiyama; 07:15–07:30 walk'), N),
+  ('bamboo', '07:30', '08:15', 'walk', ('08:15–08:25 步行', '08:15–08:25 walk'), N),
+  ('tenryuji', '08:30', '09:30', 'walk', ('09:30–09:40 步行', '09:30–09:40 walk'), N),
+  ('togetsukyo', '09:40', '11:00', 'car', ('11:00–11:25 打车', '11:00–11:25 taxi'), ('河边吃早午饭', 'Brunch by the river')),
+  ('kinkakuji', '11:25', '12:30', 'bus', ('12:40–13:20 205 路巴士 金阁寺道–京都站', '12:40–13:20 bus 205 to Kyoto Station'), N),
+  ('hotel_kyo', '13:25', '', '', N, ('下午自由活动', 'A free afternoon')),
+ ]),
+ (('奈良，然后去大阪', 'Nara, then Osaka'), ('近铁在京都站有站台；鹿会抢食物，鹿饼喂完就把手摊开。', 'Kintetsu trains leave from Kyoto Station; deer grab food, so show empty hands when the crackers are gone.'), [
+  ('hotel_kyo', '', '08:30', 'train', ('08:30–08:40 步行；08:45–09:20 近铁特急 京都–近铁奈良；09:20–09:40 步行', '08:30–08:40 walk; 08:45–09:20 Kintetsu Limited Express to Kintetsu-Nara; 09:20–09:40 walk'), ('带上行李，近铁奈良站有寄存柜', 'Take the luggage; Kintetsu-Nara has lockers')),
+  ('nara_park', '09:40', '10:20', 'walk', ('10:20–10:30 步行', '10:20–10:30 walk'), N),
+  ('todaiji', '10:30', '12:00', 'walk', ('12:00–12:20 步行', '12:00–12:20 walk'), N),
+  ('kasuga', '12:20', '13:30', 'train', ('13:30–13:55 步行回近铁奈良；14:05–14:45 近铁奈良线 到大阪难波；14:45–14:55 步行', '13:30–13:55 walk back to Kintetsu-Nara; 14:05–14:45 Kintetsu Nara Line to Osaka-Namba; 14:45–14:55 walk'), N),
+  ('hotel_osa', '14:55', '17:00', 'walk', ('17:00–17:10 步行', '17:00–17:10 walk'), N),
+  ('dotonbori', '17:10', '20:00', 'walk', ('20:00–20:10 步行', '20:00–20:10 walk'), ('晚饭吃章鱼烧和大阪烧', 'Takoyaki and okonomiyaki for dinner')),
+  ('hotel_osa', '20:10', '', '', N, N),
+ ]),
+ (('大阪城和返程', 'Osaka Castle and home'), ('退房后把行李寄存在酒店，坐傍晚的航班。', 'Leave the luggage at the hotel after checking out; take an evening flight.'), [
+  ('hotel_osa', '', '09:00', 'subway', ('09:00–09:20 地铁 难波–谷町四丁目；09:20–09:40 步行', '09:00–09:20 subway, Namba to Tanimachi 4-chome; 09:20–09:40 walk'), N),
+  ('osaka_castle', '09:40', '11:40', 'car', ('11:40–12:00 打车', '11:40–12:00 taxi'), N),
+  ('kuromon', '12:00', '13:30', 'walk', ('13:30–13:45 步行', '13:30–13:45 walk'), ('午饭吃海鲜', 'Seafood for lunch')),
+  ('hotel_osa', '13:45', '14:15', 'train', ('14:30–15:10 南海 rapi:t 难波–关西机场', '14:30–15:10 Nankai rapi:t, Namba to Kansai Airport'), ('取行李', 'Collect the luggage')),
+  ('kix', '15:10', '', '', N, ('国际航班至少提前 2 小时到', 'Arrive at least 2 hours before an international flight')),
+ ]),
+], backups=['shinsekai', 'himeji']))
+
 # ======================= London, 5 days, in and out through Heathrow =======================
 G.append(dict(id='london', area=('英国', 'United Kingdom'), title=('伦敦 5 日', 'London in 5 days'), checked='2026-12',
 places={
@@ -543,7 +595,7 @@ def build(g, L):
             if n: s['note'] = n
             ss.append(s)
         days.append({'date': '', 'weekday': '', 'title': title[0 if zh else 1], 'notes': notes[0 if zh else 1], 'stops': ss})
-    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY', 'tokyo': 'JPY', 'london': 'GBP'}.get(g['id'])
+    cur = {'paris': 'EUR', 'chengdu': 'CNY', 'swiss': 'CHF', 'japan': 'JPY', 'tokyo': 'JPY', 'kansai': 'JPY', 'london': 'GBP'}.get(g['id'])
     return {'version': 1, 'title': g['title'][0 if zh else 1], 'dateRange': '', **({'currency': cur} if cur else {}), 'places': places, 'days': days, 'backups': list(g['backups'])}
 
 
