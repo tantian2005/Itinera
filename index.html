@@ -408,8 +408,9 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .erow .ops{display:flex;gap:0}
 .ed-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .ed-foot .sp{flex:1}
-.ed-foot .fi.addstop[data-shift]{flex:0 0 auto;width:auto}
-.ed-foot .fi.addstop:not([data-shift]){flex:3 1 130px}
+.ed-foot .fi.addstop[data-shift]{flex:0 1 112px;width:auto;min-width:0}
+.ed-foot .fi.addstop:not([data-shift]){flex:3 1 110px;min-width:0}
+.ed-foot .sp{min-width:0}
 /* detail */
 .back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;padding:12px max(18px,env(safe-area-inset-left))}
 .d-body{padding:4px 18px 24px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
@@ -2051,6 +2052,7 @@ const ICON={
   done:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   trash:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   down:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>',
+  plusDay:'<svg class="ico" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M12 13v5M9.5 15.5h5"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg>',
   toDay:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 12h13M12 7l5 5-5 5"/><path d="M20 5v14"/></svg>',
 };
@@ -2097,13 +2099,20 @@ function shiftDay(d,m){
     if(s.leg)s.leg=s.leg.replace(/\b(\d{1,2}):(\d{2})\b/g,(t,h,mm)=>+h<24&&+mm<60?shiftTime(String(h).padStart(2,'0')+':'+mm,m):t);});
 }
 /* swap the plans of two days; the dates stay where they are, so a plan moves to the other date */
+/* a new day right after day di, dated the day after it; the days after it that ran on day by day move one day later */
+function insertDayAfter(days,di){
+  const run=[];for(let k=di+1;k<days.length;k++){const x=nextDay(days[k-1]);if(!x.date||String(days[k].date||'').trim()!==x.date)break;run.push(k+1);}
+  days.splice(di+1,0,nextDay(days[di]));
+  for(const k of run){const x=nextDay(days[k-1]);days[k].date=x.date;if(String(days[k].weekday||'').trim()&&x.weekday)days[k].weekday=x.weekday;}
+  return run.length;
+}
 function swapDays(days,a,b){const keep=['date','weekday'],x=days[a],y=days[b];
   for(const k of new Set([...Object.keys(x),...Object.keys(y)])){if(keep.includes(k))continue;const v=x[k];if(k in y)x[k]=y[k];else delete x[k];if(v!==undefined)y[k]=v;else delete y[k];}}
 function dayEdit(d,di){
   return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn(`data-mv-day="${di}" data-to="${di-1}" ${di?'':'disabled'}`,ICON.up,tr('和前一天对调','Swap with the day before'),'sm')}${ibtn(`data-mv-day="${di}" data-to="${di+1}" ${di<T.days.length-1?'':'disabled'}`,ICON.down,tr('和后一天对调','Swap with the day after'),'sm')}${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
     +`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
+    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-ins-day="${di}"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
 }
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
@@ -2146,6 +2155,10 @@ panel.addEventListener('click',e=>{
   if(b.dataset.mvDay!=null){const a=+b.dataset.mvDay,t=+b.dataset.to;if(!T.days[a]||!T.days[t])return;
     commit(()=>swapDays(T.days,a,t),tr(`已把${dayName(T.days[a],a)}的安排移到${dayName(T.days[t],t)}`,`Moved the plan of ${dayName(T.days[a],a)} to ${dayName(T.days[t],t)}`));
     editDay=t;if(activeDay===a)activeDay=t;renderAll();const n=panel.querySelector(`[data-mv-day="${t}"][data-to="${t+(t>a?1:-1)}"]`);if(n&&!n.disabled)n.focus();return;}
+  if(b.dataset.insDay!=null){const di=+b.dataset.insDay;if(!T.days[di])return;let n=0;
+    commit(()=>{n=insertDayAfter(T.days,di);});
+    toast(n?tr(`已插入一天，后面 ${n} 天的日期往后顺延`,`Inserted a day; the ${n} day${n>1?'s':''} after it moved one day later`):tr('已在后面插入一天','Inserted a day after it'),undo);
+    if(activeDay!=null&&activeDay>di)activeDay++;editDay=di+1;renderAll();const s=panel.querySelector('[data-ed]');if(s){s.scrollIntoView({block:'nearest'});const f=s.querySelector('[data-df=title]');if(f)f.focus();}return;}
   if(b.dataset.delDay!=null){const di=+b.dataset.delDay,D=T.days[di];editDay=null;if(activeDay===di)activeDay=null;
     commit(()=>{T.days.splice(di,1);},tr(`已删除${D.date?' '+D.date:'这一天'}`,`Deleted ${D.date||'the day'}`));fitView(true);return;}
   if(b.dataset.sa==='mv'){e.stopPropagation();const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,st=T.days[di].stops[i],nm=T.places[st.place]?T.places[st.place].name:st.place;
@@ -3299,7 +3312,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{

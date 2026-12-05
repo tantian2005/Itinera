@@ -208,6 +208,14 @@ function run(W){
     eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
     const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
 
+  group('插入一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01)},[]);
+    const D=(date,weekday,stops=[])=>({date,weekday,title:date,notes:'',stops});
+    const ds=[D('5.1','周五',[{place:'h'},{place:'a'},{place:'h'}]),D('5.2','周六'),D('5.3','周日'),D('5.9','')];
+    const n=I.insertDayAfter(ds,0);
+    eq([n,ds.map(d=>[d.date,d.weekday,d.title]),ds[1].stops.map(s=>s.place)],[2,[['5.1','周五','5.1'],['5.2','周六',''],['5.3','周日','5.2'],['5.4','周一','5.3'],['5.9','','5.9']],['h','h']],'新的一天排在后面，连续的日期往后顺延，不连续的不动');
+    const es=[D('',''),D('','')];eq([I.insertDayAfter(es,1),es.length,es[2].date],[0,3,''],'没有日期时只是多一天');}
+
   group('自动填日期');
   {const D=(date,weekday)=>({date,weekday,title:'',notes:'',stops:[]});
     const ds=[D('5.1',''),D('',''),D('',''),D('5.10',''),D('','')];const n=I.fillDates(ds,0);
