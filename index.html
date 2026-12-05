@@ -2046,6 +2046,7 @@ const ICON={
   trash:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
   down:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5"/></svg>',
   up:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 14l5-5 5 5"/></svg>',
+  toDay:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 12h13M12 7l5 5-5 5"/><path d="M20 5v14"/></svg>',
 };
 const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}" ${attrs} title="${label}" aria-label="${label}">${icon}</button>`;
 function dayView(d,di){
@@ -2077,7 +2078,7 @@ function stopRowEdit(d,di,s,i){
     const info=legInfo(d,i),m=s.mode||(info&&info.items[0]?info.items[0].mode:'route');
     leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea></div></div></div>`;
   }
-  return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${ibtn('data-sa="rm"',ICON.trash,tr('删除这一站','Remove stop'),'sm del')}</span></div><div class="st-leg st-nrow"><span></span><span class="${nx?'st-rail':''}"></span><div class="leg-list"><textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div>${leg}</li>`;
+  return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${T.days.length>1?ibtn('data-sa="mv"',ICON.toDay,tr('移到另一天','Move to another day'),'sm'):''}${ibtn('data-sa="rm"',ICON.trash,tr('删除这一站','Remove stop'),'sm del')}</span></div><div class="st-leg st-nrow"><span></span><span class="${nx?'st-rail':''}"></span><div class="leg-list"><textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div>${leg}</li>`;
 }
 /* move every time of a day earlier or later, for when the whole plan slips (a late flight, a slow morning) */
 function shiftBox(di){
@@ -2141,6 +2142,10 @@ panel.addEventListener('click',e=>{
     editDay=t;if(activeDay===a)activeDay=t;renderAll();const n=panel.querySelector(`[data-mv-day="${t}"][data-to="${t+(t>a?1:-1)}"]`);if(n&&!n.disabled)n.focus();return;}
   if(b.dataset.delDay!=null){const di=+b.dataset.delDay,D=T.days[di];editDay=null;if(activeDay===di)activeDay=null;
     commit(()=>{T.days.splice(di,1);},tr(`已删除${D.date?' '+D.date:'这一天'}`,`Deleted ${D.date||'the day'}`));fitView(true);return;}
+  if(b.dataset.sa==='mv'){e.stopPropagation();const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,st=T.days[di].stops[i],nm=T.places[st.place]?T.places[st.place].name:st.place;
+    openMenu(b,`<div class="mh">${tr(`把「${esc(nm)}」移到`,`Move "${esc(nm)}" to`)}</div>`+T.days.map((d,k)=>k===di?'':`<button type="button" role="menuitem" data-m="${k}">${esc(dayName(d,k)+(d.title?' '+d.title:''))}</button>`).join(''),
+      m=>{const k=+m;if(!T.days[k])return;commit(()=>{const [x]=T.days[di].stops.splice(i,1);x.time='';x.leg='';delete x.end;delete x.mode;insertStop(T.days[k],x);},tr(`已把「${nm}」移到${dayName(T.days[k],k)}`,`Moved "${nm}" to ${dayName(T.days[k],k)}`));},true);
+    return;}
   if(b.dataset.sa){const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,a=b.dataset.sa;
     commit(()=>{const s=T.days[di].stops;
       if(a==='rm')s.splice(i,1);else if(a==='up'&&i>0)[s[i-1],s[i]]=[s[i],s[i-1]];else if(a==='dn'&&i<s.length-1)[s[i+1],s[i]]=[s[i],s[i+1]];});
@@ -2284,7 +2289,9 @@ function openPlace(id,move,visit){
 let freshStop=null;
 function insertStop(D,st){
   const n=D.stops.length,last=D.stops[n-1],lp=last&&T.places[last.place];
-  const i=n>1&&lp&&lp.kind==='hotel'&&last.place!==st.place?n-1:n;
+  /* before the return to where you sleep; on a last day that ends hotel → airport, before that hotel */
+  const kd=j=>{const s=D.stops[j],p=s&&T.places[s.place];return p&&p.kind;};
+  const i=n>1&&lp&&lp.kind==='hotel'&&last.place!==st.place?n-1:n>2&&lp&&lp.kind==='transport'&&kd(n-2)==='hotel'&&D.stops[n-2].place!==st.place?n-2:n;
   T.backups=T.backups.filter(x=>x!==st.place);const pl=T.places[st.place];if(pl&&pl.kind==='backup')pl.kind='sight';
   if(i<n){const pv=D.stops[i-1];st.leg=pv.leg||'';if(pv.mode)st.mode=pv.mode;else delete st.mode;pv.leg='';delete pv.mode;}
   D.stops.splice(i,0,st);freshStop={di:T.days.indexOf(D),i};return i;

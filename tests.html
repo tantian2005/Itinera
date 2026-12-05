@@ -78,6 +78,8 @@ function run(W){
     eq([D.stops[2].leg,D.stops[2].mode,D.stops[1].leg],['步行回酒店','walk',''],'回住处的交通交给新的一站');}
   {const t=trip({a:P('A',1,1),k:P('K',2,2,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',time:'',leg:''},{place:'k',time:'',leg:''}]}]);
     I.T=t;W.insertStop(t.days[0],{place:'b',time:'',leg:''});eq(t.days[0].stops.map(s=>s.place),['a','k','b'],'不以住处结束时排在最后');}
+  {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1.01,1),b:P('B',1.02,1),k:P('机场',2,2,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'h',time:'',leg:'去机场',mode:'train'},{place:'k',time:'',leg:''}]}]);
+    I.T=t;W.insertStop(t.days[0],{place:'b',time:'',leg:''});eq(t.days[0].stops.map(s=>s.place),['h','a','b','h','k'],'最后一天回住处取行李再去机场：排在回住处之前');}
   {const t=trip({h:P('H',1,1,'hotel'),a:P('A',1,1),k:P('K',1,1,'transport'),f:P('F',1,1,'food')},[{date:'',weekday:'',title:'',notes:'',stops:['h','a','k','f','a','h'].map(p=>({place:p,time:'',leg:''}))}]);
     I.T=t;const d=t.days[0];eq(['a','f','h','k'].map(id=>W.seqNum(d,id)),['1','2','',''],'只给景点和餐厅编号，重复的地点用第一次的号');}
   eq(['930','21','9.30','09:05'].map(W.parseTimeInput),['09:30','21:00','09:30','09:05'],'时间输入');
