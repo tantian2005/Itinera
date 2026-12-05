@@ -209,6 +209,13 @@ function run(W){
     eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
     const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
 
+  group('按时间排好顺序');
+  {const st=[{place:'h',time:'08:00',leg:'L1'},{place:'a',time:'10:00',leg:'L2'},{place:'c',time:'15:00',leg:'L3'},{place:'b',time:'12:00',leg:'L4'},{place:'x',time:'',leg:'L5'},{place:'h',time:'18:00',leg:''}];
+    const r=I.sortByTime(st);eq(r.map(s=>s.place+(s.leg?':'+s.leg:'')),['h:L1','a','b','c','x:L5','h'],'有时间的几站按时间排，没写时间的留在原处，换了下一站的交通清空');
+    I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),b:P('B',1.02,1.02)},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'09:00'},{place:'b',time:'14:00'},{place:'a',time:'10:00'},{place:'h',time:'19:00'}]}]);
+    W.derive();W.computeIssues();const x=I.issues.find(x=>x.fix&&/时间|time/i.test(x.fix.label));ok(!!x,'时间顺序问题带一键修复',I.issues.map(x=>x.msg).join(' | '));
+    if(x){x.fix.run();W.computeIssues();eq([I.T.days[0].stops.map(s=>s.place),I.issues.length],[['h','a','b','h'],0],'修复后顺序对了，没有问题');}}
+
   group('离开日后面又加了一天');
   {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),s:P('机场',1.05,1.05,'transport')},[[{place:'h'},{place:'a'},{place:'h'},{place:'s'}],[{place:'h'},{place:'a'},{place:'h'}]].map(stops=>({date:'',weekday:'',title:'',notes:'',stops})));
     W.derive();W.computeIssues();const x=I.issues.find(x=>x.di===0&&x.fix&&/机场/.test(x.fix.label));ok(!!x,'检查给出去掉末尾机场的修复',I.issues.map(x=>x.msg+(x.fix?' ['+x.fix.label+']':'')).join(' | '));

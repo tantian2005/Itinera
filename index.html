@@ -2019,8 +2019,17 @@ function computeIssues(){
   T.days.forEach((d,di)=>timeProblems(d).forEach(x=>{const s=d.stops[x.i],p=T.places[s.place],dn=dayName(d,di),n=p?p.name:s.place;
     const msg=x.kind==='order'?tr(`${dn}到「${n}」的时间 ${s.time} 比上一站的 ${x.prev} 还早。`,`${dn}: the arrival at "${n}" (${s.time}) is earlier than the stop before it (${x.prev}).`)
       :tr(`${dn}离开「${n}」的时间 ${s.end} 比到达的 ${s.time} 还早。`,`${dn}: leaving "${n}" at ${s.end} is earlier than arriving at ${s.time}.`);
-    out.push({di,id:s.place,msg,ai:tr(`${dn}的「${n}」时间顺序不对，请按先后顺序改正到达和离开时间。`,`On ${dn} the times at "${n}" run backwards. Put the arrival and departure times in order.`)});}));
+    const srt=x.kind==='order'&&sortByTime(JSON.parse(JSON.stringify(d.stops)));
+    out.push({di,id:s.place,msg,ai:tr(`${dn}的「${n}」时间顺序不对，请按先后顺序改正到达和离开时间。`,`On ${dn} the times at "${n}" run backwards. Put the arrival and departure times in order.`),
+      ...(srt&&!timeProblems({stops:srt}).some(y=>y.kind==='order')?{fix:{label:tr('按时间排好顺序','Sort by time'),run:()=>{d.stops=sortByTime(d.stops);}}}:{})});}));
   issues=out;
+}
+/* the stops with a time put in time order, in the places stops with a time held; a leg that now leads somewhere else is cleared */
+function sortByTime(stops){
+  const idx=stops.map((s,i)=>mins(s.time)!=null?i:-1).filter(i=>i>=0),next=stops.map((s,i)=>stops[i+1]&&stops[i+1].place);
+  const sorted=idx.map(i=>stops[i]).sort((a,b)=>mins(a.time)-mins(b.time)),out=stops.slice();idx.forEach((i,k)=>{out[i]=sorted[k];});
+  out.forEach((s,i)=>{const was=next[stops.indexOf(s)],now=out[i+1]&&out[i+1].place;if(was!==now){s.leg='';delete s.mode;}});
+  return out;
 }
 /* stops whose times run backwards within a day; a jump past midnight (late evening to early morning) is allowed */
 function timeProblems(d){
@@ -3325,7 +3334,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
