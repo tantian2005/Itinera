@@ -1376,7 +1376,7 @@ function persist(){if(curId==='demo')return;const e=store.trips.find(x=>x.id===c
 function commit(fn,msg,quiet){
   undoStack.push(JSON.stringify(T));if(undoStack.length>100)undoStack.shift();redoStack=[];
   fn();persist();
-  if(quiet){derive();renderHead();renderChips();renderMap();syncUndo();}
+  if(quiet){derive();computeIssues();renderHead();renderChips();renderMap();syncUndo();}
   else renderAll();
   if(msg)toast(msg,undo);
 }
