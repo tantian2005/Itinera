@@ -1691,8 +1691,8 @@ addEventListener('keydown',e=>{
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
   else if(e.key==='Escape'&&linkMode)setLink(false);
   else if(e.key==='Escape'&&moveMode)setMove(false);
-  else if(e.key==='Escape'&&pickMode)setPick(false);
   else if(e.key==='Escape'&&pv)clearPreview();
+  else if(e.key==='Escape'&&pickMode)setPick(false);
   else if(e.key==='Escape'&&selected)closePlace();
 });
 
