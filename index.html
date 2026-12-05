@@ -2339,7 +2339,9 @@ function nextDay(last){
   const w=dayWeekday(last),ws=String(last.weekday||'').trim();
   if(w!=null&&ws){const v=(w+1)%7,z=ws.match(/^(周|星期|礼拜)/);
     if(z)n.weekday=z[1]+WD_ZH[v];else if(/^[a-z]{3}$/i.test(ws))n.weekday=WD_EN[v].slice(0,3);else if(/^[a-z]+$/i.test(ws))n.weekday=WD_EN[v];}
-  const end=last.stops.length?last.stops[last.stops.length-1].place:null;
+  /* a last day that ends where you sleep and then at the airport: the added day starts from where you sleep */
+  const L=last.stops,kd=j=>L[j]&&T.places[L[j].place]&&T.places[L[j].place].kind;
+  const end=!L.length?null:L.length>1&&kd(L.length-1)==='transport'&&kd(L.length-2)==='hotel'?L[L.length-2].place:L[L.length-1].place;
   if(end){n.stops.push({place:end,time:'',leg:''});if(T.places[end]&&T.places[end].kind==='hotel')n.stops.push({place:end,time:'',leg:''});}
   return n;
 }

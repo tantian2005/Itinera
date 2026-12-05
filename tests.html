@@ -205,6 +205,7 @@ function run(W){
     eq(nd('2026-05-31','Sun','a'),['2026-06-01','Mon','a'],'跨月，英文星期缩写，不是住处只放一次');
     eq(nd('12月31日','星期四','s'),['1月1日','星期五','s'],'跨年，中文日期写法');
     eq(nd('','',null),['','',''],'没有日期也没有地点');
+    {const x=I.nextDay({date:'',weekday:'',stops:[{place:'h'},{place:'s'}]});eq(x.stops.map(s=>s.place),['h','h'],'最后一天是住处 → 机场时，新加的一天从住处出发');}
     eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
     const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
 
