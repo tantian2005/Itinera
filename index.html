@@ -1601,6 +1601,8 @@ function newBlank(){
   editTrip=true;renderHead();const ti=$('#tTitle');if(ti){ti.focus();ti.select();}
 }
 function goImport(){showHome('import');scrollTo(0,0);const p=$('#paste');if(!mob.matches)p.focus({preventScroll:true});}
+/* a copy of the trip on screen, to try another plan without touching the original */
+function copyTrip(){const t=JSON.parse(JSON.stringify(T));t.title=tr(`${T.title}（副本）`,`${T.title} (copy)`);const id=uid();store.trips.push({id,updated:Date.now(),trip:t});saveStore();return id;}
 function keepDemo(){const id=uid();store.trips.push({id,updated:Date.now(),trip:JSON.parse(JSON.stringify(T))});saveStore();return id;}
 /* a blank trip left exactly as it was created: nothing to keep, so leaving drops it instead of cluttering My trips */
 function untouchedBlank(t){return !!t&&!Object.keys(t.places||{}).length&&(t.days||[]).length===1&&!t.days[0].stops.length&&!t.days[0].title&&!t.days[0].notes&&!t.days[0].date&&!t.dateRange&&['新行程','New trip'].includes(t.title)&&!(t.backups||[]).length;}
@@ -3018,8 +3020,8 @@ function tripMenu(e){
   const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
   openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
     (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
-    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button>`,
-    m=>{if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'));}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button>`,
+    m=>{if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'));}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'));}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
