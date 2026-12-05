@@ -163,6 +163,12 @@ function run(W){
       [{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',end:'17:30',leg:''},{place:'a',time:'18:30',end:'20:00',leg:''},{place:'h',time:'21:00',leg:''}]}]);
     I.T=t;W.derive();W.computeIssues();ok(I.issues.some(x=>x.id==='a'&&/关门|closed/.test(x.msg)),'到得太晚会提示',I.issues.map(x=>x.msg).join(' | '));}
 
+  group('空白行程');
+  {const blank=()=>({version:1,title:'新行程',dateRange:'',places:{},days:[{date:'',weekday:'',title:'',notes:'',stops:[]}],backups:[]});
+    ok(I.untouchedBlank(blank()),'刚建好、没动过的空白行程');
+    const a=blank();a.title='东京';const b=blank();b.days[0].date='5.1';const c=blank();c.places.x=P('X',1,1);
+    eq([a,b,c].map(t=>I.untouchedBlank(t)),[false,false,false],'改过标题、日期或加过地点就保留');}
+
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
       [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);

@@ -1515,6 +1515,7 @@ function createTrip(t,W,demo){
   if(W&&W.length)toast(W.length===1?W[0]:W[0]+tr(` 另有 ${W.length-1} 处按默认值处理。`,` ${W.length-1} more item${W.length>2?'s were':' was'} filled in with defaults.`));
 }
 $('#go').onclick=()=>importText($('#paste').value,'paste');
+$('#paste').addEventListener('input',()=>{$('#errs').hidden=true;});
 $('#paste').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#go').click();}});
 $('#file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value='';};
 function readFile(f){
@@ -1599,7 +1600,11 @@ function newBlank(){
 }
 function goImport(){showHome('import');scrollTo(0,0);const p=$('#paste');if(!mob.matches)p.focus({preventScroll:true});}
 function keepDemo(){const id=uid();store.trips.push({id,updated:Date.now(),trip:JSON.parse(JSON.stringify(T))});saveStore();return id;}
-function leaveTrip(){clearPreview();setPick(false);setMove(false);if(linkMode)setLink(false);showHome();window.scrollTo(0,0);}
+/* a blank trip left exactly as it was created: nothing to keep, so leaving drops it instead of cluttering My trips */
+function untouchedBlank(t){return !!t&&!Object.keys(t.places||{}).length&&(t.days||[]).length===1&&!t.days[0].stops.length&&!t.days[0].title&&!t.days[0].notes&&!t.days[0].date&&!t.dateRange&&['新行程','New trip'].includes(t.title)&&!(t.backups||[]).length;}
+function leaveTrip(){clearPreview();setPick(false);setMove(false);if(linkMode)setLink(false);
+  if(curId!=='demo'&&untouchedBlank(T)){const i=store.trips.findIndex(x=>x.id===curId);if(i>=0){store.trips.splice(i,1);saveStore();}}
+  showHome();window.scrollTo(0,0);}
 $('#homeBtn').onclick=e=>{
   if(editTrip)endTripEdit(true);
   if(curId==='demo'&&undoStack.length){
@@ -3204,7 +3209,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
