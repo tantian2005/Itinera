@@ -196,6 +196,16 @@ function run(W){
   {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
     I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}
 
+  group('添加一天');
+  {I.T=trip({h:P('酒店',1,1,'hotel'),a:P('A',1.01,1.01),s:P('车站',1.02,1.02,'transport')},[]);
+    const nd=(date,weekday,last)=>{const x=I.nextDay({date,weekday,title:'',notes:'',stops:last?[{place:last}]:[]});return [x.date,x.weekday,x.stops.map(s=>s.place).join(',')];};
+    eq(nd('5.1','周五','h'),['5.2','周六','h,h'],'下一天的日期和星期，住处放在首尾');
+    eq(nd('2026-05-31','Sun','a'),['2026-06-01','Mon','a'],'跨月，英文星期缩写，不是住处只放一次');
+    eq(nd('12月31日','星期四','s'),['1月1日','星期五','s'],'跨年，中文日期写法');
+    eq(nd('','',null),['','',''],'没有日期也没有地点');
+    eq(nd('下周','周三',null),['','周四',''],'看不懂的日期留空');
+    const d2=I.nextDay({date:'',weekday:'',stops:[{place:'h'}]});W.insertStop(d2,{place:'a',time:'',leg:''});eq(d2.stops.map(s=>s.place),['h','a','h'],'新的一天加地点时排在住处中间');}
+
   group('无障碍');
   {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),b:P('奥赛',48.86,2.32)},
       [{date:'5.1',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'h',time:'',leg:''}]}]);

@@ -2281,9 +2281,25 @@ function insertStop(D,st){
   D.stops.splice(i,0,st);freshStop={di:T.days.indexOf(D),i};return i;
 }
 function closePlace(){selected=null;curVisit=null;renderAll();panel.scrollTop=listTop;}
+/* the day after a day: the next date in the same style (5.1 → 5.2, 2026-05-31 → 2026-06-01), the next weekday,
+   and, when the day ends where you sleep, a start and an end there so the places added later fall in between */
+function nextDay(last){
+  const n={date:'',weekday:'',title:'',notes:'',stops:[]};if(!last)return n;
+  const x=dayDate(last),ds=String(last.date||'').trim();
+  if(x){const y=new Date(x.getFullYear(),x.getMonth(),x.getDate()+1),M=y.getMonth()+1,D=y.getDate();let m;
+    if(m=ds.match(/^(\d{4})([-./])(\d{1,2})\2(\d{1,2})$/))n.date=`${y.getFullYear()}${m[2]}${m[3].length>1?String(M).padStart(2,'0'):M}${m[2]}${m[4].length>1?String(D).padStart(2,'0'):D}`;
+    else if(m=ds.match(/^(\d{1,2})([./-])(\d{1,2})$/))n.date=`${M}${m[2]}${D}`;
+    else if(/^\d{1,2}月\d{1,2}日$/.test(ds))n.date=`${M}月${D}日`;}
+  const w=dayWeekday(last),ws=String(last.weekday||'').trim();
+  if(w!=null&&ws){const v=(w+1)%7,z=ws.match(/^(周|星期|礼拜)/);
+    if(z)n.weekday=z[1]+WD_ZH[v];else if(/^[a-z]{3}$/i.test(ws))n.weekday=WD_EN[v].slice(0,3);else if(/^[a-z]+$/i.test(ws))n.weekday=WD_EN[v];}
+  const end=last.stops.length?last.stops[last.stops.length-1].place:null;
+  if(end){n.stops.push({place:end,time:'',leg:''});if(T.places[end]&&T.places[end].kind==='hotel')n.stops.push({place:end,time:'',leg:''});}
+  return n;
+}
 function addDay(){
   const last=T.days[T.days.length-1];
-  commit(()=>{T.days.push({date:'',weekday:'',title:'',notes:'',stops:last&&last.stops.length?[{place:last.stops[last.stops.length-1].place,time:'',leg:''}]:[]});});
+  commit(()=>{T.days.push(nextDay(last));});
   editDay=T.days.length-1;renderList();
   const s=panel.querySelector('[data-ed]');if(s){s.scrollIntoView({block:'nearest'});s.querySelector('[data-df=date]').focus();}
 }
@@ -3251,7 +3267,7 @@ $('#pvClose').onclick=()=>{const pv=$('#poster');pv.hidden=true;URL.revokeObject
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),grip:(...a)=>grip(...a)};
+window.__itinera={get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),nextDay:d=>nextDay(d),grip:(...a)=>grip(...a)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
