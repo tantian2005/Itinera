@@ -11,7 +11,7 @@
 - 真机验收按 `CHECKLIST.md`，后续计划在 `ROADMAP.md`，做完一项就勾掉。
 - 提交用 GitHub 的 noreply 邮箱，不要用用户的私人邮箱。
 - `docs/` 不提交（已在 `.gitignore`）。官方攻略不能用用户自己的行程。
-- 官方攻略的源文件是 `tools/guides.py`（中英文写在一起）。改完运行 `python tools/guides.py`，它检查后写回 `index.html` 末尾的 `guide-*` 脚本块和 `SAMPLES`，不要直接改 `index.html` 里的攻略。坐标用 `python tools/verify_guides.py` 核对，再用 `tests.html` 确认导入后没有检查问题。
+- 官方攻略的源文件是 `tools/guides.py`（中英文写在一起）。改完运行 `python tools/guides.py`，它检查后写回 `index.html` 末尾的 `guide-*` 脚本块和 `SAMPLES`，不要直接改 `index.html` 里的攻略。坐标用 `python tools/verify_guides.py` 核对（云端会话连不上 Nominatim 时，可以在内置浏览器里打开 nominatim.openstreetmap.org，用页面里的 `fetch('/search?...')` 查），再用 `tests.html` 确认导入后没有检查问题。每份攻略的 `checked='YYYY-MM'` 是线路名、闭馆日、门票和换乘最近一次核对的月份，超过半年脚本会列出来，核对后更新。
 - 界面文案尽量少：不加说明文字和口号，保留无障碍标签。
 
 ## 数据约定
