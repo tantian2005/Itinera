@@ -51,7 +51,8 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Legs without times get an estimated travel time, and each leg links to its directions (Amap in mainland China).
 - Each stop has its own note, so the same place visited twice can have different notes.
 - During the trip, the itinerary opens on today; stops already passed fade, and a red line marks the time now, with directions to the next stop.
-- A day with a date within the next 16 days shows the local forecast in its header: the weather, high and low, and chance of rain (Open-Meteo; nothing when offline).
+- A day with a date within the next 16 days shows the local forecast in its header: the weather, high and low, and chance of rain (Open-Meteo; nothing when offline). A trip with no dates, such as an official guide, shows each day's weather as if it started today.
+- The All view starts with **Weather**: the next 16 days around the trip, each month's average high, low and rainy days over the last three years, and the best months to go (highs around 18–26°, little rain).
 - The All view starts with **Before you go**: your own to-do items to tick off, plus every stop that needs booking (its details, description or note mention booking, reservations, timed tickets and so on) but has no booking ref yet; one tap goes to fill it in. When the trip has costs, **Costs** totals them by stay, transport, sights, food and day.
 - Each visit can hold a booking reference and a cost; days and the whole trip are totalled per currency, and a visit on a place's closing day is flagged.
 - The Share menu makes a share link, copies the trip as text (for a chat or a note), makes an image, exports to your calendar (.ics), or prints or saves a PDF; Backup is only for JSON.

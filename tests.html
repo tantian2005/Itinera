@@ -325,6 +325,17 @@ async function run(W){
     eq([W.openNow(p,at(8,10,0)).open,W.openNow(p,at(8,6,0)).text.includes('07:30'),W.openNow(p,at(8,19,0)).open,W.openNow(p,at(7,10,0)).open],[true,true,false,false],'营业中、还没开门、已关门、闭馆日（2026-12-07 是周一）');
     eq(W.openNow(P('公园',1,1),at(8,10,0)),null,'没有营业时间时不显示');}
 
+  group('天气：没有日期的行程和各月气候');
+  {const now=new Date(2026,11,7,10),D=(stops)=>({date:'',weekday:'',title:'',notes:'',stops});
+    const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33)},[D([{place:'h'},{place:'a'}]),D([{place:'a'}]),D([{place:'h'}])]);
+    const w=W.wxDays(t,now);eq(w.map(x=>[x.di,x.date,x.assumed]),[[0,'2026-12-07',true],[1,'2026-12-08',true],[2,'2026-12-09',true]],'没有日期时按今天出发排每天的天气');
+    const time=[],hi=[],lo=[],pr=[];for(const y of [2024,2025])for(let m=1;m<=12;m++)for(let d=1;d<=10;d++){time.push(`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`);hi.push(m===5?22:m===7?33:5+m);lo.push(1);pr.push(m===5&&d<=2?4:m===1?5:0);}
+    const cl=W.climateFrom({time,temperature_2m_max:hi,temperature_2m_min:lo,precipitation_sum:pr});
+    eq([cl[0],cl[4],cl[6]],[{hi:6,lo:1,rain:10},{hi:22,lo:1,rain:2},{hi:33,lo:1,rain:0}],'按月平均最高最低气温，每年下雨的天数');
+    const best=W.bestMonths(cl);ok(best.includes(4)&&!best.includes(0)&&!best.includes(6)&&best.length<=5,'推荐月份：气温舒服、雨少的月份，最多五个',JSON.stringify(best));
+    eq(W.bestMonths(Array(12).fill({hi:-5,lo:-15,rain:20})),[],'全年都不舒服时不推荐');
+    ok(W.tripCenter(t)&&Math.abs(W.tripCenter(t).lat-48.865)<1e-6,'行程中心取景点和住处的中位数');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;

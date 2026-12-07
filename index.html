@@ -792,6 +792,24 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .d-open{font-size:12.5px;font-weight:600;white-space:nowrap}
 .d-open.on{color:var(--d3)}
 .d-open.off{color:var(--danger)}
+.wx.assumed{opacity:.75}
+.wx-days{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;margin:0 -4px 10px;padding:0 4px 4px;-webkit-overflow-scrolling:touch}
+.wx-d{flex:none;width:52px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.wx-d small{font-size:11px;color:var(--muted);line-height:1.25}
+.wx-d.we small:nth-child(2){color:var(--d2)}
+.wx-d .ic{font-size:20px;line-height:1.3}
+.wx-d b{font-size:13.5px}
+.wx-d .pp,.wx-m .pp{color:var(--d4)}
+.wx-months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;margin:0 0 6px;font-variant-numeric:tabular-nums}
+.wx-m{display:flex;flex-direction:column;align-items:center;gap:0;padding:4px 0;border-radius:6px;min-width:0}
+.wx-m.best{background:color-mix(in srgb,var(--d3) 14%,transparent)}
+.wx-m.now .mn{color:var(--accent);font-weight:700}
+.wx-m .bar{position:relative;width:6px;height:46px;border-radius:3px;background:color-mix(in srgb,var(--ink) 7%,transparent);margin-bottom:3px}
+.wx-m .bar i{position:absolute;left:0;right:0;border-radius:3px;background:linear-gradient(to top,var(--d4),var(--d2))}
+.wx-m b{font-size:11.5px}
+.wx-m small{font-size:10.5px;color:var(--muted);line-height:1.3}
+.wx-m .mn{font-size:11px;color:var(--ink)}
+.wx-best{font-size:13px;margin:4px 0 10px;color:var(--d3);font-weight:600}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
 .brand-ops{justify-self:end;display:inline-flex;gap:6px;align-items:center}
 .themebtn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:8px;width:31px;height:29px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
@@ -2246,7 +2264,7 @@ function renderList(){
   if(activeDay==='b')h+=listSection(tr('备选地点','Backup places'),backupIds(),'backup');
   else{
     h+=warnBox(activeDay==null?null:activeDay);
-    if(activeDay==null&&T.days.length)h+=todoBox()+costBox();
+    if(activeDay==null&&T.days.length)h+=wxCard()+todoBox()+costBox();
     (activeDay==null?T.days.map((_,i)=>i):[activeDay]).forEach(di=>{const d=T.days[di];if(d)h+=editDay===di?dayEdit(d,di):dayView(d,di);});
     if(activeDay==null){
       const b=backupIds(),f=freeIds();
@@ -3614,27 +3632,79 @@ function dayCenter(d,places){
 /* days that can have a forecast: dated from yesterday to 15 days ahead */
 function wxDays(t,now=new Date()){
   const t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),out=[];
-  t.days.forEach((d,di)=>{const x=dayDate(d);if(!x)return;const k=Math.round((x-t0)/864e5);if(k<-1||k>15)return;const c=dayCenter(d,t.places);if(c)out.push({di,date:ymd(x),key:`${c.lat.toFixed(1)},${c.lng.toFixed(1)}`,c});});
+  /* a trip with no dates at all (an official guide, a plan not yet booked) is shown as if it started today */
+  const undated=!t.days.some(d=>dayDate(d));
+  t.days.forEach((d,di)=>{const x=undated?new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+di):dayDate(d);if(!x)return;const k=Math.round((x-t0)/864e5);if(k<-1||k>15)return;const c=dayCenter(d,t.places);if(c)out.push({di,date:ymd(x),key:`${c.lat.toFixed(1)},${c.lng.toFixed(1)}`,c,assumed:undated});});
   return out;
+}
+/* the trip's main area: the middle of its sights, food and stays */
+function tripCenter(t){
+  let ps=Object.values(t.places).filter(p=>p.kind!=='transport'&&p.kind!=='backup'&&p.lat!=null);if(!ps.length)ps=Object.values(t.places).filter(p=>p.lat!=null);if(!ps.length)return null;
+  const la=median(ps.map(p=>p.lat)),lo=median(ps.map(p=>p.lng));return {lat:la,lng:lo,key:`${la.toFixed(1)},${lo.toFixed(1)}`};
+}
+/* the last three full years, month by month: average high and low and days with rain (1 mm or more) */
+function climateFrom(D){
+  const m=[...Array(12)].map(()=>({hi:0,lo:0,n:0,rain:0}));
+  D.time.forEach((t,i)=>{const hi=D.temperature_2m_max[i],lo=D.temperature_2m_min[i];if(hi==null||lo==null)return;const x=m[+t.slice(5,7)-1];x.hi+=hi;x.lo+=lo;x.n++;if((D.precipitation_sum[i]||0)>=1)x.rain++;});
+  const years=new Set(D.time.map(t=>t.slice(0,4))).size||1;
+  return m.map(x=>x.n?{hi:Math.round(x.hi/x.n),lo:Math.round(x.lo/x.n),rain:Math.round(x.rain/years)}:null);
+}
+/* comfortable for walking around: highs around 18–26°, few rainy days */
+function bestMonths(cl){
+  const sc=cl.map(x=>x?Math.max(0,1-Math.max(0,Math.abs(x.hi-22)-4)/12)-x.rain/30*0.9:-9),top=Math.max(...sc);
+  if(top<=0)return [];
+  return sc.map((v,i)=>[v,i]).filter(([v])=>v>=top-0.1&&v>0.2).sort((a,b)=>b[0]-a[0]).slice(0,5).map(x=>x[1]).sort((a,b)=>a-b);
+}
+const monthName=i=>tr(`${i+1} 月`,['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][i]);
+function monthRanges(ms){const r=[];ms.forEach(i=>{const l=r[r.length-1];if(l&&l[1]===i-1)l[1]=i;else r.push([i,i]);});
+  return r.map(([a,b])=>a===b?monthName(a):lang==='en'?`${monthName(a)}–${monthName(b)}`:`${a+1}–${b+1} 月`).join(tr('、',', '));}
+const CLIM={};
+function climateOf(key){if(CLIM[key])return CLIM[key];try{const v=JSON.parse(localStorage.getItem('itinmap.clim.'+key)||'null');if(v&&v.length===12)return CLIM[key]=v;}catch(e){}return null;}
+let wxCardOpen=true;
+function wxCard(){
+  const c=tripCenter(T);if(!c)return '';
+  return `<details class="todo wxcard" ${wxCardOpen?'open':''} data-wxcard>${wxCardInner(c)}</details>`;
+}
+function wxCardInner(c){
+  const now=new Date(),fc=WX[c.key]&&WX[c.key].data,cl=climateOf(c.key);
+  const days=[];if(fc)for(let k=0;k<16;k++){const x=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),w=fc[ymd(x)];if(w)days.push({x,w});}
+  const best=cl?bestMonths(cl):[];
+  const sum=[tr('天气','Weather'),days.length?`${wxInfo(days[0].w.code)[0]} ${days[0].w.max}°/${days[0].w.min}°`:'',best.length?tr(`最适合 ${monthRanges(best)}`,`Best ${monthRanges(best)}`):''].filter(Boolean).join(' · ');
+  const strip=days.length?`<div class="td-h">${tr('未来 16 天（行程中心附近）','Next 16 days, around the trip')}</div><div class="wx-days">${days.map(({x,w},k)=>`<div class="wx-d${x.getDay()%6===0?' we':''}" title="${esc(wxInfo(w.code)[1])}"><small>${k===0?tr('今天','Today'):`${x.getMonth()+1}.${x.getDate()}`}</small><small>${tr('周'+WD_ZH[x.getDay()],WD_EN[x.getDay()].slice(0,3))}</small><span class="ic">${wxInfo(w.code)[0]}</span><b>${w.max}°</b><small>${w.min}°</small><small class="pp">${w.pp!=null&&w.pp>=20?w.pp+'%':''}</small></div>`).join('')}</div>`:'';
+  const mx=cl?Math.max(...cl.filter(Boolean).map(x=>x.hi)):0,mn=cl?Math.min(...cl.filter(Boolean).map(x=>x.lo)):0,span=Math.max(1,mx-mn);
+  const cur=now.getMonth();
+  const clim=cl?`<div class="td-h">${tr('各月气候（近三年平均：最高、最低气温，下雨天数）','Climate by month (last three years: high, low, rainy days)')}</div><div class="wx-months">${cl.map((x,i)=>x?`<div class="wx-m${best.includes(i)?' best':''}${i===cur?' now':''}" title="${esc(tr(`${i+1} 月：最高 ${x.hi}°，最低 ${x.lo}°，约 ${x.rain} 天下雨`,`${monthName(i)}: high ${x.hi}°, low ${x.lo}°, about ${x.rain} rainy days`))}"><span class="bar"><i style="bottom:${((x.lo-mn)/span*100).toFixed(1)}%;height:${Math.max(4,(x.hi-x.lo)/span*100).toFixed(1)}%"></i></span><b>${x.hi}°</b><small>${x.lo}°</small><small class="pp">${x.rain}${tr('天','d')}</small><small class="mn">${lang==='en'?monthName(i):i+1}</small></div>`:'<div class="wx-m"></div>').join('')}</div>${best.length?`<div class="wx-best">${tr(`最适合出行：${monthRanges(best)}（白天最高 18–26° 左右、下雨少）`,`Best time to go: ${monthRanges(best)} (highs around 18–26°, little rain)`)}</div>`:''}`:'';
+  const note=fc&&!T.days.some(d=>dayDate(d))?`<div class="td-h">${tr('这份行程没有日期，每天的天气按今天出发显示','No dates in this trip, so each day shows the weather as if it started today')}</div>`:'';
+  return `<summary><b>${esc(sum)}</b></summary>${strip}${note}${clim}${!strip&&!clim?`<div class="td-h">${navigator.onLine?tr('正在获取天气…','Getting the weather…'):tr('联网后显示天气','The weather shows once you are online')}</div>`:''}`;
+}
+document.getElementById('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('wxcard'))wxCardOpen=e.target.open;},true);
+async function fetchForecast(c){
+  const k=`${c.lat.toFixed(1)},${c.lng.toFixed(1)}`;if(WX[k]&&Date.now()-WX[k].at<WX_TTL)return;
+  try{const j=await (await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lng.toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&past_days=1&forecast_days=16`)).json();
+    const D=j&&j.daily;if(!D||!D.time)return;const data={};
+    D.time.forEach((t,i)=>{if(D.temperature_2m_max[i]==null)return;data[t]={code:D.weather_code[i],max:Math.round(D.temperature_2m_max[i]),min:Math.round(D.temperature_2m_min[i]),pp:D.precipitation_probability_max?D.precipitation_probability_max[i]:null};});
+    WX[k]={at:Date.now(),data};}catch(e){}
+}
+async function fetchClimate(c){
+  if(climateOf(c.key))return;const y=new Date().getFullYear();
+  try{const j=await (await tfetch(`https://archive-api.open-meteo.com/v1/archive?latitude=${c.lat.toFixed(2)}&longitude=${c.lng.toFixed(2)}&start_date=${y-3}-01-01&end_date=${y-1}-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto`,15000)).json();
+    const D=j&&j.daily;if(!D||!D.time)return;const cl=climateFrom(D);CLIM[c.key]=cl;try{localStorage.setItem('itinmap.clim.'+c.key,JSON.stringify(cl));}catch(e){}}catch(e){}
 }
 function wxHTML(w){
   if(!w)return '';const [ic,nm]=wxInfo(w.code);
   const pp=w.pp!=null&&w.pp>=20?` · ${w.pp}%`:'';
-  return `<span class="wx" title="${esc(nm+tr('，最高 ',', high ')+w.max+'°'+tr('，最低 ',', low ')+w.min+'°'+(w.pp!=null?tr(`，降水概率 ${w.pp}%`,`, ${w.pp}% chance of rain`):''))}">${ic} ${w.max}°/${w.min}°${pp}</span>`;
+  return `<span class="wx${w.assumed?' assumed':''}" title="${esc((w.assumed?tr(`按今天出发：${w.date.slice(5).replace('-','.')}，`,`If you set off today: ${w.date.slice(5)}, `):'')+nm+tr('，最高 ',', high ')+w.max+'°'+tr('，最低 ',', low ')+w.min+'°'+(w.pp!=null?tr(`，降水概率 ${w.pp}%`,`, ${w.pp}% chance of rain`):''))}">${ic} ${w.max}°/${w.min}°${pp}</span>`;
 }
 let wxNow=null;
-const wxFor=di=>{const it=(wxNow||[]).find(x=>x.di===di);if(!it)return null;const e=WX[it.key];return e&&e.data[it.date]||null;};
+const wxFor=di=>{const it=(wxNow||[]).find(x=>x.di===di);if(!it)return null;const e=WX[it.key],w=e&&e.data[it.date];return w?{...w,assumed:it.assumed,date:it.date}:null;};
 async function loadWeather(){
   if(!T||TESTMODE||!navigator.onLine)return;
-  const list=wxDays(T),id=curId;wxNow=list;if(!list.length)return;
-  const keys=[...new Set(list.map(x=>x.key))].filter(k=>!WX[k]||Date.now()-WX[k].at>WX_TTL);
-  await Promise.all(keys.map(async k=>{const c=list.find(x=>x.key===k).c;
-    try{const j=await (await tfetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat.toFixed(3)}&longitude=${c.lng.toFixed(3)}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&past_days=1&forecast_days=16`)).json();
-      const D=j&&j.daily;if(!D||!D.time)return;const data={};
-      D.time.forEach((t,i)=>{if(D.temperature_2m_max[i]==null)return;data[t]={code:D.weather_code[i],max:Math.round(D.temperature_2m_max[i]),min:Math.round(D.temperature_2m_min[i]),pp:D.precipitation_probability_max?D.precipitation_probability_max[i]:null};});
-      WX[k]={at:Date.now(),data};}catch(e){}}));
+  const list=wxDays(T),id=curId,tc=tripCenter(T);wxNow=list;
+  const cs=new Map(list.map(x=>[x.key,x.c]));if(tc&&!cs.has(tc.key))cs.set(tc.key,tc);
+  await Promise.all([...[...cs.values()].map(fetchForecast),tc?fetchClimate(tc):null]);
   if(id!==curId||$('#app').hidden)return;
   $$('#panel [data-wx]').forEach(el=>{const h=wxHTML(wxFor(+el.dataset.wx));if(el.innerHTML!==h)el.innerHTML=h;});
+  const card=$('#panel [data-wxcard]');if(card&&tc){const h=wxCardInner(tc);if(card.innerHTML!==h)card.innerHTML=h;}
 }
 addEventListener('online',()=>{if(T&&!$('#app').hidden)loadWeather();});
 
