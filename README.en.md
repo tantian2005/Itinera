@@ -79,7 +79,8 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - **Transfer** backs up all your trips to one file (on a phone you can send it straight to another device), and opening that file on the other device restores them all.
 - Deleting a trip asks first.
 - Chinese and English; the appearance follows the system, or stays light or dark (top right of the start page).
-- With more than 4 trips, the start page shows a box to find one by title, dates or place name.
+- With two or more trips, a box next to My trips finds one by title, dates or place name.
+- My trips are grouped by year. A trip whose dates have no year shows "+ Year" on its card, and the trip title menu can set it too; the countdown, weather and dates across New Year (such as 12.31 to 1.6) then use that year.
 - A dated trip's card says how many days until it starts, or which day of it you are on; trips under way come first.
 - On a computer you can drag the edge of the side panel to change its width.
 - On a phone the map fills the screen and the itinerary sits in a bottom sheet you can drag.
