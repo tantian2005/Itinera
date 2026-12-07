@@ -37,7 +37,7 @@ function render(){
   window.__result={pass,fail};console.log(fail?`FAIL ${fail}/${pass+fail}`:`PASS ${pass}`);
 }
 
-function run(W){
+async function run(W){
   const I=W.__itinera,doc=W.document;
   const trip=(places,days)=>({version:1,title:'t',dateRange:'',places,days,backups:[]});
   const P=(name,lat,lng,kind='sight')=>({name,nameLocal:'',lat,lng,approx:false,kind,desc:'',facts:[],link:''});
@@ -252,6 +252,43 @@ function run(W){
     const g=I.grip('卢浮宫',1,4);ok(/卢浮宫/.test(g)&&/(第 2 站，共 4 站|stop 2 of 4)/.test(g),'拖动把手读出名称和位置',g);
     const m=W.dayMapHTML(t.days[0],0);ok(/class="pmap"/.test(m)&&(m.match(/<circle/g)||[]).length===2&&/<rect/.test(m)&&/卢浮宫/.test(m),'打印时每天的小地图：两个编号景点、一个住处、地点名称');}
 
+  group('按距离优化顺序');
+  {const pl={h:P('酒店',0,0,'hotel'),a:P('A',0,0.03),b:P('B',0,0.01),c:P('C',0,0.02),s:P('车站',0,0.05,'transport')};
+    const st=[{place:'h',time:'',end:'09:00',leg:'步行',mode:'walk'},{place:'a',time:'09:30',end:'10:00',leg:'L-a',note:'na',ref:'R1'},{place:'b',time:'11:00',end:'12:00',leg:'L-b'},{place:'c',time:'13:00',end:'14:00',leg:'L-c'},{place:'s',time:'15:00',leg:''}];
+    const r=I.optimizeOrder(st,pl);ok(!!r,'能找到更短的顺序');
+    if(r){eq(r.map(s=>s.place),['h','b','c','a','s'],'首尾不动，中间按距离排');
+      ok(I.routeKm(r,pl)<I.routeKm(st,pl),'总距离变短');
+      eq(r.map(s=>s.time),['','09:30','11:00','13:00','15:00'],'时间留在原来的时间段');
+      eq([r[3].note,r[3].ref],['na','R1'],'备注和预订号跟着这一站走');
+      eq(r.map(s=>s.leg),['','L-b','','',''],'下一站变了的交通清空，没变的保留');
+      eq(st.map(s=>s.place),['h','a','b','c','s'],'不改原来的数组');}
+    eq(I.optimizeOrder([{place:'h'},{place:'b'},{place:'c'},{place:'s'}],pl),null,'已经最短时不改');
+    eq(I.optimizeOrder([{place:'h'},{place:'a'},{place:'s'}],pl),null,'少于四站时不改');
+    {const many={};const ps=[];for(let i=0;i<9;i++){many['p'+i]=P('P'+i,Math.sin(i*2.1)*0.05,Math.cos(i*3.7)*0.05);ps.push({place:'p'+i,time:'',leg:''});}
+      const r2=I.optimizeOrder(ps,many);ok(!r2||(r2[0].place==='p0'&&r2.at(-1).place==='p8'&&new Set(r2.map(s=>s.place)).size===9),'九站：首尾不动，一站不少');}}
+
+  group('分享链接');
+  {const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫 "Louvre" & 杜乐丽',48.86,2.33)},[{date:'5.1',weekday:'周五',title:'第一天',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'10:00',leg:'',note:'é ü 😀'},{place:'h',time:'',leg:''}]}]);
+    const code=await I.packTrip(t);ok(/^[zj][A-Za-z0-9_-]+$/.test(code),'链接里只有网址安全的字符',code.slice(0,40));
+    const back=await I.unpackTrip(code);eq(back,JSON.stringify(I.exportObj(t)),'解开后和原来的行程一样（中文、引号、emoji）');
+    let bad=false;try{await I.unpackTrip('x123');}catch(e){bad=true;}ok(bad,'不完整的链接会报错，不会导入半份行程');}
+
+  group('在行程里搜索');
+  {I.T=trip({h:P('歌剧院附近的酒店',1,1,'hotel'),lv:{...P('卢浮宫',1,1),nameLocal:'Musée du Louvre',nameEn:'The Louvre'},o:{...P('奥赛博物馆',1,1),desc:'火车站改建的印象派博物馆'}},[]);W.derive();
+    eq(I.ownMatches('louvre'),['lv'],'按当地名称和英文名称找到');
+    eq(I.ownMatches('卢浮'),['lv'],'按中文名称找到');
+    eq(I.ownMatches('博物馆'),['o'],'名称里有的排前面');
+    eq(I.ownMatches('印象派'),['o'],'介绍里写到的也能找到');
+    eq(I.ownMatches(''),[],'空的搜索不出结果');}
+
+  group('复制为文字');
+  {const t=trip({h:P('酒店',1,1,'hotel'),a:P('卢浮宫',1,1)},[{date:'5.1',weekday:'周五',title:'抵达',notes:'记得订票',stops:[{place:'h',time:'',end:'09:00',leg:'09:00–09:20 地铁 1 号线；步行'},{place:'a',time:'09:30',end:'12:00',leg:'',note:'先看蒙娜丽莎',ref:'AB12'},{place:'h',time:'18:00',leg:''}]}]);
+    const x=W.tripText(t);
+    ok(x.startsWith('t\n')&&/5\.1 周五 抵达/.test(x)&&/记得订票/.test(x),'标题、日期、星期、备注',x);
+    ok(/09:30–12:00  卢浮宫(（| \()先看蒙娜丽莎/.test(x)&&/AB12/.test(x),'时间、地点、这一站的备注和预订号',x);
+    ok(/↓ 09:00–09:20 地铁 1 号线\n\s+↓ 步行/.test(x),'交通一段一行',x);
+    ok(!/^t$/m.test(W.tripText(t,0)),'只复制一天时不带行程标题');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
@@ -269,7 +306,7 @@ function run(W){
 
 const fr=document.getElementById('app');
 fr.addEventListener('load',()=>{const W=fr.contentWindow;
-  const go=()=>{try{run(W);}catch(e){group('运行出错');ok(false,e.message,e.stack);render();}};
+  const go=()=>{run(W).catch(e=>{group('运行出错');ok(false,e.message,e.stack);render();});};
   if(W.__itinera&&W.document.querySelector('#guide-paris-zh'))go();else W.addEventListener('DOMContentLoaded',go);});
 </script>
 </body>
