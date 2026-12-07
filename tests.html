@@ -306,6 +306,15 @@ async function run(W){
     ok(Math.abs(w[0].c.lat-48.87)<1e-6,'按当天的景点和住处取位置，不算机场',JSON.stringify(w[0].c));
     ok(/10°\/2°/.test(W.wxHTML({code:0,max:10,min:2,pp:5}))&&!/· 5%/.test(W.wxHTML({code:0,max:10,min:2,pp:5}))&&/· 40%/.test(W.wxHTML({code:61,max:8,min:3,pp:40})),'最高、最低气温；降水概率 20% 以上才显示');}
 
+  group('出发倒计时和复制一天');
+  {const now=new Date(2026,11,7,10),D=date=>({date,weekday:'',title:'',notes:'',stops:[]}),T2=ds=>trip({},ds.map(D));
+    ok(/12/.test(W.tripWhen(T2(['2026-12-19','2026-12-20']),now)),'12 天后出发',W.tripWhen(T2(['2026-12-19']),now));
+    ok(/(明天|tomorrow)/.test(W.tripWhen(T2(['2026-12-08']),now)),'明天出发');
+    ok(/(第 2 天|day 2)/.test(W.tripWhen(T2(['2026-12-06','2026-12-07','2026-12-08']),now)),'旅行中显示第几天');
+    eq([W.tripWhen(T2(['2026-11-01']),now),W.tripWhen(T2(['']),now)],['',''],'已经结束或没有日期时不显示');
+    const a={date:'5.1',weekday:'周五',title:'A',notes:'n',stops:[{place:'h',time:'09:00',leg:'x'}]},b={date:'5.2',weekday:'周六',title:'',notes:'',stops:[]};
+    W.copyDayInto(a,b);b.stops[0].time='10:00';eq([b.date,b.weekday,b.title,b.notes,a.stops[0].time],['5.2','周六','A','n','09:00'],'复制安排，日期留着，两天互不影响');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
