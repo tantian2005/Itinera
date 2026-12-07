@@ -315,6 +315,10 @@ async function run(W){
     const a={date:'5.1',weekday:'周五',title:'A',notes:'n',stops:[{place:'h',time:'09:00',leg:'x'}]},b={date:'5.2',weekday:'周六',title:'',notes:'',stops:[]};
     W.copyDayInto(a,b);b.stops[0].time='10:00';eq([b.date,b.weekday,b.title,b.notes,a.stops[0].time],['5.2','周六','A','n','09:00'],'复制安排，日期留着，两天互不影响');}
 
+  group('费用分类');
+  {const t=trip({h:P('酒店',1,1,'hotel'),a:P('A',1,1),f:P('饭',1,1,'food'),s:P('站',1,1,'transport')},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:'',cost:'100',cur:'EUR'},{place:'a',time:'',leg:'',cost:'20',cur:'EUR'},{place:'f',time:'',leg:'',cost:'5.5',cur:'USD'},{place:'a',time:'',leg:'',cost:'3',cur:'EUR'},{place:'s',time:'',leg:''}]}]);
+    eq(W.costByKind(t),{hotel:{EUR:100},sight:{EUR:23},food:{USD:5.5}},'按住宿、景点、餐厅、交通和币种合计');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;

@@ -50,7 +50,9 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Transport can be walk, bike, metro, bus, tram, train, car, boat or flight, chosen by hand. Otherwise it is read from the text, or the speed tells walking, a vehicle or a flight.
 - Legs without times get an estimated travel time, and each leg links to its directions (Amap in mainland China).
 - Each stop has its own note, so the same place visited twice can have different notes.
-- During the trip, the itinerary opens on today; stops already passed fade, and a red line marks the time now.
+- During the trip, the itinerary opens on today; stops already passed fade, and a red line marks the time now, with directions to the next stop.
+- A day with a date within the next 16 days shows the local forecast in its header: the weather, high and low, and chance of rain (Open-Meteo; nothing when offline).
+- The All view starts with **Before you go**: your own to-do items to tick off, plus every stop that needs booking (its details, description or note mention booking, reservations, timed tickets and so on) but has no booking ref yet; one tap goes to fill it in. When the trip has costs, **Costs** totals them by stay, transport, sights, food and day.
 - Each visit can hold a booking reference and a cost; days and the whole trip are totalled per currency, and a visit on a place's closing day is flagged.
 - The Share menu makes a share link, copies the trip as text (for a chat or a note), makes an image, exports to your calendar (.ics), or prints or saves a PDF; Backup is only for JSON.
 - A share link carries the whole trip, compressed, after the `#`, and never goes through a server. Whoever opens it gets the trip in their own My trips, once. Pasting the link into the import box works too.
@@ -60,6 +62,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Drag the handles to reorder stops, also from one day to another.
 - Each day ends with **Add a place**, grouped as stay, sights and food, plus a new place. A new stop goes before the day's return to the stay.
 - Toolbar: Undo, Redo, Add, Move, Connect, Share, Backup. **Connect**: pick a day, then click places on the map in order to add them to it.
+- While editing a day, **Insert a day after this one** offers a blank day or a copy of this one.
 - While editing a day, **Shortest order** keeps the first and last stops (the stay, a station, the airport) and puts the ones between in the order that travels least. Times stay in their slots, and it can be undone.
 - The search box lists the trip's own places first, by any of their names or their description; one tap opens them.
 - A place opens with directions and map buttons on top; opened from a day, **Previous** and **Next** step through its stops.
@@ -76,6 +79,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - Deleting a trip asks first.
 - Chinese and English; the appearance follows the system, or stays light or dark (top right of the start page).
 - With more than 4 trips, the start page shows a box to find one by title, dates or place name.
+- A dated trip's card says how many days until it starts, or which day of it you are on; trips under way come first.
 - On a computer you can drag the edge of the side panel to change its width.
 - On a phone the map fills the screen and the itinerary sits in a bottom sheet you can drag.
 - It can be installed on a phone or computer. Saved trips open without a connection, but the base map and place search need one.
@@ -133,5 +137,6 @@ Publish the repository root on any static host. This project uses GitHub Pages f
 
 - Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by [OpenStreetMap France](https://www.openstreetmap.fr); Streets is Esri World Street Map; satellite images from Esri World Imagery
 - Place search: [Photon](https://photon.komoot.io) and Nominatim (OpenStreetMap data)
+- Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0)
 - Map library: [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2, in `lib/`)
 - Font: Barlow Condensed (SIL OFL 1.1, in `fonts/`; licence in `fonts/OFL.txt`)

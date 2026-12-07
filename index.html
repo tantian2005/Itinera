@@ -784,6 +784,11 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .td-list li.done label span{text-decoration:line-through;color:var(--muted)}
 .td-add{width:100%;margin:0 0 10px}
 .c-when{display:block;font:600 12px/1.3 var(--font-ui);color:var(--accent);margin-bottom:2px}
+.ctab{width:100%;border-collapse:collapse;margin:0 0 10px;font-size:13.5px}
+.ctab th{text-align:left;font-weight:500;color:var(--muted);padding:3px 0}
+.ctab td{text-align:right;font-variant-numeric:tabular-nums;padding:3px 0}
+.ctab+.ctab{border-top:1px solid var(--line);padding-top:4px}
+.ctab .linkbtn{font-weight:500}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
 .brand-ops{justify-self:end;display:inline-flex;gap:6px;align-items:center}
 .themebtn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:8px;width:31px;height:29px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
@@ -2228,7 +2233,7 @@ function renderList(){
   if(activeDay==='b')h+=listSection(tr('备选地点','Backup places'),backupIds(),'backup');
   else{
     h+=warnBox(activeDay==null?null:activeDay);
-    if(activeDay==null&&T.days.length)h+=todoBox();
+    if(activeDay==null&&T.days.length)h+=todoBox()+costBox();
     (activeDay==null?T.days.map((_,i)=>i):[activeDay]).forEach(di=>{const d=T.days[di];if(d)h+=editDay===di?dayEdit(d,di):dayView(d,di);});
     if(activeDay==null){
       const b=backupIds(),f=freeIds();
@@ -3635,7 +3640,8 @@ function bookingsDue(t){
 let todoOpen=false;
 function todoBox(){
   const list=T.todo||[],due=bookingsDue(T),done=list.filter(x=>x.done).length,total=list.length+due.length;
-  const sum=total?tr(`行前清单 · ${done}/${list.length}${due.length?` · ${due.length} 处待预订`:''}`,`Before you go · ${done}/${list.length}${due.length?` · ${due.length} to book`:''}`):tr('行前清单','Before you go');
+  const parts=[list.length?`${done}/${list.length}`:'',due.length?tr(`${due.length} 处待预订`,`${due.length} to book`):''].filter(Boolean);
+  const sum=[tr('行前清单','Before you go'),...parts].join(' · ');
   return `<details class="todo" ${todoOpen?'open':''}><summary><b>${sum}</b></summary>`
     +(due.length?`<div class="td-h">${tr('待预订（填上预订号后消失）','To book (gone once a booking ref is filled in)')}</div><ul class="td-due">${due.map(x=>`<li><button type="button" class="linkbtn" data-book="${x.di}:${x.i}"><b>${esc(T.places[x.id].name)}</b></button><span>${esc(dayName(T.days[x.di],x.di))}${x.why?' · '+esc(x.why):''}</span></li>`).join('')}</ul>`:'')
     +`<ul class="td-list">${list.map((x,k)=>`<li class="${x.done?'done':''}"><label><input type="checkbox" data-td="${k}" ${x.done?'checked':''}><span>${esc(x.text)}</span></label><button type="button" class="xbtn" data-tdel="${k}" aria-label="${tr('删除这一项','Remove this item')}">✕</button></li>`).join('')}</ul>`
@@ -3652,6 +3658,18 @@ panel.addEventListener('change',e=>{const el=e.target;if(el.dataset.td==null)ret
 panel.addEventListener('keydown',e=>{const el=e.target;if(el.id!=='tdAdd'||e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();
   const v=el.value.trim();if(!v)return;todoOpen=true;commit(()=>{(T.todo=T.todo||[]).push({text:v,done:false});});
   const n=$('#tdAdd');if(n)n.focus();},true);
+
+/* ================= costs: by kind and by day, when the trip has any ================= */
+function costByKind(t){const o={};t.days.forEach(d=>d.stops.forEach(s=>{const v=parseFloat(s.cost),p=t.places[s.place];if(!(v>0)||!p)return;const k=p.kind==='backup'?'sight':p.kind,c=s.cur||t.cur||'';((o[k]=o[k]||{})[c]=(o[k][c]||0)+v);}));return o;}
+let costOpen=false;
+function costBox(){
+  const all=costSums(T.days);if(!Object.keys(all).some(c=>all[c]>0))return '';
+  const bk=costByKind(T),rows=['hotel','transport','sight','food'].filter(k=>bk[k]).map(k=>`<tr><th>${kindName(k)}</th><td>${esc(money(bk[k]))}</td></tr>`).join('');
+  const days=T.days.map((d,di)=>{const m=money(costSums([d]));return m?`<tr><th><button type="button" class="linkbtn" data-day="${di}">${esc(dayName(d,di))}</button></th><td>${esc(m)}</td></tr>`:'';}).join('');
+  return `<details class="todo cost" ${costOpen?'open':''}><summary><b>${tr('费用','Costs')} · ${esc(money(all))}</b></summary><table class="ctab">${rows}</table><table class="ctab">${days}</table></details>`;
+}
+document.getElementById('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('cost'))costOpen=e.target.open;},true);
+addEventListener('offline',()=>{if(!$('#app').hidden)toast(tr('已离线：行程照常可看可改，底图、搜索和天气要等联网','Offline: the trip still works; the map tiles, search and weather wait for a connection'));});
 
 /* ================= the trip as plain text, for a chat message or a note ================= */
 function tripText(t,only){
