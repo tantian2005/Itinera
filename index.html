@@ -784,6 +784,8 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 li.stop.past{opacity:.5}
 li.stop.past:hover,li.stop.past:focus-within{opacity:1}
 .now-line{list-style:none;position:relative;height:0;margin:2px 0 14px;border-top:2px solid var(--danger)}
+.now-go{position:absolute;right:0;top:-12px;font-size:12px;font-weight:600;color:var(--danger);background:var(--panel);padding:2px 0 2px 8px;text-decoration:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.now-go:hover{text-decoration:underline}
 .now-line span{position:absolute;left:0;top:-10px;font:700 11px/1 var(--font-sign);letter-spacing:.04em;color:#fff;background:var(--danger);border-radius:4px;padding:4px 5px}
 .d-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:max(12px,env(safe-area-inset-right))}
 .d-step{display:inline-flex;align-items:center;gap:2px}
@@ -1056,7 +1058,7 @@ function applyI18n(){
 }
 function setLang(v){
   lang=v;try{localStorage.setItem('itinmap.lang',v);}catch(e){}
-  applyI18n();renderTrips();$('#errs').hidden=true;
+  applyI18n();renderTrips();$('#errs').hidden=true;applyTheme();
   if(T&&!$('#app').hidden)renderAll();
 }
 document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setLang(lang==='en'?'zh':'en');});
@@ -2378,6 +2380,8 @@ let curVisit=null,listTop=0;
 function openPlace(id,move,visit){
   if(!T.places[id])return;
   if(!selected)listTop=panel.scrollTop;
+  /* opened from the map on a day: that day's visit, so the previous and next stops are one tap away */
+  if(!visit&&typeof activeDay==='number'&&T.days[activeDay]){const i=T.days[activeDay].stops.findIndex(s=>s.place===id);if(i>=0)visit={di:activeDay,i};}
   curVisit=visit||null;selected=id;renderAll();panel.scrollTop=0;
   const cv=panel.querySelector('.visit.cur textarea');if(cv&&!mob.matches)cv.scrollIntoView({block:'nearest'});
   if(mob.matches&&sheet!=='half')setSheet('half');
@@ -3506,7 +3510,8 @@ function markNow(){
   sec.querySelectorAll('li.stop').forEach(li=>{const s=D.stops[+li.dataset.i];if(!s)return;const t=mins(s.end)??mins(s.time);
     if(t!=null&&t<=now&&!mark)li.classList.add('past');else if(!mark&&mins(s.time)!=null&&mins(s.time)>now)mark=li;});
   if(mark){const l=document.createElement('li');l.className='now-line';l.setAttribute('aria-label',tr('现在','Now'));
-    l.innerHTML=`<span>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</span>`;mark.before(l);}
+    const np=T.places[D.stops[+mark.dataset.i].place];
+    l.innerHTML=`<span>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</span>${np?`<a class="now-go" href="${navTo(np)}" target="_blank" rel="noopener">${tr(`导航去「${esc(np.name)}」`,`Directions to ${esc(np.name)}`)}</a>`:''}`;mark.before(l);}
 }
 setInterval(()=>{if(!document.hidden)markNow();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)markNow();});
