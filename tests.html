@@ -310,6 +310,7 @@ async function run(W){
   {const now=new Date(2026,11,7,10),D=date=>({date,weekday:'',title:'',notes:'',stops:[]}),T2=ds=>trip({},ds.map(D));
     ok(/12/.test(W.tripWhen(T2(['2026-12-19','2026-12-20']),now)),'12 天后出发',W.tripWhen(T2(['2026-12-19']),now));
     ok(/(明天|tomorrow)/.test(W.tripWhen(T2(['2026-12-08']),now)),'明天出发');
+    eq(W.tripWhen(T2(['2027-09-26']),now)!=='',true,'写了年份时，一年内都显示倒计时');
     ok(/(第 2 天|day 2)/.test(W.tripWhen(T2(['2026-12-06','2026-12-07','2026-12-08']),now)),'旅行中显示第几天');
     eq([W.tripWhen(T2(['2026-11-01']),now),W.tripWhen(T2(['']),now)],['',''],'已经结束或没有日期时不显示');
     const a={date:'5.1',weekday:'周五',title:'A',notes:'n',stops:[{place:'h',time:'09:00',leg:'x'}]},b={date:'5.2',weekday:'周六',title:'',notes:'',stops:[]};
