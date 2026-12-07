@@ -289,6 +289,23 @@ async function run(W){
     ok(/↓ 09:00–09:20 地铁 1 号线\n\s+↓ 步行/.test(x),'交通一段一行',x);
     ok(!/^t$/m.test(W.tripText(t,0)),'只复制一天时不带行程标题');}
 
+  group('行前清单');
+  {const r=W.normalize({title:'x',places:{h:{name:'酒店',lat:1,lng:1,kind:'hotel'}},days:[{stops:[{place:'h'}]}],todo:['换汇',{text:'买交通卡',done:true},'',{title:'转换头'}]});
+    eq(r.t.todo,[{text:'换汇',done:false},{text:'买交通卡',done:true},{text:'转换头',done:false}],'导入时读出清单（字符串或对象），空的跳过');
+    eq(W.exportObj(r.t).todo,r.t.todo,'导出时带上清单');
+    ok(!('todo' in W.exportObj(trip({},[]))),'没有清单时导出里也没有');
+    const t=trip({h:P('酒店',1,1,'hotel'),a:{...P('卢浮宫',1,1),facts:[['门票','官网订时段票']]},b:{...P('铁塔',1,1),desc:'Book tickets online in advance'},c:P('公园',1,1)},
+      [{date:'',weekday:'',title:'',notes:'',stops:[{place:'h',time:'',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:'',ref:'X1'},{place:'c',time:'',leg:'',note:'要预约'},{place:'h',time:'',leg:''}]}]);
+    eq(W.bookingsDue(t).map(x=>[x.id,x.why]),[['a','官网订时段票'],['c','']],'详细信息、介绍或备注里要预订、还没填预订号的站');}
+
+  group('天气');
+  {eq([W.wxInfo(0)[0],W.wxInfo(2)[0],W.wxInfo(63)[0],W.wxInfo(75)[0],W.wxInfo(96)[0]],['☀️','🌤️','🌧️','🌨️','⛈️'],'天气代码对应的图标');
+    const now=new Date(2026,11,7,10),D=(date,stops)=>({date,weekday:'',title:'',notes:'',stops});
+    const t=trip({h:P('酒店',48.87,2.34,'hotel'),a:P('卢浮宫',48.86,2.33),s:P('机场',49.0,2.55,'transport')},[D('2026-12-06',[{place:'s'},{place:'h'}]),D('2026-12-07',[{place:'h'},{place:'a'},{place:'h'}]),D('2026-12-22',[{place:'h'}]),D('2026-12-23',[{place:'h'}]),D('',[{place:'h'}])]);
+    const w=W.wxDays(t,now);eq(w.map(x=>[x.di,x.date]),[[0,'2026-12-06'],[1,'2026-12-07'],[2,'2026-12-22']],'只查昨天到 15 天后有日期的那几天');
+    ok(Math.abs(w[0].c.lat-48.87)<1e-6,'按当天的景点和住处取位置，不算机场',JSON.stringify(w[0].c));
+    ok(/10°\/2°/.test(W.wxHTML({code:0,max:10,min:2,pp:5}))&&!/· 5%/.test(W.wxHTML({code:0,max:10,min:2,pp:5}))&&/· 40%/.test(W.wxHTML({code:61,max:8,min:3,pp:40})),'最高、最低气温；降水概率 20% 以上才显示');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
