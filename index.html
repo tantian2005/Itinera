@@ -789,6 +789,9 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .ctab td{text-align:right;font-variant-numeric:tabular-nums;padding:3px 0}
 .ctab+.ctab{border-top:1px solid var(--line);padding-top:4px}
 .ctab .linkbtn{font-weight:500}
+.d-open{font-size:12.5px;font-weight:600;white-space:nowrap}
+.d-open.on{color:var(--d3)}
+.d-open.off{color:var(--danger)}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
 .brand-ops{justify-self:end;display:inline-flex;gap:6px;align-items:center}
 .themebtn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:8px;width:31px;height:29px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
@@ -2018,6 +2021,14 @@ function hoursProblem(p,s){
   if(e!=null){let u=e+(t-a);if(u<t)u+=1440;if(u>r[1])return {kind:'stay',at:s.end,hours};}
   return null;
 }
+/* while travelling (a day of the trip is today): is the place open now? the device's clock is the local time then */
+function openNow(p,now=new Date()){
+  const fmt=x=>`${String(Math.floor(x/60)%24).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;
+  if(closedDays(p).includes(now.getDay()))return {open:false,text:tr('今天闭馆','Closed today')};
+  const h=openHours(p);if(!h)return null;const m=now.getHours()*60+now.getMinutes();
+  for(const [o,c] of h)if((m>=o&&m<c)||(m+1440>=o&&m+1440<c))return {open:true,text:tr(`营业中 · 到 ${fmt(c)}`,`Open now · until ${fmt(c)}`)};
+  const next=h.find(([o])=>o>m);return {open:false,text:next?tr(`还没开门 · ${fmt(next[0])} 开`,`Opens at ${fmt(next[0])}`):tr('今天已关门','Closed for today')};
+}
 /* ---------- money: a cost and currency on any stop, summed per day and for the trip ---------- */
 const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY'];
 const defCur=()=>T&&T.cur||(lang==='en'?'EUR':'CNY');
@@ -2378,7 +2389,7 @@ function renderDetail(id){
     <input class="qi h2" data-f="name" value="${esc(p.name)}" placeholder="${tr('名称','Name')}" aria-label="${tr('名称','Name')}">
     <input class="qi local" data-f="nameLocal" value="${esc(p.nameLocal)}" placeholder="${tr('当地名称或地址','Local name or address')}" aria-label="${tr('当地名称或地址','Local name or address')}">
     <input class="qi local" data-f="${lang==='en'?'nameZh':'nameEn'}" value="${esc((lang==='en'?p.nameZh:p.nameEn)||'')}" placeholder="${tr('英文名称','Chinese name')}" aria-label="${tr('英文名称','Chinese name')}">
-    <div class="d-links"><a class="btn primary" href="${navTo(p)}" target="_blank" rel="noopener">${tr('导航','Directions')}</a>${cn?`<a class="btn" href="${amapMarker(p.lat,p.lng,p.name)}" target="_blank" rel="noopener">${tr('在高德地图打开','Open in Amap')}</a>`:''}<span class="gm" role="group" aria-label="${tr('在 Google 地图打开','Open in Google Maps')}"><span class="gm-l">Google</span>${gmapLinks(p).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</span>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${tr('官网','Website')}</a>`:''}${me!=null?`<span class="me-km" title="${tr('离你的直线距离','Straight-line distance from you')}">${tr('距你','From you')} ${fmtKm(me)}</span>`:''}</div>
+    <div class="d-links"><a class="btn primary" href="${navTo(p)}" target="_blank" rel="noopener">${tr('导航','Directions')}</a>${cn?`<a class="btn" href="${amapMarker(p.lat,p.lng,p.name)}" target="_blank" rel="noopener">${tr('在高德地图打开','Open in Amap')}</a>`:''}<span class="gm" role="group" aria-label="${tr('在 Google 地图打开','Open in Google Maps')}"><span class="gm-l">Google</span>${gmapLinks(p).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</span>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${tr('官网','Website')}</a>`:''}${(st=>st?`<span class="d-open ${st.open?'on':'off'}">${esc(st.text)}</span>`:'')(todayIdx()!=null?openNow(p):null)}${me!=null?`<span class="me-km" title="${tr('离你的直线距离','Straight-line distance from you')}">${tr('距你','From you')} ${fmtKm(me)}</span>`:''}</div>
     ${vis?`<div class="visits">${vis}</div>`:''}
     ${tags?`<div class="tags">${tags}</div>`:''}
     <div class="seg" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-kind="${k}" aria-pressed="${p.kind===k}">${kindName(k)}</button>`).join('')}</div>

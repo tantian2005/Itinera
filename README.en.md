@@ -65,7 +65,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - While editing a day, **Insert a day after this one** offers a blank day or a copy of this one.
 - While editing a day, **Shortest order** keeps the first and last stops (the stay, a station, the airport) and puts the ones between in the order that travels least. Times stay in their slots, and it can be undone.
 - The search box lists the trip's own places first, by any of their names or their description; one tap opens them.
-- A place opens with directions and map buttons on top; opened from a day, **Previous** and **Next** step through its stops.
+- A place opens with directions and map buttons on top, and during the trip whether it is open now (from its hours and closing days); opened from a day, **Previous** and **Next** step through its stops.
 - The location button shows where you are and how far the nearest stop is; a place shows its distance from you.
 - Keyboard on a computer: ← → change day, / search, F show all, L location, A add on the map, ? all shortcuts. On a phone, swipe the list sideways to change day.
 
