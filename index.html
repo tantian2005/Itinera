@@ -556,6 +556,12 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .ms-card .ms-foot{margin:0 -6px}
 .ms-card{gap:12px;padding:8px 8px 6px}
 .pv-head{display:flex;align-items:flex-start;gap:8px}
+.pv-dup{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;margin-top:-2px;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.3;color:var(--ink);
+  background:color-mix(in srgb,var(--accent) 9%,transparent);border:1px solid color-mix(in srgb,var(--accent) 22%,transparent)}
+.pv-dup span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-dup .ico{width:16px;height:16px;flex:none;color:var(--accent)}.pv-dup .chev{color:var(--muted)}
+.pv-dup:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.pv-dup:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pv-ttl{flex:1;min-width:0}
 .ms-card .pv-ttl .qi{width:100%;margin:0;padding:4px 6px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:18px;font-weight:700;box-sizing:border-box}
 .ms-card .pv-ttl .qi:hover{border-color:var(--line)}
@@ -3635,6 +3641,13 @@ async function revGeo(){
     renderCard();
   }catch(e){}
 }
+/* a place already in the trip within ~80 m of the preview: say so, and open it in one tap instead of adding it twice */
+function nearOwn(lat,lng){let best=null,bd=.08;for(const id in T.places){const p=T.places[id];if(p.lat==null)continue;const d=km(p,{lat,lng});if(d<bd){bd=d;best=id;}}return best;}
+function dupHTML(){
+  const id=pv&&nearOwn(pv.lat,pv.lng);if(!id)return '';const p=T.places[id],ds=pdays[id]||[];
+  const where=ds.length?ds.map(di=>dayName(T.days[di],di)).join(' '):backupIds().includes(id)?tr('备选','Backup'):tr('未安排','Unscheduled');
+  return `<button type="button" class="pv-dup" data-own="${esc(id)}" title="${tr('打开这个地点','Open this place')}"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>${tr('行程里已有','Already in this trip:')} <b>${esc(p.name)}</b> · ${esc(where)}</span><svg class="ico chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>`;
+}
 function renderCard(){
   if(!pv)return;
   const keep=document.activeElement&&document.activeElement.id==='pvName';
@@ -3645,7 +3658,7 @@ function renderCard(){
     <div class="pv-head"><div class="pv-ttl"><input class="qi" id="pvName" value="${esc(pv.name)}" placeholder="${tr('给这个地点起个名字','Name this place')}" aria-label="${tr('名称','Name')}">
       <div class="addr" title="${pv.lat.toFixed(5)}, ${pv.lng.toFixed(5)}">${esc(pv.addr||`${pv.lat.toFixed(4)}, ${pv.lng.toFixed(4)}`)}</div></div>
       <button type="button" class="pv-ic" data-ms="cancel" aria-label="${tr('取消','Cancel')}" title="${tr('取消','Cancel')}"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
-    <div class="seg kinds" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-pvk="${k}" aria-pressed="${pv.kind===k}">${kindName(k)}</button>`).join('')}</div>
+    ${dupHTML()}<div class="seg kinds" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-pvk="${k}" aria-pressed="${pv.kind===k}">${kindName(k)}</button>`).join('')}</div>
     <div class="pv-days" role="group" aria-label="${tr('加入哪一天','Add to which day')}">${T.days.map((d,i)=>dc(String(i),dayName(d,i),dvar(i),dayName(d,i)+(d.title?' '+d.title:''))).join('')}${dc('b',tr('备选地点','Backup list'),'var(--backup)')}${dc('',tr('先不安排','Later'))}</div>
     <div class="pv-go">${inMainland(pv.lat,pv.lng)?mapA(amapMarker(pv.lat,pv.lng,pv.name),tr('在高德地图查看','View in Amap')):''}${mapA(gmapAt(pv.lat,pv.lng),tr('在 Google 地图查看','View in Google Maps'))}<button type="button" class="pv-add" id="pvAdd">${DI.add}${tr('添加','Add')}</button></div>
   </div>`;

@@ -402,6 +402,12 @@ async function run(W){
     ok(/^<select[^>]*data-add-stop="0"/.test(W.addStopBox(0,true))&&W.addStopBox(0,true).includes('value="a"'),'有地点时是下拉选择');
     I.T=keep;}
 
+  group('重复添加提醒');
+  {const keep=I.T;I.T=trip({a:P('A',48.8606,2.3376)},[{date:'',title:'',stops:[{place:'a',time:''}]}]);
+    eq(W.nearOwn(48.8610,2.3380),'a','几十米内的已有地点会被认出来');
+    eq(W.nearOwn(48.8700,2.3500),null,'远一些的不算');
+    I.T=keep;}
+
   group('一天的路线');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
