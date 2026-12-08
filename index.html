@@ -817,7 +817,12 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .ygrp{grid-column:1/-1;list-style:none;margin:6px 0 -2px}
 .ygrp:first-child{margin-top:0}
 .ygrp h3{margin:0;font:700 15px/1.2 var(--font-sign);letter-spacing:.06em;color:var(--muted)}
-.c-year{appearance:none;display:inline-block;margin:3px 0 1px;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:1px 7px;font:600 11.5px/1.5 var(--font-ui);cursor:pointer}
+.c-pill{display:inline-flex;align-items:center;gap:7px}
+.c-pill:has(.c-yr){padding-left:3px}
+.c-yr,.e-yr{appearance:none;border:0;cursor:pointer;font:inherit;letter-spacing:inherit;color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);border-radius:5px;padding:1px 6px}
+.c-yr.add,.e-yr.add{color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 18%,transparent)}
+.c-yr:hover,.e-yr:hover{background:color-mix(in srgb,var(--accent) 22%,transparent);color:var(--accent)}
+.e-yr{margin-right:8px;padding:0 6px;font-weight:600}
 @media (max-width:600px){
   .g-sec .hh{flex-wrap:nowrap}
   .g-sec .hh .tfind{font-size:16px;flex:1 1 0;min-width:0;max-width:none;height:34px}
@@ -1673,7 +1678,7 @@ $('.htabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='Arro
 /* a sketch of the trip's route; a plain card when the trip has no placed stops yet */
 function sketchOf(t){try{if(t.days.some(d=>d.stops.some(s=>t.places[s.place])))return mapThumb(t);}catch(e){}return '<svg class="sk" viewBox="0 0 160 100" aria-hidden="true"><g stroke="var(--line)" stroke-width=".6" opacity=".7"><path d="M0 25H160M0 50H160M0 75H160M40 0V100M80 0V100M120 0V100"/></g></svg>';}
 /* card details: the dates (or the country) sit on the map; under the title, days and places, and when it was last edited */
-const cardThumb=(thumb,pill)=>`<span class="cthumb">${thumb}${pill?`<span class="c-pill">${esc(pill)}</span>`:''}</span>`;
+const cardThumb=(thumb,pill,yr)=>`<span class="cthumb">${thumb}${pill||yr?`<span class="c-pill">${yr||''}${pill?`<span>${esc(pill)}</span>`:''}</span>`:''}</span>`;
 function relDay(ts){
   const d=new Date(ts),n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
   if(k<=0)return tr('今天','Today');if(k===1)return tr('昨天','Yesterday');if(k<7)return tr(`${k} 天前`,`${k} days ago`);
@@ -1696,7 +1701,7 @@ function renderTrips(){
   const fb=$('#tripFind');if(fb){fb.hidden=all.length<2&&!tripFilter;}
   const card=(e,k)=>{
     const t=e.trip,np=Object.keys(t.places).length;
-    return `<li class="trip" data-id="${esc(e.id)}" tabindex="0" role="button" style="--i:${k}">${cardThumb(sketchOf(t),t.dateRange)}<div class="tt">${(w=>w?`<span class="c-when">${esc(w)}</span>`:'')(tripWhen(t))}<b>${esc(t.title)}</b>${tripYear(t)?'':`<button type="button" class="c-year" data-year="${esc(e.id)}">${tr('＋ 年份','+ Year')}</button>`}${cardMeta(t.days.length,np,e.updated)}</div><button type="button" class="tdel glass" data-del="${esc(e.id)}" title="${tr('删除','Delete')}" aria-label="${tr(`删除「${t.title}」`,`Delete "${t.title}"`)}">${ICON.trash}</button></li>`;
+    return `<li class="trip" data-id="${esc(e.id)}" tabindex="0" role="button" style="--i:${k}">${cardThumb(sketchOf(t),t.dateRange,(y=>`<button type="button" class="c-yr${y?'':' add'}" data-year="${esc(e.id)}" aria-label="${y?tr(`年份 ${yearLabel(y,t)}，点按修改`,`Year ${yearLabel(y,t)}, tap to change`):tr('填写年份','Set the year')}">${y?yearLabel(y,t):tr('＋年份','+ Year')}</button>`)(tripYear(t)))}<div class="tt">${(w=>w?`<span class="c-when">${esc(w)}</span>`:'')(tripWhen(t))}<b>${esc(t.title)}</b>${cardMeta(t.days.length,np,e.updated)}</div><button type="button" class="tdel glass" data-del="${esc(e.id)}" title="${tr('删除','Delete')}" aria-label="${tr(`删除「${t.title}」`,`Delete "${t.title}"`)}">${ICON.trash}</button></li>`;
   };
   /* grouped by year, newest year first; trips with no year yet come last and can be given one */
   const groups=new Map();list.forEach(e=>{const y=tripYear(e.trip)||0;if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
@@ -1704,12 +1709,12 @@ function renderTrips(){
   const html=ys.map(y=>`<li class="ygrp" role="presentation"><h3>${y?y:tr('未填年份','No year yet')}</h3></li>`+groups.get(y).map(e=>card(e,k++)).join('')).join('');
   $('#trips').innerHTML=!list.length&&all.length?`<li class="empty"><span>${tr('没有符合的行程','No matching trips')}</span></li>`:list.length?(ys.length>1||ys[0]!==0?html:groups.get(ys[0]).map((e,i)=>card(e,i)).join('')):`<li class="empty"><span>${tr('还没有行程','No trips yet')}</span><button type="button" class="btn sm" data-goimp>${tr('导入行程','Import a trip')}</button></li>`;
 }
-function yearMenu(anchor,cur,onPick){const y=new Date().getFullYear(),ys=[y+1,y,y-1,y-2,y-3];
-  openMenu(anchor,`<div class="mh">${tr('哪一年的行程？','Which year?')}</div>`+ys.map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${cur===v?'on':''}">${cur===v?'✓ ':''}${v}</button>`).join('')+(cur?`<hr><button type="button" role="menuitem" data-m="0">${tr('不填年份','No year')}</button>`:''),m=>onPick(+m),true);}
+function yearMenu(anchor,cur,onPick,t){const y=new Date().getFullYear(),ys=[y+1,y,y-1,y-2,y-3],x=t&&crossesYear(t);
+  openMenu(anchor,`<div class="mh">${x?tr('哪年出发？','Year it starts'):tr('哪一年？','Which year?')}</div>`+ys.map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${cur===v?'on':''}">${cur===v?'✓ ':''}${x?`${v}–${String(v+1).slice(2)}`:v}</button>`).join('')+(cur?`<hr><button type="button" role="menuitem" data-m="0">${tr('不填年份','No year')}</button>`:''),m=>onPick(+m),true);}
 $('#trips').addEventListener('click',e=>{
   const yb=e.target.closest('[data-year]');
   if(yb){e.stopPropagation();const en=store.trips.find(x=>x.id===yb.dataset.year);if(!en)return;
-    yearMenu(yb,tripYear(en.trip),v=>{if(v)en.trip.year=v;else delete en.trip.year;en.updated=Date.now();saveStore();renderTrips();toast(v?tr(`已归到 ${v} 年`,`Filed under ${v}`):tr('已去掉年份','Year removed'));});return;}
+    yearMenu(yb,tripYear(en.trip),v=>{if(v)en.trip.year=v;else delete en.trip.year;en.updated=Date.now();saveStore();renderTrips();toast(v?tr(`已归到 ${v} 年`,`Filed under ${v}`):tr('已去掉年份','Year removed'));},en.trip);return;}
   const del=e.target.closest('[data-del]');
   if(del){e.stopPropagation();const id=del.dataset.del,en0=store.trips.find(x=>x.id===id);if(!en0)return;
     openMenu(del,`<div class="mh">${tr(`删除「${esc(en0.trip.title)}」？`,`Delete "${esc(en0.trip.title)}"?`)}</div><button type="button" role="menuitem" data-m="del" class="danger">${tr('删除','Delete')}</button><button type="button" role="menuitem" data-m="no">${tr('取消','Cancel')}</button>`,m=>{
@@ -2003,17 +2008,18 @@ document.addEventListener('pointerdown',e=>{if(editTrip&&!e.target.closest('#hea
 /* when the trip has no date range of its own but its first and last days have dates: 5.4–5.7 · 4 天 */
 function autoRange(days){const a=days[0],b=days[days.length-1];if(!a||!b||!dayDate(a)||!dayDate(b))return '';
   const n=tr(`${days.length} 天`,`${days.length} day${days.length>1?'s':''}`);return days.length>1?`${a.date}–${b.date} · ${n}`:`${a.date} · ${n}`;}
+function setYear(a){yearMenu(a,tripYear(T),v=>commit(()=>{if(v)T.year=v;else delete T.year;},v?tr(`年份：${yearLabel(v,T)}`,`Year: ${yearLabel(v,T)}`):tr('已去掉年份','Year removed')),T);}
 function renderHead(){
   const h=$('#headInfo');
   if(editTrip&&h.querySelector('.trip-ed'))return;
   h.innerHTML=editTrip
     ?`<div class="trip-ed"><input class="qi eyebrow" id="tRange" value="${esc(T.dateRange)}" placeholder="${tr('日期范围，例如 11.19–11.22','Dates, for example 11.19–11.22')}" aria-label="${tr('日期范围','Dates')}"><div class="trip-ed-row"><input class="qi h1" id="tTitle" value="${esc(T.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}">${ibtn('id="tripOk"',ICON.done,tr('完成','Done'),'pri')}</div></div>`
-    :`<div class="eyebrow">${esc([T.dateRange||autoRange(T.days)||tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`),money(costSums(T.days))].filter(Boolean).join(' · '))}</div><button type="button" class="ttl" id="tripMenu" aria-haspopup="menu"><h1>${esc(T.title)}</h1>${ICON.down}</button>`;
+    :`<div class="eyebrow">${curId&&curId!=='demo'?(y=>`<button type="button" class="e-yr${y?'':' add'}" id="tYear" aria-haspopup="menu" aria-label="${y?tr(`年份 ${yearLabel(y,T)}，点按修改`,`Year ${yearLabel(y,T)}, tap to change`):tr('填写年份','Set the year')}">${y?yearLabel(y,T):tr('＋年份','+ Year')}</button>`)(tripYear(T)):''}${esc([T.dateRange||autoRange(T.days)||tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`),money(costSums(T.days))].filter(Boolean).join(' · '))}</div><button type="button" class="ttl" id="tripMenu" aria-haspopup="menu"><h1>${esc(T.title)}</h1>${ICON.down}</button>`;
   if(editTrip){
     const ti=$('#tTitle'),ra=$('#tRange');
     [ti,ra].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();endTripEdit(true);toFirstPlace();}else if(e.key==='Escape'){e.preventDefault();endTripEdit(false);}});
     $('#tripOk').onclick=()=>{endTripEdit(true);toFirstPlace();};
-  }else $('#tripMenu').onclick=tripMenu;
+  }else{$('#tripMenu').onclick=tripMenu;const yb=$('#tYear');if(yb)yb.onclick=e=>{e.stopPropagation();setYear(yb);};}
 }
 function renderChips(){
   const items=[{v:'all',l:tr('全部','All')}].concat(T.days.map((d,i)=>({v:String(i),l:dayName(d,i),c:dvar(i)})));
@@ -2170,6 +2176,12 @@ function tripYear(t){
   for(const s of [t.dateRange,...(t.days||[]).map(d=>d.date)]){const m=String(s||'').match(/(19|20|21)\d{2}/);if(m)return +m[0];}
   return null;
 }
+/* a trip that runs past 31 December (12.31 → 1.6): its months go backwards */
+function crossesYear(t){const ms=(t&&t.days||[]).map(d=>{const m=String(d.date||'').match(/(?:^|[^\d])(\d{1,2})\s*[./月-]\s*\d{1,2}/)||String(d.date||'').match(/^(\d{1,2})\s*[./月-]/);return m&&+m[1]<=12?+m[1]:null;}).filter(Boolean);
+  for(let i=1;i<ms.length;i++)if(ms[i]<ms[i-1])return true;
+  const y=tripYear(t);if(y){const ds=t.days.map(d=>dayDate(d,t)).filter(Boolean);if(ds.length&&ds[ds.length-1].getFullYear()>y)return true;}return false;}
+/* 2026, or 2026–27 for a trip into the new year */
+const yearLabel=(y,t)=>y?(crossesYear(t)?`${y}–${String(y+1).slice(2)}`:`${y}`):'';
 function firstMonth(t){for(const d of t.days){const m=String(d.date||'').match(/(?:^|[^\d])(\d{1,2})\s*[./月-]\s*\d{1,2}/);if(m&&+m[1]<=12)return +m[1];}return null;}
 /* 0 = Sunday … 6 = Saturday, from the weekday the trip gives, otherwise from the date */
 function dayWeekday(d){
@@ -2197,6 +2209,9 @@ function closedDays(p){
   return [...out];
 }
 const wdName=i=>tr('周'+WD_ZH[i],WD_EN[i]);
+/* a day's weekday for display: 周五 in a trip reads Fri in English and the other way round */
+function wdShow(d){const w=String(d&&d.weekday||'').trim();if(!w)return '';const i=dayWeekday(d);if(i==null)return w;
+  return lang==='en'?(/[\u4e00-\u9fff]/.test(w)?WD_EN[i].slice(0,3):w):(/^[a-z]/i.test(w)?'周'+WD_ZH[i]:w);}
 /* opening hours of a place, from a fact such as 开放: 08:00–18:00 / Hours: 9:00-17:30, 18:00-22:00, in minutes;
    null when unknown, open all day, or different on different weekdays (too easy to misread) */
 function openHours(p){
@@ -2363,7 +2378,7 @@ const ICON={
 };
 const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}" ${attrs} title="${label}" aria-label="${label}">${icon}</button>`;
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(d.weekday||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${addStopBox(di)}</div></section>`;
 }
@@ -2568,7 +2583,7 @@ function renderDetail(id){
   const p=T.places[id],ds=pdays[id]||[],isB=backupIds().includes(id);
   const c=ds.length?dvar(ds[0]):isB?'var(--backup)':'var(--free)';
   const visits=[];T.days.forEach((d,di)=>d.stops.forEach((s,i)=>{if(s.place===id)visits.push({d,di,s,i});}));
-  const vis=visits.map(({d,di,s,i})=>`<div class="visit${curVisit&&curVisit.di===di&&curVisit.i===i?' cur':''}" style="--c:${dvar(di)}"><div class="v-h"><button type="button" class="tag" data-day="${di}">${esc([dayName(d,di),d.weekday].filter(Boolean).join(' '))}</button><span class="v-t">${visitTime('time',s.time,di,i,tr('到达','Arrive'))}<span>–</span>${visitTime('end',s.end,di,i,tr('离开','Leave'))}</span><select class="v-move" data-md="${di}" data-mi="${i}" title="${tr('移到另一天','Move to another day')}" aria-label="${tr('移到另一天','Move to another day')}"><option value="">${tr('移到…','Move…')}</option>${T.days.map((x,j)=>j===di?'':`<option value="${j}">${esc(dayName(x,j)+(x.title?' '+x.title:''))}</option>`).join('')}<option value="rm">${tr('从这一天移除','Remove from this day')}</option></select></div><textarea class="qi v-note" data-vd="${di}" data-vi="${i}" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea><div class="v-more"><input class="qi v-ref" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"><span class="v-cost"><input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.cur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select></span></div></div>`).join('');
+  const vis=visits.map(({d,di,s,i})=>`<div class="visit${curVisit&&curVisit.di===di&&curVisit.i===i?' cur':''}" style="--c:${dvar(di)}"><div class="v-h"><button type="button" class="tag" data-day="${di}">${esc([dayName(d,di),wdShow(d)].filter(Boolean).join(' '))}</button><span class="v-t">${visitTime('time',s.time,di,i,tr('到达','Arrive'))}<span>–</span>${visitTime('end',s.end,di,i,tr('离开','Leave'))}</span><select class="v-move" data-md="${di}" data-mi="${i}" title="${tr('移到另一天','Move to another day')}" aria-label="${tr('移到另一天','Move to another day')}"><option value="">${tr('移到…','Move…')}</option>${T.days.map((x,j)=>j===di?'':`<option value="${j}">${esc(dayName(x,j)+(x.title?' '+x.title:''))}</option>`).join('')}<option value="rm">${tr('从这一天移除','Remove from this day')}</option></select></div><textarea class="qi v-note" data-vd="${di}" data-vi="${i}" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea><div class="v-more"><input class="qi v-ref" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"><span class="v-cost"><input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.cur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select></span></div></div>`).join('');
   const tags=isB?`<span class="tag ghost">${tr('备选','Backup')}</span>`:'';
   const fl=placeFlag[id];
   const warn=fl?`<div class="note warn">${fl.map(f=>{const d=T.days[f.di],pv=T.places[d.stops[f.i-1].place],nx=T.places[d.stops[f.i+1].place];
@@ -2583,8 +2598,8 @@ function renderDetail(id){
   panel.innerHTML=`<div class="detail" style="--c:${c}"><div class="d-top"><button type="button" class="back" id="back"><svg class="ico" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>${tr('返回','Back to ')}${typeof activeDay==='number'?esc(dayName(T.days[activeDay],activeDay)):tr('列表','list')}</button>${cv?`<span class="d-step">${stepB(-1,ICON.up,tr('上一站','Previous stop'))}<span class="d-pos">${cv.i+1}/${CD.stops.length}</span>${stepB(1,ICON.down,tr('下一站','Next stop'))}</span>`:''}</div>
   <div class="d-body">
     <input class="qi h2" data-f="name" value="${esc(p.name)}" placeholder="${tr('名称','Name')}" aria-label="${tr('名称','Name')}">
-    <input class="qi local" data-f="nameLocal" value="${esc(p.nameLocal)}" placeholder="${tr('当地名称或地址','Local name or address')}" aria-label="${tr('当地名称或地址','Local name or address')}">
-    <input class="qi local" data-f="${lang==='en'?'nameZh':'nameEn'}" value="${esc((lang==='en'?p.nameZh:p.nameEn)||'')}" placeholder="${tr('英文名称','Chinese name')}" aria-label="${tr('英文名称','Chinese name')}">
+    <input class="qi local" data-f="nameLocal" value="${esc(p.nameLocal)}" placeholder="${tr('当地名称或地址','Local name')}" aria-label="${tr('当地名称或地址','Local name')}">
+    ${lang==='en'?(p.nameZh?`<input class="qi local" data-f="nameZh" value="${esc(p.nameZh)}" placeholder="Other name" aria-label="Other name">`:''):`<input class="qi local" data-f="nameEn" value="${esc(p.nameEn||'')}" placeholder="英文名称" aria-label="英文名称">`}
     <div class="d-links"><a class="btn primary" href="${navTo(p)}" target="_blank" rel="noopener">${tr('导航','Directions')}</a>${cn?`<a class="btn" href="${amapMarker(p.lat,p.lng,p.name)}" target="_blank" rel="noopener">${tr('在高德地图打开','Open in Amap')}</a>`:''}<span class="gm" role="group" aria-label="${tr('在 Google 地图打开','Open in Google Maps')}"><span class="gm-l">Google</span>${gmapLinks(p).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('')}</span>${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">${tr('官网','Website')}</a>`:''}${(st=>st?`<span class="d-open ${st.open?'on':'off'}">${esc(st.text)}</span>`:'')(todayIdx()!=null?openNow(p):null)}${me!=null?`<span class="me-km" title="${tr('离你的直线距离','Straight-line distance from you')}">${tr('距你','From you')} ${fmtKm(me)}</span>`:''}</div>
     ${vis?`<div class="visits">${vis}</div>`:''}
     ${tags?`<div class="tags">${tags}</div>`:''}
@@ -2615,7 +2630,7 @@ function gmapLinks(p){
   /* names in Chinese characters are also Japanese (清水寺) or Traditional Chinese */
   if(lh==='zh-CN'&&p.lat>24&&p.lat<46&&p.lng>122.9&&p.lng<146)lh='ja';
   else if(lh==='zh-CN'&&!inMainland(p.lat,p.lng)&&p.lat>21.8&&p.lat<25.4&&p.lng>113.5&&p.lng<122.2)lh=p.lng>119?'zh-TW':'zh-HK';
-  return [[tr('中文','中文'),u(zh||any,'zh-CN')],['English',u(en||any,'en')],[tr('当地','Local'),u(any,lh)]];
+  return [...(lang==='en'?[]:[['中文',u(zh||any,'zh-CN')]]),['English',u(en||any,'en')],[tr('当地','Local'),u(any,lh)]];
 }
 const visitTime=(k,v,di,i,label)=>{v=mins(v)!=null?v:'';const a=`data-vk="${k}" data-vd="${di}" data-vi="${i}" aria-label="${label}"`;
   return TIME_TYPE==='time'?`<label class="tpick"><span>${v||'--:--'}</span><input type="time" ${a} value="${v}"></label>`:`<input type="text" inputmode="numeric" placeholder="--:--" ${a} title="${label}" value="${v}">`;};
@@ -3394,8 +3409,8 @@ function tripMenu(e){
   const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
   openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
     (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
-    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${tripYear(T)}`,`Year: ${tripYear(T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button>`,
-    m=>{if(m==='year'){const a=$('#tripMenu');setTimeout(()=>yearMenu(a,tripYear(T),v=>commit(()=>{if(v)T.year=v;else delete T.year;},v?tr(`年份：${v}`,`Year: ${v}`):tr('已去掉年份','Year removed'))),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'));}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'));}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button>`,
+    m=>{if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'));}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'));}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -3561,7 +3576,7 @@ async function makePoster(){
     ctx.font=pfont(700,54);const tl=wrapText(ctx,T.title,W-2*P);
     if(draw){ctx.fillStyle=ink;tl.forEach((l,i)=>ctx.fillText(l,P,y+52+i*66));}
     y+=tl.length*66;
-    const sub=one?[dayName(T.days[days[0]],days[0]),T.days[days[0]].weekday,T.days[days[0]].title].filter(Boolean).join('  '):[T.dateRange,tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`)].filter(Boolean).join('  ');
+    const sub=one?[dayName(T.days[days[0]],days[0]),wdShow(T.days[days[0]]),T.days[days[0]].title].filter(Boolean).join('  '):[T.dateRange,tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`)].filter(Boolean).join('  ');
     ctx.font=pfont(500,28);if(draw){ctx.fillStyle=mut;ctx.fillText(fitText(ctx,sub,W-2*P),P,y+26);}
     y+=58;
     if(draw)drawMap(ctx,P,y);
@@ -3569,7 +3584,7 @@ async function makePoster(){
     days.forEach(di=>{
       const d=T.days[di],col=POSTER_C[di%7];
       if(!one){
-        if(draw){ctx.fillStyle=col;rr(ctx,P,y,96,96,18);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=pfont(700,30);ctx.fillText(d.date||'D'+(di+1),P+48,y+48);ctx.font=pfont(500,20);ctx.fillText(d.weekday||tr(`第${di+1}天`,`Day ${di+1}`),P+48,y+76);ctx.textAlign='left';}
+        if(draw){ctx.fillStyle=col;rr(ctx,P,y,96,96,18);ctx.fill();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.font=pfont(700,30);ctx.fillText(d.date||'D'+(di+1),P+48,y+48);ctx.font=pfont(500,20);ctx.fillText(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`),P+48,y+76);ctx.textAlign='left';}
         ctx.font=pfont(700,36);const tt=wrapText(ctx,d.title||dayTitle(d).replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'),W-P-(P+120));
         if(draw){ctx.fillStyle=ink;tt.forEach((l,i)=>ctx.fillText(l,P+120,y+40+i*46));}
         const span=daySpan(d).replace(/<\/span><span>/g,'   ').replace(/<[^>]+>/g,'');
@@ -3947,7 +3962,7 @@ function tripText(t,only){
   const L=[],P=id=>t.places[id]||{name:id};
   if(only==null){L.push(t.title);const r=t.dateRange||autoRange(t.days);if(r)L.push(r);}
   t.days.forEach((d,di)=>{if(only!=null&&only!==di)return;
-    L.push('',[d.date||tr(`第${di+1}天`,`Day ${di+1}`),d.weekday,d.title].filter(Boolean).join(' '));
+    L.push('',[d.date||tr(`第${di+1}天`,`Day ${di+1}`),wdShow(d),d.title].filter(Boolean).join(' '));
     if(d.notes)L.push(d.notes);
     d.stops.forEach((s,i)=>{const tm=s.time&&s.end?`${s.time}–${s.end}`:s.time||(s.end?tr(`${s.end} 出发`,`leave ${s.end}`):'');
       L.push(`${tm?tm+'  ':''}${P(s.place).name}${s.note?tr('（',' (')+s.note+tr('）',')'):''}${s.ref?tr(`  预订号 ${s.ref}`,`  ref ${s.ref}`):''}`);
