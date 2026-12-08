@@ -1731,9 +1731,11 @@ function tripWhen(t,now=new Date()){
   if(da<=0&&db>=0){const i=ds.findIndex(x=>x&&Math.round((x-t0)/864e5)===0);return i>=0?tr(`旅行中 · 第 ${i+1} 天`,`On the trip · day ${i+1}`):tr('旅行中','On the trip');}
   return '';
 }
+/* My trips run by trip date, latest first: year (when known) then the first day's month and day; trips without dates go last */
+function startKey(t){const y=tripYear(t)||0;for(const d of t.days||[]){const m=String(d.date||'').match(/(?:(\d{4})\s*[-./年]\s*)?(\d{1,2})\s*[-./月]\s*(\d{1,2})/);if(m&&+m[2]<=12)return (m[1]?+m[1]:y)*1e4+ +m[2]*100+ +m[3];}return -1;}
 function renderTrips(){
   renderSamples();if(window.renderHomeNote)renderHomeNote();
-  const onTrip=e=>{try{return /旅行中|On the trip/.test(tripWhen(e.trip))?1:0;}catch(_){return 0;}},all=[...store.trips].sort((a,b)=>onTrip(b)-onTrip(a)||b.updated-a.updated),list=all.filter(e=>tripMatches(e,tripFilter));
+  const onTrip=e=>{try{return /旅行中|On the trip/.test(tripWhen(e.trip))?1:0;}catch(_){return 0;}},all=[...store.trips].sort((a,b)=>onTrip(b)-onTrip(a)||startKey(b.trip)-startKey(a.trip)||b.updated-a.updated),list=all.filter(e=>tripMatches(e,tripFilter));
   const fb=$('#tripFind');if(fb){fb.hidden=all.length<2&&!tripFilter;}
   const card=(e,k)=>{
     const t=e.trip,np=Object.keys(t.places).length;
