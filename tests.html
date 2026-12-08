@@ -402,6 +402,15 @@ async function run(W){
     ok(/^<select[^>]*data-add-stop="0"/.test(W.addStopBox(0,true))&&W.addStopBox(0,true).includes('value="a"'),'有地点时是下拉选择');
     I.T=keep;}
 
+  group('一天的路线');
+  {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
+    const u=W.dayRouteUrl(0)||'';ok(/maps\/dir\/\?api=1&origin=48\.86/.test(u)&&/destination=48\.87/.test(u)&&/waypoints=48\.861/.test(u),'起点、终点和中间的站',u);
+    ok(W.dayRouteUrl(1)===null,'只有一站时没有路线');
+    I.T=trip({x:P('X',30.66,104.06),y:P('Y',30.67,104.07)},[{date:'',title:'',stops:[{place:'x',time:''},{place:'y',time:''}]}]);
+    ok(W.dayRouteUrl(0)===null,'中国大陆的一天不给 Google 路线');
+    I.T=keep;}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;

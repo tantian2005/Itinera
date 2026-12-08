@@ -3891,6 +3891,7 @@ function closeMenu(){if(menuEl){menuEl.remove();menuEl=null;}}
 const MENU_ICO={
   link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   text:'<path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/>',
+  gday:'<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   img:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/>',
   ics:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   print:'<path d="M7 9V4h10v5"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6H7z"/>',
@@ -4165,13 +4166,22 @@ async function makePoster(){
   return cv;
 }
 let posterBlob=null;
+/* a whole day as one route in Google Maps: first stop to last, up to 9 stops between (spread out when there are more) */
+function dayRouteUrl(di){
+  const d=T.days[di];if(!d)return null;
+  const ps=[];d.stops.forEach(s=>{const p=T.places[s.place];if(p&&ps[ps.length-1]!==p)ps.push(p);});
+  if(ps.length<2||ps.every(p=>inMainland(p.lat,p.lng)))return null;
+  const ll=p=>{const g=wgs2gcj(p.lat,p.lng);return `${g[0].toFixed(6)},${g[1].toFixed(6)}`;};
+  let mid=ps.slice(1,-1);if(mid.length>9)mid=Array.from({length:9},(_,k)=>mid[Math.round(k*(mid.length-1)/8)]);
+  return `https://www.google.com/maps/dir/?api=1&origin=${ll(ps[0])}&destination=${ll(ps[ps.length-1])}${mid.length?`&waypoints=${mid.map(ll).join('%7C')}`:''}${dayKm(d)<=6?'&travelmode=walking':''}`;
+}
 /* Share: the image for friends, the trip into the calendar, or on paper */
 $('#shareBtn').setAttribute('aria-haspopup','menu');
 $('#shareBtn').onclick=e=>{e.stopPropagation();
-  openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button><button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
+  openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
     /* phones: backup lives in this menu, which keeps the dock to six buttons */
     (mob.matches?`<hr><div class="mh">${tr('备份','Backup')}</div>`+backupItems():''),
-    m=>{if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else printTrip();});};
+    m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else printTrip();});};
 async function shareImage(){
   const btn=$('#shareBtn');btn.disabled=true;toast(tr('正在生成图片…','Making the image…'));
   try{
