@@ -963,9 +963,50 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 @media (max-width:820px){:root{--lg-mat:blur(14px) saturate(1.5) brightness(var(--lg-tbr))}}
 .glass,.menu,#app .tbar,.htabs,.dockx{-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat)}
 .toast,.pick-hint,.drag-hint{background:var(--lg-pop);color:var(--ink);border-radius:999px;-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat);box-shadow:var(--lg-edge),0 8px 24px var(--lg-tsh)}
-.toast{padding:10px 18px;transition:opacity .25s,transform .4s var(--lg-spring)}
-.toast button{filter:none}
-.pick-hint button,.pick-hint a{color:var(--accent)}
+/* toasts and map hints: flat glass with one clear hairline, a soft drop, no inner shine */
+:root{--lg-hair:rgba(18,28,45,.11);--lg-ok:#1F9D55}
+:root[data-theme="dark"]{--lg-hair:rgba(255,255,255,.14);--lg-ok:#2FB46A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-hair:rgba(255,255,255,.14);--lg-ok:#2FB46A}}
+.toast,.pick-hint,.drag-hint{border:1px solid var(--lg-hair);box-shadow:0 8px 24px -6px var(--lg-tsh),0 1px 3px rgba(0,0,0,.06);font-size:14px;font-weight:500;line-height:1.35}
+.toast{box-sizing:border-box;width:max-content;min-height:46px;gap:10px;padding:11px 20px;letter-spacing:.005em;touch-action:none;-webkit-user-select:none;user-select:none;
+  transform:translate(-50%,14px) scale(.94);transition:opacity .22s var(--lg-ease),transform .5s var(--lg-spring),translate .28s var(--lg-ease)}
+.toast.show{transform:translate(-50%,0) scale(1)}
+.toast.drag{transition:none}
+.toast.tk-on{padding-left:12px}
+.toast.ta-on{padding-top:5px;padding-bottom:5px;padding-right:5px}
+.toast .tm{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;text-wrap:pretty}
+.toast .tk{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--accent)}
+.toast .tk svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.toast .tk.ok{background:var(--lg-ok)}
+.toast .tk.err{background:var(--danger)}
+.toast .tk.off{background:var(--muted)}
+.toast .tk.off svg{stroke-width:2.2}
+.toast .tk.busy{width:16px;height:16px;margin:3px;background:none;border:2.2px solid color-mix(in srgb,var(--accent) 20%,transparent);border-top-color:var(--accent);animation:tspin .75s linear infinite}
+@keyframes tspin{to{rotate:360deg}}
+.toast .ta{all:unset;filter:none;box-sizing:border-box;flex:none;position:relative;width:36px;height:36px;margin-left:9px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 11%,transparent);transition:scale .3s var(--lg-spring),background .15s}
+.toast .ta::before{content:'';position:absolute;left:-10px;top:7px;bottom:7px;width:1px;background:var(--lg-hair)}
+.toast .ta:hover{background:color-mix(in srgb,var(--accent) 18%,transparent)}
+.toast .ta:active{scale:.86}
+.toast .ta:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toast .ta .ico{width:18px;height:18px;stroke-width:2.2}
+.toast .tr{position:absolute;inset:0;width:100%;height:100%;rotate:-90deg;fill:none;stroke:var(--accent);stroke-width:2;stroke-linecap:round;stroke-dasharray:103.7;stroke-dashoffset:0;opacity:.85}
+.toast.show .tr{animation:tring var(--td,6000ms) linear forwards}
+.toast.hold .tr{animation-play-state:paused}
+@keyframes tring{to{stroke-dashoffset:103.7}}
+.pick-hint{gap:10px;padding:5px 5px 5px 16px}
+.link-hint{padding-left:5px}
+.link-hint select{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);padding:7px 12px;font-size:13px}
+.drag-hint{padding:9px 16px}
+.pick-hint .hx{all:unset;filter:none;box-sizing:border-box;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);
+  background:color-mix(in srgb,var(--ink) 8%,transparent);transition:scale .3s var(--lg-spring),background .15s}
+.pick-hint .hx:hover{background:color-mix(in srgb,var(--ink) 13%,transparent)}
+.pick-hint .hx.ok{color:var(--accent-ink);background:var(--accent)}
+.pick-hint .hx:active{scale:.86}
+.pick-hint .hx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pick-hint .hx .ico{width:16px;height:16px;stroke-width:2.3}
+.pick-hint a{color:var(--accent)}
+@media (max-width:600px){.pick-hint{max-width:calc(100% - 136px);box-sizing:border-box}.link-hint select{min-width:0;flex:0 1 auto}}
 .menu{transform-origin:var(--mo,top center);animation:lgIn .32s var(--lg-spring)}
 @keyframes lgIn{from{opacity:0;scale:.88}to{opacity:1;scale:1}}
 .menu button{border-radius:12px;transition:background .15s}
@@ -982,8 +1023,8 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .lglit::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90px circle at var(--mx,50%) var(--my,50%),var(--lg-sn),transparent 70%);opacity:.65}
 #app .tbar.lglit::after{display:none}
 /* phones: the toast rises just above the dock instead of covering the search box */
-@media (max-width:820px){.toast{top:auto;bottom:calc(18px + 60px + 12px);transform:translate(-50%,16px)}.toast.show{transform:translate(-50%,0)}}
-@media (prefers-reduced-motion:reduce){.menu{animation:none}.toast{transition:opacity .2s}.hbtn,.ibtn{transition:none}.hbtn:active,.ibtn:active,.tdel:active{scale:none}}
+@media (max-width:820px){.toast{top:auto;bottom:calc(18px + 60px + 12px);transform:translate(-50%,14px) scale(.94)}.toast.show{transform:translate(-50%,0) scale(1)}}
+@media (prefers-reduced-motion:reduce){.menu{animation:none}.toast{transition:opacity .2s;transform:translate(-50%,0)}.toast .tk.busy{animation-duration:2s}.toast .ta,.pick-hint .hx{transition:none}.hbtn,.ibtn{transition:none}.hbtn:active,.ibtn:active,.tdel:active{scale:none}}
 @media (prefers-reduced-transparency:reduce){.toast,.pick-hint,.drag-hint,.poster,.poster .pv-bar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.toast,.pick-hint,.drag-hint,.poster .pv-bar{background:var(--panel)!important}.lglit::after{display:none}}
 @media (forced-colors:active){.glass,.menu,.toast,.pick-hint,.drag-hint,#app .tbar,.htabs,.dockx,.hbtn,.ibtn{border:1px solid CanvasText}}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
@@ -1253,8 +1294,8 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
       <button type="button" data-base="detail" aria-pressed="false"><i class="detail"></i><span data-t="街道|Streets"></span></button>
       <button type="button" data-base="sat" aria-pressed="false"><i class="sat"></i><span data-t="卫星|Satellite"></span></button>
     </div>
-    <div class="pick-hint link-hint" id="linkHint" hidden><select id="linkDay" data-tal="连到哪一天|Day to add to"></select><span data-t="依次点击地点|Click places in order"></span><button type="button" id="linkDone" data-t="完成|Done"></button></div>
-    <div class="pick-hint" id="pickHint" hidden><span data-t="点击地图上的位置|Click a spot on the map"></span><button type="button" id="pickCancel" data-t="取消|Cancel"></button></div>
+    <div class="pick-hint link-hint" id="linkHint" hidden><select id="linkDay" data-tal="连到哪一天|Day to add to"></select><span data-t="依次点击地点|Click places in order"></span><button type="button" id="linkDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
+    <div class="pick-hint" id="pickHint" hidden><span data-t="点击地图上的位置|Click a spot on the map"></span><button type="button" id="pickCancel" class="hx" data-tt="取消|Cancel"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
     <div class="legend glass" id="legend">
       <button type="button" class="xbtn lx" id="lgx" data-tt="关闭图例|Close legend">✕</button>
       <span><i class="lg s"></i><span data-t="景点和餐厅，按当天顺序编号|Sights and food, numbered in order each day"></span></span>
@@ -1436,20 +1477,43 @@ document.addEventListener('click',e=>{if(e.target.closest('.langbtn'))setLang(la
 /* a message only a screen reader hears */
 let sayT;
 function say(msg){const el=$('#sr');el.textContent='';clearTimeout(sayT);sayT=setTimeout(()=>{el.textContent=msg;},60);}
-let toastT;
-function toast(msg,onUndo,label){
-  const t=$('#toast');clearTimeout(toastT);
-  t.innerHTML=`<span>${esc(msg)}</span>${onUndo?`<button type="button">${esc(label||tr('撤销','Undo'))}</button>`:''}`;
-  if(onUndo)t.querySelector('button').onclick=()=>{t.classList.remove('show');onUndo();};
-  t.classList.add('show');toastT=setTimeout(()=>t.classList.remove('show'),onUndo?6000:3200);
+/* the toast: one glass capsule. An action is a round icon button; an undo shows its time running out as a ring. Hover or focus holds it; swipe it away. */
+const TOAST_ACT={undo:['撤销','Undo','<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'],
+  copy:['复制','Copy','<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>'],
+  save:['备份','Back up','<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>']};
+const TOAST_KIND={ok:'<path d="M6 12.5l4 4 8-9"/>',err:'<path d="M12 7v6.5"/><path d="M12 17.2v.1"/>',off:'<path d="M3 3l18 18"/><path d="M8.5 8.6A5 5 0 0 0 7 18h10.3M12 6.1a5 5 0 0 1 5.7 4.4A3.8 3.8 0 0 1 20 17"/>'};
+let toastT,toastEnd=0,toastLeft=0;
+function toastHide(){const t=$('#toast');clearTimeout(toastT);t.classList.remove('show','hold');t.style.translate='';t.style.opacity='';}
+function toastRun(ms){clearTimeout(toastT);toastLeft=ms;toastEnd=Date.now()+ms;toastT=setTimeout(toastHide,ms);}
+function toast(msg,onAct,act,kind){
+  const t=$('#toast'),a=onAct?TOAST_ACT[act||'undo']||TOAST_ACT.undo:null,ms=onAct?6000:3200;
+  if(!kind)kind=/…$/.test(msg)?'busy':/^(无法|Could not)/.test(msg)?'err':/^(已复制|已备份|已恢复|错误信息已复制)|copied|^Copied|^Link copied|^Prompt copied/.test(msg)?'ok':'';
+  const lead=kind==='busy'?'<span class="tk busy" aria-hidden="true"></span>':TOAST_KIND[kind]?`<span class="tk ${kind}" aria-hidden="true"><svg viewBox="0 0 24 24">${TOAST_KIND[kind]}</svg></span>`:'';
+  t.innerHTML=`${lead}<span class="tm">${esc(msg)}</span>${a?`<button type="button" class="ta" aria-label="${esc(tr(a[0],a[1]))}" title="${esc(tr(a[0],a[1]))}"><svg class="tr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5"/></svg><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${a[2]}</svg></button>`:''}`;
+  t.className='toast'+(lead?' tk-on':'')+(a?' ta-on':'');t.style.setProperty('--td',ms+'ms');t.style.translate='';t.style.opacity='';
+  if(a)t.querySelector('.ta').onclick=e=>{e.stopPropagation();toastHide();onAct();};
+  void t.offsetWidth;t.classList.add('show');toastRun(ms);
 }
+{const t=$('#toast');let sx=0,sy=0,drag=null;
+  const hold=()=>{if(!t.classList.contains('show')||t.classList.contains('hold'))return;t.classList.add('hold');clearTimeout(toastT);toastLeft=Math.max(800,toastEnd-Date.now());};
+  const go=()=>{if(!t.classList.contains('hold')||t.matches(':hover,:focus-within')||drag)return;t.classList.remove('hold');toastRun(toastLeft);};
+  t.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold();});
+  t.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse')setTimeout(go,0);});
+  t.addEventListener('focusin',hold);t.addEventListener('focusout',()=>setTimeout(go,0));
+  t.addEventListener('pointerdown',e=>{if(e.target.closest('.ta')||!t.classList.contains('show'))return;drag=e.pointerId;sx=e.clientX;sy=e.clientY;hold();t.classList.add('drag');try{t.setPointerCapture(e.pointerId);}catch(_){}});
+  t.addEventListener('pointermove',e=>{if(e.pointerId!==drag)return;const dx=e.clientX-sx,dy=e.clientY-sy,dn=Math.max(0,dy);
+    const x=Math.abs(dx)>dn?dx:0,y=x?0:dn;t.style.translate=`${x}px ${y}px`;t.style.opacity=String(Math.max(.2,1-Math.max(Math.abs(x),y*2)/220));});
+  const up=e=>{if(e.pointerId!==drag)return;drag=null;t.classList.remove('drag');const [x,y]=(t.style.translate||'0px 0px').split(' ').map(parseFloat);
+    if(Math.abs(x)>70||(y||0)>36){t.style.translate=`${x?Math.sign(x)*240:0}px ${x?0:60}px`;t.style.opacity='0';setTimeout(toastHide,220);}
+    else{t.style.translate='';t.style.opacity='';setTimeout(go,0);}};
+  t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);}
 /* anything that goes wrong shows a short note with the details to copy, instead of a page that stops answering */
 let lastFail=0;
 function onFail(msg,stack){
   if(Date.now()-lastFail<5000)return;lastFail=Date.now();
   const info=`Itinera ${VERSION}\n${location.href.split('?')[0]}\n${navigator.userAgent}\n${msg}\n${stack||''}`;
   toast(tr('出了点问题。可以复制错误信息发给我们。','Something went wrong. Copy the details and send them to us.'),
-    ()=>copyText(info).then(ok=>toast(ok?tr('错误信息已复制','Details copied'):tr('无法复制','Could not copy'))),tr('复制','Copy'));
+    ()=>copyText(info).then(ok=>ok?toast(tr('错误信息已复制','Details copied'),null,null,'ok'):toast(tr('无法复制','Could not copy'),null,null,'err')),'copy','err');
 }
 addEventListener('error',e=>{if(e.target&&e.target!==window)return;if(!e.error&&/^Script error/i.test(e.message||''))return;onFail(e.message,e.error&&e.error.stack);});
 addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&(r.name==='AbortError'||r.name==='TimeoutError'||/Failed to fetch|NetworkError|Load failed|network/i.test(r.message||'')))return;onFail(String((r&&r.message)||r),r&&r.stack);});
@@ -1777,7 +1841,7 @@ let store={trips:[]};
 function loadStore(){try{const x=JSON.parse(localStorage.getItem(SKEY)||'null');if(x&&Array.isArray(x.trips))store=x;}catch(e){}}
 let warnedSave=0;
 function saveStore(){try{localStorage.setItem(SKEY,JSON.stringify(store));}catch(e){if(Date.now()-warnedSave>20000){warnedSave=Date.now();
-  toast(tr('浏览器存储满了或不可用，刚才的修改没有保存。请先备份全部行程。','Browser storage is full or unavailable, so the last change was not saved. Back up all trips now.'),exportAll,tr('备份','Back up'));}}}
+  toast(tr('浏览器存储满了或不可用，刚才的修改没有保存。请先备份全部行程。','Browser storage is full or unavailable, so the last change was not saved. Back up all trips now.'),exportAll,'save','err');}}}
 
 /* ================= state ================= */
 let T=null,curId=null,undoStack=[],redoStack=[],moveMode=false;
@@ -1838,7 +1902,7 @@ function tabLens(x){const bar=$('.htabs'),l=bar&&bar.querySelector('.htl'),on=ba
   l.style.width=on.offsetWidth+'px';l.style.transform=`translateX(${x!=null?x:on.offsetLeft}px)`;bar.classList.add('lens');}
 addEventListener('resize',()=>tabLens());
 /* one light for every glass control: it follows the mouse (touch has its own press feedback) */
-{const SEL='.glass,.htabs,.hbtn,.ibtn,.menu,.toast,.dockx,.themebtn,.langbtn';let lit=null;
+{const SEL='.glass,.htabs,.hbtn,.ibtn,.menu,.dockx,.themebtn,.langbtn';let lit=null;
   document.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const el=e.target.closest&&e.target.closest(SEL);
     if(lit&&lit!==el){lit.classList.remove('lglit');lit=null;}if(!el||el.id==='tbar')return;
     const cs=getComputedStyle(el);if(cs.position==='static')return;
@@ -2000,8 +2064,8 @@ $('#paste').addEventListener('input',()=>{$('#errs').hidden=true;});
 $('#paste').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#go').click();}});
 $('#file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value='';};
 function readFile(f){
-  if(f.size>20e6){toast(tr('文件太大，超过 20 MB。','The file is larger than 20 MB.'));return;}
-  const r=new FileReader();r.onload=()=>importText(r.result,'file');r.onerror=()=>toast(tr('无法读取这个文件。','Could not read this file.'));r.readAsText(f);
+  if(f.size>20e6){toast(tr('文件太大，超过 20 MB。','The file is larger than 20 MB.'),null,null,'err');return;}
+  const r=new FileReader();r.onload=()=>importText(r.result,'file');r.onerror=()=>toast(tr('无法读取这个文件。','Could not read this file.'),null,null,'err');r.readAsText(f);
 }
 /* the official guide library */
 const SAMPLES=[{id:'paris',zh:'#guide-paris-zh',en:'#guide-paris-en',area:['法国','France']},{id:'chengdu',zh:'#guide-chengdu-zh',en:'#guide-chengdu-en',area:['中国','China']},{id:'tokyo',zh:'#guide-tokyo-zh',en:'#guide-tokyo-en',area:['日本','Japan']},{id:'kansai',zh:'#guide-kansai-zh',en:'#guide-kansai-en',area:['日本','Japan']},{id:'london',zh:'#guide-london-zh',en:'#guide-london-en',area:['英国','United Kingdom']},{id:'swiss',zh:'#guide-swiss-zh',en:'#guide-swiss-en',area:['瑞士','Switzerland']},{id:'japan',zh:'#guide-japan-zh',en:'#guide-japan-en',area:['日本','Japan']}];
@@ -2093,7 +2157,7 @@ $('#homeBtn').onclick=e=>{
   if(curId==='demo'&&undoStack.length){
     e.stopPropagation();
     openMenu(e.currentTarget,`<div class="mh">${tr('攻略的修改不会自动保存','Changes to a guide are not saved')}</div><button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button><button type="button" role="menuitem" data-m="leave" class="danger">${tr('不保存，回到首页','Leave without saving')}</button>`,
-      m=>{if(m==='keep'){keepDemo();toast(tr('已保存到我的行程','Saved to My trips'));}leaveTrip();},true);
+      m=>{if(m==='keep'){keepDemo();toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}leaveTrip();},true);
     return;
   }
   leaveTrip();
@@ -2129,7 +2193,7 @@ async function exportAll(){
   const txt=JSON.stringify({kind:BACKUP_KIND,version:1,exported:d.toISOString(),trips:store.trips},null,1),name=`itinera-${day}.json`;
   const file=new File([txt],name,{type:'application/json'});
   if(mob.matches&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});lsSet('itinmap.backupAt',Date.now());renderHomeNote();return;}catch(e){if(e&&e.name==='AbortError')return;}}
-  download(file,name);lsSet('itinmap.backupAt',Date.now());renderHomeNote();toast(tr(`已备份 ${store.trips.length} 个行程`,`Backed up ${store.trips.length} trip${store.trips.length>1?'s':''}`));
+  download(file,name);lsSet('itinmap.backupAt',Date.now());renderHomeNote();toast(tr(`已备份 ${store.trips.length} 个行程`,`Backed up ${store.trips.length} trip${store.trips.length>1?'s':''}`),null,null,'ok');
 }
 /* a backup file restores every trip in it; a trip that is already here keeps whichever copy was edited last */
 function restoreAll(o){
@@ -2140,7 +2204,7 @@ function restoreAll(o){
     if(!cur){store.trips.push({id,updated:up,trip:e.trip});add++;}
     else if(up>cur.updated){cur.trip=e.trip;cur.updated=up;upd++;}});
   saveStore();showHome('gallery');scrollTo(0,0);
-  toast(tr(`已恢复 ${add} 个行程${upd?`，更新 ${upd} 个`:''}`,`Restored ${add} trip${add===1?'':'s'}${upd?`, updated ${upd}`:''}`));
+  toast(tr(`已恢复 ${add} 个行程${upd?`，更新 ${upd} 个`:''}`,`Restored ${add} trip${add===1?'':'s'}${upd?`, updated ${upd}`:''}`),null,null,'ok');
   return true;
 }
 const isBackup=text=>{try{const o=JSON.parse(text);return o&&o.kind===BACKUP_KIND?o:null;}catch(e){return null;}};
@@ -3694,7 +3758,7 @@ function tripMenu(e){
   openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
     (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
     `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button>`,
-    m=>{if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'));}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'));}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+    m=>{if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -3716,7 +3780,7 @@ function buildICS(t){
 function exportICS(){
   const ics=buildICS(T);
   if(!ics){toast(tr('先给每天填上日期，例如 5.1 或 2026-05-01','Give each day a date first, for example 5.1 or 2026-05-01'));return;}
-  download(new Blob([ics],{type:'text/calendar'}),fileBase()+'.ics');toast(tr('已导出，用日历打开这个文件','Exported. Open the file with your calendar'));
+  download(new Blob([ics],{type:'text/calendar'}),fileBase()+'.ics');toast(tr('已导出，用日历打开这个文件','Exported. Open the file with your calendar'),null,null,'ok');
 }
 /* print: every day's timeline on paper (the map is in the share image) */
 /* a small map for one printed day: street tiles, the day's route and its numbered stops with names.
@@ -3762,7 +3826,7 @@ $('#exportBtn').onclick=e=>{
 };
 const backupItems=()=>`<button type="button" role="menuitem" data-m="dl">${tr('下载 .json 文件','Download .json file')}</button><button type="button" role="menuitem" data-m="cp">${tr('复制 JSON','Copy JSON')}</button>`;
 async function backup(m){const txt=JSON.stringify(exportObj(T),null,2);
-  if(m==='dl'){download(new Blob([txt],{type:'application/json'}),fileBase()+'.json');toast(tr('已下载','Downloaded'));}
+  if(m==='dl'){download(new Blob([txt],{type:'application/json'}),fileBase()+'.json');toast(tr('已下载','Downloaded'),null,null,'ok');}
   else toast(await copyText(txt)?tr('JSON 已复制','JSON copied'):tr('无法复制','Could not copy'));}
 const fileBase=()=>T.title.replace(/[\\/:*?"<>|]+/g,'').trim()||'itinerary';
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
@@ -3946,7 +4010,7 @@ async function shareImage(){
     const file=new File([posterBlob],fileBase()+'.png',{type:'image/png'});
     $('#pvShare').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
     $('#toast').classList.remove('show');
-  }catch(e){toast(tr('图片生成失败，请稍后再试。','Could not make the image. Try again later.'));}
+  }catch(e){toast(tr('图片生成失败，请稍后再试。','Could not make the image. Try again later.'),null,null,'err');}
   btn.disabled=false;
 };
 $('#pvShare').onclick=async()=>{try{await navigator.share({files:[new File([posterBlob],fileBase()+'.png',{type:'image/png'})],title:T.title});}catch(e){}};
@@ -3974,7 +4038,7 @@ function locStop(){if(!geo)return;try{navigator.geolocation.clearWatch(geo.watch
   const b=$('#locBtn');if(b){b.setAttribute('aria-pressed','false');b.classList.remove('wait');}if(selected&&!$('#app').hidden)renderDetail(selected);}
 function locate(){
   if(!map)return;
-  if(!navigator.geolocation){toast(tr('这个浏览器不能定位','This browser cannot find your location'));return;}
+  if(!navigator.geolocation){toast(tr('这个浏览器不能定位','This browser cannot find your location'),null,null,'err');return;}
   const b=$('#locBtn');
   if(geo){if(!geo.ll)return;
     const c=map.latLngToContainerPoint(geo.ll),s=map.getSize(),off=Math.hypot(c.x-s.x/2,c.y-(s.y-sheetOffset())/2);
@@ -4048,13 +4112,13 @@ async function shareLink(){
   try{const url=shareBase()+'#trip='+await packTrip(T);
     if(mob.matches&&navigator.share){try{await navigator.share({title:T.title,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
     toast(await copyText(url)?tr('链接已复制。对方打开后，行程会存进他的「我的行程」。','Link copied. Whoever opens it gets the trip in their own My trips.'):tr('无法复制链接','Could not copy the link'));
-  }catch(e){toast(tr('无法生成链接','Could not make the link'));}
+  }catch(e){toast(tr('无法生成链接','Could not make the link'),null,null,'err');}
 }
 /* opening a shared link: the trip is saved once; the same trip opened again goes to the saved copy */
 async function openSharedLink(){
   const m=location.hash.match(/^#trip=([A-Za-z0-9_-]+)/);if(!m)return false;
   try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}
-  let text;try{text=await unpackTrip(m[1]);JSON.parse(text);}catch(e){toast(tr('这个分享链接不完整，打不开。','This share link is incomplete and cannot be opened.'));return false;}
+  let text;try{text=await unpackTrip(m[1]);JSON.parse(text);}catch(e){toast(tr('这个分享链接不完整，打不开。','This share link is incomplete and cannot be opened.'),null,null,'err');return false;}
   const same=store.trips.find(x=>{try{return JSON.stringify(exportObj(x.trip))===text;}catch(e){return false;}});
   if(same){openTrip(same.id);return true;}
   await importText(text,'link');return true;
@@ -4241,7 +4305,7 @@ function costBox(){
   return `<details class="todo cost" ${costOpen?'open':''}><summary><b>${tr('费用','Costs')} · ${esc(money(all))}</b></summary><table class="ctab">${rows}</table><table class="ctab">${days}</table></details>`;
 }
 document.getElementById('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('cost'))costOpen=e.target.open;},true);
-addEventListener('offline',()=>{if(!$('#app').hidden)toast(tr('已离线：行程照常可看可改，底图、搜索和天气要等联网','Offline: the trip still works; the map tiles, search and weather wait for a connection'));});
+addEventListener('offline',()=>{if(!$('#app').hidden)toast(tr('已离线：行程照常可看可改，底图、搜索和天气要等联网','Offline: the trip still works; the map tiles, search and weather wait for a connection'),null,null,'off');});
 
 /* ================= the trip as plain text, for a chat message or a note ================= */
 function tripText(t,only){

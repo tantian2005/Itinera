@@ -384,6 +384,17 @@ async function run(W){
     for(const k of I.KINDS)ok(txt.includes(k),L+'：提到类型 '+k);
   }
 
+  group('提示胶囊');
+  {const el=doc.querySelector('#toast');let n=0;
+    W.toast('已删除',()=>n++);const b=el.querySelector('.ta');
+    ok(el.classList.contains('show')&&b&&b.querySelector('.tr'),'可撤销的提示有图标按钮和倒计时圈');
+    ok(b&&b.getAttribute('aria-label')&&!b.textContent.trim(),'撤销按钮只有图标，带无障碍标签');
+    b.click();eq([n,el.classList.contains('show')],[1,false],'点撤销后执行并收起');
+    W.toast('出错了',()=>{},'copy','err');ok(el.querySelector('.tk.err')&&el.querySelector('.ta'),'错误提示有标记和复制按钮');
+    W.toast('正在生成图片…');ok(el.querySelector('.tk.busy'),'进行中的提示有转圈');
+    W.toast('已备份 2 个行程');ok(el.querySelector('.tk.ok')&&!el.querySelector('.ta'),'完成提示有对勾、没有按钮');
+    W.toastHide();ok(!el.classList.contains('show'),'可以收起');}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
