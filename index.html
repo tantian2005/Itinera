@@ -3689,6 +3689,7 @@ function addFromPreview(){
     else if(day!==''&&T.days[+day])curVisit={di:+day,i:insertStop(T.days[+day],{place:id,time:'',leg:''})};
   },day!==''&&day!=='b'?tr(`已把「${name}」加入 ${dayName(T.days[+day],+day)}`,`Added "${name}" to ${dayName(T.days[+day],+day)}`):tr(`已添加「${name}」`,`Added "${name}"`));
   lastAddDay=day===''?null:day;clearPreview();pendingDay=null;ms.q.value='';ms.x.hidden=true;
+  if(editTrip&&document.activeElement!==$('#tTitle')){editTrip=false;renderHead();}
   openPlace(id,false,curVisit);
 }
 function syncHint(){$('#dragHint').hidden=!moveMode||pickMode||!!pv;}
