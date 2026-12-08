@@ -1125,15 +1125,18 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
   .leg-list .leg-chip>.leg-dist{justify-self:start;padding-left:0}
 }
 
-/* buttons on the sheet: liquid glass with a clear edge, so they read on a solid light or dark panel */
-:root{--lg-btn:linear-gradient(180deg,rgba(255,255,255,.96),rgba(255,255,255,.62));--lg-btn-edge:0 0 0 1px rgba(30,50,90,.15),inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(30,50,90,.06),0 2px 7px rgba(30,50,90,.10)}
-:root[data-theme="dark"]{--lg-btn:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));--lg-btn-edge:0 0 0 1px rgba(255,255,255,.17),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.35)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-btn:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04));--lg-btn-edge:0 0 0 1px rgba(255,255,255,.17),inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.25),0 2px 8px rgba(0,0,0,.35)}}
+/* buttons on the sheet: flat liquid glass — light translucency and a crisp hairline edge, no gradient or drop shadow */
+:root{--lg-btn:rgba(255,255,255,.62);--lg-btn-edge:inset 0 0 0 1px rgba(30,50,90,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+:root[data-theme="dark"]{--lg-btn:rgba(255,255,255,.07);--lg-btn-edge:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.08)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-btn:rgba(255,255,255,.07);--lg-btn-edge:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.08)}}
 .act,.day-h .ibtn,.day-h .ibtn:not(.sm):not(.pri),.st-leg>.leg-go,.day-add .fi.addstop,.visit .v-mbtn,.grp .ibtn.sm,.d-step .ibtn{border:0;background:var(--lg-btn);box-shadow:var(--lg-btn-edge);-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat)}
-.act:hover,.day-h .ibtn:hover,.st-leg>.leg-go:hover,.day-add .fi.addstop:hover,.visit .v-mbtn:hover,.grp .ibtn.sm:hover,.d-step .ibtn:hover:not(:disabled){background:var(--lg-btn),var(--lg-lens)}
-.act.pri,.act.pri:hover{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 60%),var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 70%,#000),inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px color-mix(in srgb,var(--accent) 35%,transparent)}
+.act:hover,.day-h .ibtn:hover,.st-leg>.leg-go:hover,.day-add .fi.addstop:hover,.visit .v-mbtn:hover,.grp .ibtn.sm:hover,.d-step .ibtn:hover:not(:disabled){background:var(--lg-lens)}
+.act.pri,.act.pri:hover{background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
 .d-step .ibtn:disabled{box-shadow:none;background:transparent}
 .visit .v-mbtn,.grp .ibtn.sm,.d-step .ibtn{width:32px;height:32px}
+.day-add{position:relative;align-items:center}
+.day-add>.ico{position:absolute;left:86px;top:calc(50% + 3px);transform:translateY(-50%);width:17px;height:17px;color:var(--accent);pointer-events:none;z-index:1}
+.day-add .fi.addstop{padding-left:40px}
 </style>
 </head>
 <body>
@@ -2523,10 +2526,10 @@ function placeOptions(sel,first){
   return (first||'')+ids.map(k=>`<option value="${esc(k)}" ${k===sel?'selected':''}>${esc(T.places[k].name)}</option>`).join('');
 }
 /* the add-a-stop box: places grouped as stay, sights, food, transport and backups, then a new place */
-function addStopBox(di){
+function addStopBox(di,bare){
   const by=k=>Object.keys(T.places).filter(id=>T.places[id].kind===k).sort((a,b)=>T.places[a].name.localeCompare(T.places[b].name,lang==='en'?'en':'zh'));
   const G=[['hotel',tr('住宿','Stay')],['sight',tr('景点','Sights')],['food',tr('餐厅','Food')],['transport',tr('交通','Transport')],['backup',tr('备选','Backup')]];
-  return `<select class="fi addstop" data-add-stop="${di}" aria-label="${tr('添加地点','Add a place')}"><option value="">${tr('＋ 添加地点','+ Add a place')}</option>`
+  return `<select class="fi addstop" data-add-stop="${di}" aria-label="${tr('添加地点','Add a place')}"><option value="">${bare?tr('添加地点','Add a place'):tr('＋ 添加地点','+ Add a place')}</option>`
     +G.map(([k,l])=>{const ids=by(k);return ids.length?`<optgroup label="${l}">${ids.map(id=>`<option value="${esc(id)}">${esc(T.places[id].name)}</option>`).join('')}</optgroup>`:'';}).join('')
     +`<option value="__new">${tr('新地点…','New place…')}</option></select>`;
 }
@@ -2557,7 +2560,7 @@ const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}"
 function dayView(d,di){
   return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
-    +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${addStopBox(di)}</div></section>`;
+    +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}</div></section>`;
 }
 function modeOptions(sel){return `<option value="">${tr('自动识别','Auto')}</option>`+MODE_KEYS.map(k=>`<option value="${k}" ${sel===k?'selected':''}>${modeName(k)}</option>`).join('');}
 /* Editing keeps the timeline as it is: the same rows, with the text turned into fields. */
