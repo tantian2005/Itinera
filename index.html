@@ -1245,6 +1245,22 @@ body.dnd-on .stops:empty::after{display:block}
 .add-pill .ico{width:17px;height:17px;color:var(--accent)}
 .add-pill:hover{background:var(--lg-lens)}
 .add-pill:active{scale:.95}
+/* the check results: a soft amber card, an icon, pill buttons */
+.warnbox{border-radius:16px;padding:12px 14px;background:color-mix(in srgb,var(--warn) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--warn) 30%,transparent)}
+.warnbox summary{display:flex;align-items:center;gap:9px}
+.warnbox summary::after{content:'';margin-left:auto;width:7px;height:7px;border-right:1.8px solid currentColor;border-bottom:1.8px solid currentColor;rotate:45deg;translate:0 -2px;transition:rotate .2s,translate .2s;opacity:.7}
+.warnbox:not([open]) summary::after{content:'';rotate:-45deg;translate:-2px 0}
+.wb-ic{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--warn);color:#fff}
+.wb-ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+.warnbox .iss{gap:0;margin-top:10px}
+.warnbox .iss li{padding:9px 0;align-items:center;border-top-color:color-mix(in srgb,var(--warn) 22%,transparent)}
+.warnbox button{border:0;border-radius:999px;padding:6px 12px;font-size:12.5px;line-height:1.2;background:color-mix(in srgb,var(--warn) 24%,transparent);color:var(--warn-ink);transition:scale .18s var(--lg-spring),background .12s}
+.warnbox button:hover{background:color-mix(in srgb,var(--warn) 34%,transparent)}
+.warnbox button:active{scale:.95}
+.warnbox button.wb-ghost{background:transparent;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--warn) 40%,transparent)}
+.warnbox button.wb-ghost:hover{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.warnbox button .ico{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
+.warnbox .row{margin-top:4px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent)}
 .add-pill.pri{background:var(--accent);color:var(--accent-ink);box-shadow:none}
 .add-pill.pri .ico{color:currentColor}
 .add-pill.pri:hover{background:var(--accent);filter:brightness(1.08)}
@@ -2697,7 +2713,7 @@ function warnBox(scope){
   const list=issues.map((x,i)=>({...x,i})).filter(x=>scope==null||x.di===scope);
   if(!list.length)return '';
     const nfix=list.filter(x=>x.fix).length,open=issOpen??list.length<=3;
-  return `<details class="warnbox" ${open?'open':''}><summary><b>${tr(`${list.length} 处可能需要修改`,`${list.length} thing${list.length>1?'s':''} to check`)}</b></summary><ul class="iss">${list.map(x=>`<li><span>${esc(x.msg)}</span><span class="iss-act">${x.fix?`<button type="button" data-fix="${x.i}">${esc(x.fix.label)}</button>`:''}${x.id?`<button type="button" data-id="${esc(x.id)}">${tr('查看','Show')}</button>`:''}</span></li>`).join('')}</ul><div class="row">${nfix>1?`<button type="button" data-fixall="${scope==null?'':scope}">${tr(`全部修复（${nfix} 处）`,`Fix all (${nfix})`)}</button>`:''}<button type="button" data-copyfix="${scope==null?'':scope}">${tr('复制修改意见给 AI','Copy notes for the AI')}</button></div></details>`;
+  return `<details class="warnbox" ${open?'open':''}><summary><i class="wb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.5v5"/><path d="M12 17v.1"/></svg></i><b>${tr(`${list.length} 处可能需要修改`,`${list.length} thing${list.length>1?'s':''} to check`)}</b></summary><ul class="iss">${list.map(x=>`<li><span>${esc(x.msg)}</span><span class="iss-act">${x.fix?`<button type="button" data-fix="${x.i}">${esc(x.fix.label)}</button>`:''}${x.id?`<button type="button" class="wb-ghost" data-id="${esc(x.id)}">${tr('查看','Show')}</button>`:''}</span></li>`).join('')}</ul><div class="row">${nfix>1?`<button type="button" data-fixall="${scope==null?'':scope}">${tr(`全部修复（${nfix} 处）`,`Fix all (${nfix})`)}</button>`:''}<button type="button" class="wb-ghost" data-copyfix="${scope==null?'':scope}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>${tr('复制修改意见给 AI','Copy notes for the AI')}</button></div></details>`;
 }
 function placeOptions(sel,first){
   const ids=Object.keys(T.places).sort((a,b)=>T.places[a].name.localeCompare(T.places[b].name,lang==='en'?'en':'zh'));
