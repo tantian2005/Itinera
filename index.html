@@ -1069,6 +1069,8 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .menu button.mi:hover .ico,.menu button.mi:focus-visible .ico{color:var(--accent)}
 .menu button.danger.mi .ico{color:var(--danger)}
 .menu .mdot{width:18px;height:18px;flex:none;display:grid;place-items:center}
+.menu button.mi .mchk{margin-left:auto;color:var(--accent)}
+.menu button.on.mi{font-weight:600}
 .menu .mdot::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
 .menu .mh{padding:8px 12px 4px}
 .poster{background:rgba(10,14,20,.45);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2)}
@@ -3912,6 +3914,9 @@ function openMenu(anchor,html,onPick,left){
   menuEl.querySelectorAll('button[data-m]').forEach(b=>{const k=b.dataset.m,d=MENU_ICO[k];if(!d||b.querySelector('svg'))return;
     b.firstChild&&b.firstChild.nodeType===3&&(b.firstChild.nodeValue=b.firstChild.nodeValue.replace(/^[＋+]\s*/,''));
     b.insertAdjacentHTML('afterbegin',`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);b.classList.add('mi');});
+  /* the chosen item: a check at the end instead of a ✓ typed in front */
+  menuEl.querySelectorAll('button').forEach(b=>{const f=b.firstChild;if(f&&f.nodeType===3&&/^✓\s/.test(f.nodeValue)){f.nodeValue=f.nodeValue.replace(/^✓\s+/,'');b.classList.add('on','mi');b.setAttribute('aria-checked','true');
+    b.insertAdjacentHTML('beforeend','<svg class="ico mchk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>');}});
   document.body.append(menuEl);
   const w=menuEl.offsetWidth,h=menuEl.offsetHeight;
   const up=r.top>innerHeight/2;
