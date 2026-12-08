@@ -1245,6 +1245,12 @@ body.dnd-on .stops:empty::after{display:block}
 .add-pill .ico{width:17px;height:17px;color:var(--accent)}
 .add-pill:hover{background:var(--lg-lens)}
 .add-pill:active{scale:.95}
+.gtip{position:fixed;z-index:5000;left:0;top:0;max-width:260px;padding:6px 11px;border-radius:10px;font:500 12.5px/1.35 var(--font-ui);color:var(--ink);pointer-events:none;
+  background:var(--lg-pop);-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat);border:1px solid var(--lg-hair);box-shadow:0 8px 20px -8px var(--lg-tsh);
+  opacity:0;visibility:hidden;translate:0 4px;transition:opacity .14s,translate .2s var(--lg-ease)}
+.gtip.up{translate:0 -4px}
+.gtip.show{opacity:1;visibility:visible;translate:0 0}
+@media (prefers-reduced-transparency:reduce){.gtip{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--panel)}}
 .chip.chip-add{padding:0;width:32px;justify-content:center;flex:none;color:var(--accent);border-style:dashed}
 .chip.chip-add .ico{width:16px;height:16px}
 /* the import card: the same flat glass language as the rest */
@@ -1418,7 +1424,7 @@ body.dnd-on .stops:empty::after{display:block}
 </div>
 
 <div class="poster" id="poster" hidden><div class="pv-img"><img alt=""></div><div class="pv-bar"><button type="button" class="btn primary" id="pvShare" data-t="分享|Share"></button><button type="button" class="btn" id="pvSave" data-t="保存图片|Save image"></button><button type="button" class="btn" id="pvClose" data-t="关闭|Close"></button></div></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><div class="gtip" id="gtip" aria-hidden="true"></div>
 <div class="sr" id="sr" role="status" aria-live="polite"></div>
 <div class="dropzone" id="dropzone" hidden><div data-t="松开以导入|Drop to import"></div></div>
 
@@ -1611,6 +1617,16 @@ function toast(msg,onAct,act,kind){
     if(Math.abs(x)>70||(y||0)>36){t.style.translate=`${x?Math.sign(x)*240:0}px ${x?0:60}px`;t.style.opacity='0';setTimeout(toastHide,220);}
     else{t.style.translate='';t.style.opacity='';setTimeout(go,0);}};
   t.addEventListener('pointerup',up);t.addEventListener('pointercancel',up);}
+/* with a mouse, a button's title shows as a small glass tip instead of the system's grey box */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){const tip=$('#gtip');let cur=null,tm=0;
+  const hide=()=>{clearTimeout(tm);tip.classList.remove('show');if(cur){if(cur.dataset.gt!=null){cur.setAttribute('title',cur.dataset.gt);delete cur.dataset.gt;}cur=null;}};
+  document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[title]');if(!el||el===cur)return;if(el.closest('.leaflet-container')&&!el.closest('.leaflet-control'))return;hide();
+    const t=el.getAttribute('title');if(!t)return;cur=el;el.dataset.gt=t;el.removeAttribute('title');
+    tm=setTimeout(()=>{if(cur!==el||!el.isConnected)return;tip.textContent=t;tip.style.left='0px';tip.style.top='0px';tip.classList.add('on');
+      const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,up=r.top>h+16&&r.bottom+h+12>innerHeight-8||r.top>innerHeight*.6;
+      tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px';tip.style.top=(up?r.top-h-8:r.bottom+8)+'px';tip.classList.toggle('up',up);tip.classList.add('show');},450);},true);
+  document.addEventListener('mouseout',e=>{if(cur&&(!e.relatedTarget||!cur.contains(e.relatedTarget)))hide();},true);
+  ['pointerdown','keydown','wheel','blur'].forEach(k=>addEventListener(k,hide,true));}
 /* anything that goes wrong shows a short note with the details to copy, instead of a page that stops answering */
 let lastFail=0;
 function onFail(msg,stack){
