@@ -1237,6 +1237,10 @@ body.dnd-on .stops:empty::after{display:block}
 .add-pill .ico{width:17px;height:17px;color:var(--accent)}
 .add-pill:hover{background:var(--lg-lens)}
 .add-pill:active{scale:.95}
+.add-pill.pri{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.add-pill.pri .ico{color:currentColor}
+.add-pill.pri:hover{background:var(--accent);filter:brightness(1.08)}
+.trips.gal .empty{justify-content:center;padding:26px 18px;border:1px dashed var(--lg-hair,var(--line));background:transparent}
 .add-pill:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* spacing pass: one left edge for text inside cards, section labels over the card content, buttons on the content's right edge */
@@ -2022,6 +2026,7 @@ function renderTrips(){
   renderSamples();if(window.renderHomeNote)renderHomeNote();
   const onTrip=e=>{try{return /旅行中|On the trip/.test(tripWhen(e.trip))?1:0;}catch(_){return 0;}},all=[...store.trips].sort((a,b)=>onTrip(b)-onTrip(a)||startKey(b.trip)-startKey(a.trip)||b.updated-a.updated),list=all.filter(e=>tripMatches(e,tripFilter));
   const fb=$('#tripFind');if(fb){fb.hidden=all.length<2&&!tripFilter;}
+  {const nb=$('#newBlank');if(nb)nb.style.display=all.length?'':'none';}
   const card=(e,k)=>{
     const t=e.trip,np=Object.keys(t.places).length;
     return `<li class="trip" data-id="${esc(e.id)}" tabindex="0" role="button" style="--i:${k}">${cardThumb(sketchOf(t),t.dateRange,(y=>`<button type="button" class="c-yr${y?'':' add'}" data-year="${esc(e.id)}" aria-label="${y?tr(`年份 ${yearLabel(y,t)}，点按修改`,`Year ${yearLabel(y,t)}, tap to change`):tr('填写年份','Set the year')}">${y?yearLabel(y,t):tr('＋年份','+ Year')}</button>`)(tripYear(t)))}<div class="tt">${(w=>w?`<span class="c-when">${esc(w)}</span>`:'')(tripWhen(t))}<b>${esc(t.title)}</b>${cardMeta(t.days.length,np,e.updated)}</div><button type="button" class="tdel glass" data-del="${esc(e.id)}" title="${tr('删除','Delete')}" aria-label="${tr(`删除「${t.title}」`,`Delete "${t.title}"`)}">${ICON.trash}</button></li>`;
@@ -2030,7 +2035,7 @@ function renderTrips(){
   const groups=new Map();list.forEach(e=>{const y=tripYear(e.trip)||0;if(!groups.has(y))groups.set(y,[]);groups.get(y).push(e);});
   const ys=[...groups.keys()].sort((a,b)=>(b||-1)-(a||-1));let k=0;
   const html=ys.map(y=>`<li class="ygrp" role="presentation"><h3>${y?y:tr('未填年份','No year yet')}</h3></li>`+groups.get(y).map(e=>card(e,k++)).join('')).join('');
-  $('#trips').innerHTML=!list.length&&all.length?`<li class="empty"><span>${tr('没有符合的行程','No matching trips')}</span></li>`:list.length?(ys.length>1||ys[0]!==0?html:groups.get(ys[0]).map((e,i)=>card(e,i)).join('')):`<li class="empty"><span>${tr('还没有行程','No trips yet')}</span><button type="button" class="btn sm" data-goimp>${tr('导入行程','Import a trip')}</button></li>`;
+  $('#trips').innerHTML=!list.length&&all.length?`<li class="empty"><span>${tr('没有符合的行程','No matching trips')}</span></li>`:list.length?(ys.length>1||ys[0]!==0?html:groups.get(ys[0]).map((e,i)=>card(e,i)).join('')):`<li class="empty"><button type="button" class="add-pill pri" data-goblank>${DI.add}${tr('新建行程','New trip')}</button><button type="button" class="add-pill" data-goimp>${DI.dl}${tr('导入','Import')}</button></li>`;
 }
 function yearMenu(anchor,cur,onPick,t){const y=new Date().getFullYear(),ys=[y+1,y,y-1,y-2,y-3],x=t&&crossesYear(t);
   openMenu(anchor,`<div class="mh">${x?tr('哪年出发？','Year it starts'):tr('哪一年？','Which year?')}</div>`+ys.map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${cur===v?'on':''}">${cur===v?'✓ ':''}${x?`${v}–${String(v+1).slice(2)}`:v}</button>`).join('')+(cur?`<hr><button type="button" role="menuitem" data-m="0">${tr('不填年份','No year')}</button>`:''),m=>onPick(+m),true);}
@@ -2045,6 +2050,7 @@ $('#trips').addEventListener('click',e=>{
       const [en]=store.trips.splice(i,1);saveStore();renderTrips();
       toast(tr(`已删除「${en.trip.title}」`,`Deleted "${en.trip.title}"`),()=>{store.trips.push(en);saveStore();renderTrips();});});return;}
   if(e.target.closest('[data-goimp]')){setHomeTab('import');return;}
+  if(e.target.closest('[data-goblank]')){newBlank();return;}
   const li=e.target.closest('.trip');if(li)openTrip(li.dataset.id);
 });
 $('#tripFind').addEventListener('input',e=>{tripFilter=e.target.value.trim();renderTrips();});
@@ -2716,6 +2722,7 @@ const DI={
   globe:svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.4 2.5 3.4 5.3 3.4 8.5s-1 6-3.4 8.5c-2.4-2.5-3.4-5.3-3.4-8.5s1-6 3.4-8.5z"/>'),
   add:svg('<path d="M12 5v14M5 12h14"/>'),
   cal:svg('<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M12 13v5M9.5 15.5h5"/>'),
+  dl:svg('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>'),
   pinAdd:svg('<path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/>'),
   more:svg('<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>'),
   note:svg('<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>'),
