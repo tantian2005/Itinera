@@ -855,6 +855,27 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 @media (max-width:600px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .htabs button{color:#e8edf8;text-shadow:0 1px 2px rgba(0,0,0,.4)}:root:not([data-theme="light"]) .htabs button[aria-selected="true"]{color:var(--accent)}}
 @media (prefers-reduced-motion:reduce){.htl{transition:none}}
 @media (prefers-reduced-transparency:reduce){.htabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}}
+/* ---------- liquid glass dock: the map toolbar is one shared glass capsule; a light follows the pointer and buttons spring when pressed */
+@media (min-width:821px){
+  #mapwrap>.tbar{gap:3px;padding:5px;border:0;border-radius:999px;isolation:isolate;
+    background:var(--lg-dock,var(--lg-tab));
+    -webkit-backdrop-filter:blur(20px) saturate(1.6) brightness(var(--lg-tbr));backdrop-filter:blur(20px) saturate(1.6) brightness(var(--lg-tbr));
+    box-shadow:0 0 0 .5px var(--lg-r),inset 0 1px 0 var(--lg-sp),inset 0 -1px 1px var(--lg-rim),0 10px 28px var(--lg-tsh)}
+  #mapwrap>.tbar::before,#mapwrap>.tbar::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1}
+  #mapwrap>.tbar::before{background:linear-gradient(140deg,var(--lg-sn),transparent 38%,transparent 72%,var(--lg-rim))}
+  #mapwrap>.tbar::after{background:radial-gradient(110px circle at var(--mx,50%) var(--my,50%),var(--lg-sn),transparent 70%);opacity:0;transition:opacity .3s}
+  #mapwrap>.tbar.lit::after{opacity:.7}
+  #mapwrap>.tbar button{border-radius:999px;color:#2b3654;text-shadow:0 1px 1px rgba(255,255,255,.6);transition:scale .3s var(--lg-spring),background .2s,box-shadow .2s,color .2s}
+  #mapwrap>.tbar button:hover:not(:disabled){background:var(--lg-rim)}
+  #mapwrap>.tbar button:active:not(:disabled){scale:.92;background:var(--lg-rim)}
+  #mapwrap>.tbar button[aria-pressed="true"]{background:var(--lg-th);color:var(--accent);text-shadow:none;box-shadow:0 3px 10px rgba(0,0,0,.14),inset 0 1px 0 var(--lg-sp),inset 0 -1px 0 var(--lg-rim),inset 0 0 0 .5px var(--lg-r)}
+  #mapwrap>.tbar .tsep{background:color-mix(in srgb,var(--ink) 16%,transparent);height:20px}
+  :root[data-theme="dark"] #mapwrap>.tbar{--lg-dock:rgba(14,19,26,.5)}
+  :root[data-theme="dark"] #mapwrap>.tbar button:not([aria-pressed="true"]){color:#e8edf8;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+}
+@media (min-width:821px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) #mapwrap>.tbar{--lg-dock:rgba(14,19,26,.5)}:root:not([data-theme="light"]) #mapwrap>.tbar button:not([aria-pressed="true"]){color:#e8edf8;text-shadow:0 1px 2px rgba(0,0,0,.4)}}
+@media (prefers-reduced-motion:reduce){#mapwrap>.tbar button{transition:none}#mapwrap>.tbar button:active:not(:disabled){scale:none}}
+@media (prefers-reduced-transparency:reduce){#mapwrap>.tbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}#mapwrap>.tbar::after{display:none}}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
 .brand-ops{justify-self:end;display:inline-flex;gap:6px;align-items:center}
 .themebtn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:8px;width:31px;height:29px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
@@ -1555,6 +1576,9 @@ function tabLens(x){const bar=$('.htabs'),l=bar&&bar.querySelector('.htl'),on=ba
   if(!on||!on.offsetWidth){bar.classList.remove('lens');return;}
   l.style.width=on.offsetWidth+'px';l.style.transform=`translateX(${x!=null?x:on.offsetLeft}px)`;bar.classList.add('lens');}
 addEventListener('resize',()=>tabLens());
+/* the dock's light follows the pointer across the glass */
+{const tb=document.getElementById('tbar');if(tb){tb.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!tb.closest('#mapwrap'))return;const r=tb.getBoundingClientRect();tb.style.setProperty('--mx',(e.clientX-r.left)+'px');tb.style.setProperty('--my',(e.clientY-r.top)+'px');tb.classList.add('lit');});
+  tb.addEventListener('pointerleave',()=>tb.classList.remove('lit'));}}
 /* drag along the capsule: the lens follows the finger and the tab under it is chosen on release */
 {const bar=$('.htabs');let d=null;
   bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!mob.matches)return;const on=bar.querySelector('[aria-selected="true"]');if(!on)return;d={x:e.clientX,x0:on.offsetLeft,w:on.offsetWidth,moved:false,id:e.pointerId};});
