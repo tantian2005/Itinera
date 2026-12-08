@@ -543,6 +543,33 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .ms-card .row{flex-wrap:nowrap}
 .ms-card select{flex:1;min-width:0}
 .ms-card .ms-foot{margin:0 -6px}
+.ms-card{gap:12px;padding:8px 8px 6px}
+.pv-head{display:flex;align-items:flex-start;gap:8px}
+.pv-ttl{flex:1;min-width:0}
+.ms-card .pv-ttl .qi{width:100%;margin:0;padding:4px 6px;border:1px solid transparent;border-radius:10px;background:transparent;font-size:18px;font-weight:700;box-sizing:border-box}
+.ms-card .pv-ttl .qi:hover{border-color:var(--line)}
+.ms-card .pv-ttl .qi:focus{border-color:var(--accent);background:var(--field);outline:0}
+.ms-card .pv-ttl .addr{margin:1px 6px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-ic{flex:none;box-sizing:border-box;width:36px;height:36px;border:0;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink);text-decoration:none;
+  background:color-mix(in srgb,var(--ink) 7%,transparent);transition:scale .18s var(--lg-spring),background .12s}
+.pv-ic:hover{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.pv-ic:active{scale:.9}
+.pv-ic .ico{width:17px;height:17px}
+.pv-days{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -8px;padding:2px 8px;scroll-padding:0 8px}
+.pv-days::-webkit-scrollbar{display:none}
+.pvd{flex:none;appearance:none;display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:transparent;cursor:pointer;
+  font:600 13px/1 var(--font-ui);color:var(--ink);white-space:nowrap;transition:background .15s,border-color .15s,color .15s,scale .18s var(--lg-spring)}
+.pvd .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.pvd:active{scale:.95}
+.pvd[aria-pressed="true"]{background:color-mix(in srgb,var(--c,var(--ink)) 14%,transparent);border-color:var(--c,var(--ink));color:var(--ink)}
+.pvd:not([style])[aria-pressed="true"]{background:var(--ink);color:var(--panel)}
+.pv-go{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--lg-hair,var(--line))}
+.pv-add{appearance:none;flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:40px;border:0;border-radius:999px;cursor:pointer;
+  font:700 14.5px/1 var(--font-ui);color:var(--accent-ink);background:var(--accent);transition:scale .18s var(--lg-spring),filter .12s}
+.pv-add:hover{filter:brightness(1.08)}
+.pv-add:active{scale:.97}
+.pv-add .ico{width:17px;height:17px;stroke-width:2.4}
+.pvd:focus-visible,.pv-ic:focus-visible,.pv-add:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* drag to reorder in the side panel */
 .grip{all:unset;box-sizing:border-box;flex:none;width:24px;height:28px;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:0;touch-action:none;border-radius:5px}
 .grip svg{width:10px;height:16px;fill:currentColor}
@@ -3506,13 +3533,17 @@ function renderCard(){
   if(!pv)return;
   const keep=document.activeElement&&document.activeElement.id==='pvName';
   ms.res.hidden=false;
+  const dc=(v,l,c,lab)=>`<button type="button" class="pvd" data-pvd="${v}" aria-pressed="${pv.day===v}" ${c?`style="--c:${c}"`:''} ${lab?`aria-label="${esc(lab)}"`:''}>${c?'<i class="dot"></i>':''}${esc(l)}</button>`;
+  const mapA=(href,l)=>`<a class="pv-ic" href="${href}" target="_blank" rel="noopener" aria-label="${l}" title="${l}">${DI.map}</a>`;
   ms.res.innerHTML=`<div class="ms-card">
-    <input class="qi" id="pvName" value="${esc(pv.name)}" placeholder="${tr('给这个地点起个名字','Name this place')}" aria-label="${tr('名称','Name')}">
-    <div class="addr">${pv.addr?esc(pv.addr)+'<br>':''}${pv.lat.toFixed(5)}, ${pv.lng.toFixed(5)}</div>
-    <div class="seg" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-pvk="${k}" aria-pressed="${pv.kind===k}">${kindName(k)}</button>`).join('')}</div>
-    <div class="row"><select class="fi" id="pvDay" aria-label="${tr('加入哪一天','Add to which day')}"><option value="">${tr('先不安排','Not scheduled yet')}</option>${T.days.map((d,i)=>`<option value="${i}" ${pv.day===String(i)?'selected':''}>${esc(dayName(d,i)+(d.title?' '+d.title:''))}</option>`).join('')}<option value="b" ${pv.day==='b'?'selected':''}>${tr('备选地点','Backup places')}</option></select><button type="button" class="btn primary sm" id="pvAdd">${tr('添加','Add')}</button></div>
-    <div class="ms-foot">${inMainland(pv.lat,pv.lng)?`<a class="linkbtn" href="${amapMarker(pv.lat,pv.lng,pv.name)}" target="_blank" rel="noopener">${tr('在高德地图查看','View in Amap')}</a>`:''}<a class="linkbtn" href="${gmapAt(pv.lat,pv.lng)}" target="_blank" rel="noopener">${tr('在 Google 地图查看','View in Google Maps')}</a><span class="sp"></span><button type="button" class="linkbtn" data-ms="cancel">${tr('取消','Cancel')}</button></div>
+    <div class="pv-head"><div class="pv-ttl"><input class="qi" id="pvName" value="${esc(pv.name)}" placeholder="${tr('给这个地点起个名字','Name this place')}" aria-label="${tr('名称','Name')}">
+      <div class="addr" title="${pv.lat.toFixed(5)}, ${pv.lng.toFixed(5)}">${esc(pv.addr||`${pv.lat.toFixed(4)}, ${pv.lng.toFixed(4)}`)}</div></div>
+      <button type="button" class="pv-ic" data-ms="cancel" aria-label="${tr('取消','Cancel')}" title="${tr('取消','Cancel')}"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+    <div class="seg kinds" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-pvk="${k}" aria-pressed="${pv.kind===k}">${kindName(k)}</button>`).join('')}</div>
+    <div class="pv-days" role="group" aria-label="${tr('加入哪一天','Add to which day')}">${T.days.map((d,i)=>dc(String(i),dayName(d,i),dvar(i),dayName(d,i)+(d.title?' '+d.title:''))).join('')}${dc('b',tr('备选地点','Backup list'),'var(--backup)')}${dc('',tr('先不安排','Later'))}</div>
+    <div class="pv-go">${inMainland(pv.lat,pv.lng)?mapA(amapMarker(pv.lat,pv.lng,pv.name),tr('在高德地图查看','View in Amap')):''}${mapA(gmapAt(pv.lat,pv.lng),tr('在 Google 地图查看','View in Google Maps'))}<button type="button" class="pv-add" id="pvAdd">${DI.add}${tr('添加','Add')}</button></div>
   </div>`;
+  {const on=ms.res.querySelector('.pvd[aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});}
   if(keep){const n=$('#pvName');n.focus();n.setSelectionRange(n.value.length,n.value.length);}
 }
 function clearPreview(){pv=null;if(pvMarker){pvMarker.remove();pvMarker=null;}ms.res.hidden=true;syncHint();}
@@ -3583,10 +3614,10 @@ ms.res.addEventListener('click',e=>{
   if(b.dataset.ms==='pick'){setPick(true);return;}
   if(b.dataset.ms==='cancel'){clearPreview();return;}
   if(b.dataset.pvk){pv.kind=b.dataset.pvk;pv.kindTouched=true;renderCard();return;}
+  if(b.dataset.pvd!=null){pv.day=b.dataset.pvd;ms.res.querySelectorAll('.pvd').forEach(x=>x.setAttribute('aria-pressed',x===b));return;}
   if(b.id==='pvAdd')addFromPreview();
 });
 ms.res.addEventListener('input',e=>{if(e.target.id==='pvName'&&pv){pv.name=e.target.value;pv.touched=true;}});
-ms.res.addEventListener('change',e=>{if(e.target.id==='pvDay'&&pv)pv.day=e.target.value;});
 ms.res.addEventListener('keydown',e=>{if(e.target.id==='pvName'&&e.key==='Enter'){e.preventDefault();addFromPreview();}else if(e.key==='Escape')clearPreview();});
 document.addEventListener('pointerdown',e=>{
   if(!$('#msearch').contains(e.target)&&!pv&&!e.target.closest('.leaflet-container'))hideRes();
@@ -4074,7 +4105,7 @@ function locate(){
     if(geo.first){geo.first=false;centerLL(ll,Math.max(map.getZoom(),15));
       const n=nearestStop(ll);if(n)toast(tr(`离「${n.name}」${fmtKm(n.d)}`,`${fmtKm(n.d)} from ${n.name}`));
       if(selected)renderDetail(selected);}
-  },err=>{toast(err.code===1?tr('没有定位权限。请在浏览器或系统设置里允许这个网站使用位置。','No permission to use your location. Allow it for this site in the browser or system settings.'):tr('暂时无法获取位置','Could not get your location right now'));locStop();},
+  },err=>{toast(err.code===1?tr('没有定位权限。请在浏览器或系统设置里允许这个网站使用位置。','No permission to use your location. Allow it for this site in the browser or system settings.'):tr('暂时无法获取位置','Could not get your location right now'),null,null,'err');locStop();},
   {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
 }
 /* the closest place of the day on screen (or of the trip) to a point */
