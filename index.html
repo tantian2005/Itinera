@@ -263,6 +263,10 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .notes{margin:10px 0 2px;padding:8px 11px;border-radius:9px;background:color-mix(in srgb,var(--c) 7%,transparent);color:var(--ink);font-size:13px;line-height:1.55;white-space:pre-wrap}
 .day-t p{display:flex;flex-wrap:wrap;align-items:center;gap:0 9px}
 .day-t p span+span::before{content:"";display:inline-block;width:1px;height:11px;background:var(--line);margin-right:9px;vertical-align:-1px}
+/* a separator never starts a wrapped line: each part carries its own bar, and the first 10px of the line are clipped away */
+.day-t p{gap:0;margin-left:-10px;clip-path:inset(0 0 0 10px)}
+.day-t p span{white-space:nowrap;margin-right:9px}
+.day-t p span::before{content:"";display:inline-block;width:1px;height:11px;background:var(--line);margin-right:9px;vertical-align:-1px}
 .stops{list-style:none;margin:12px 0 4px;padding:0;position:relative}
 .stops:empty{min-height:40px;border:1.5px dashed var(--line);border-radius:9px}
 .stop{position:relative}
