@@ -365,6 +365,25 @@ async function run(W){
     eq(W.normalize({year:'abc',places:{a:{name:'A',lat:1,lng:1}},days:[{stops:['a']}]}).t.year,undefined,'不合理的年份不读');
     const now=new Date(2026,11,7,10);const fy=trip({},[D('9.26')]);fy.year=2027;eq(W.tripWhen(fy,now)!=='',true,'填了年份时，远的日期也显示倒计时');}
 
+  group('给 AI 的提示词');
+  for(const L of ['zh','en']){
+    const txt=doc.querySelector(L==='zh'?'#promptZh':'#promptEn').textContent,a=txt.indexOf('{"version"'),b=txt.indexOf('\n\n',a);
+    let ex;try{ex=JSON.parse(txt.slice(a,b));}catch(e){ok(false,L+'：例子是合法的 JSON',e.message);continue;}
+    const r=W.normalize(ex);eq([r.E,r.W],[[],[]],L+'：例子导入没有错误和警告');
+    I.T=r.t;W.derive();W.computeIssues();eq(I.issues.map(x=>x.msg),[],L+'：例子没有检查问题');
+    const t=r.t,d2=t.days[1],lv=d2.stops.find(s=>s.place==='louvre');
+    eq([t.year,t.cur,t.todo.length],[2027,'EUR',2],L+'：year、currency、todo');
+    eq([lv.cost,lv.cur,lv.ref],['22','EUR','LV-8K2Q'],L+'：一站的费用和预订号');
+    eq(W.closedDays(t.places.louvre),[2],L+'：facts 里的闭馆日');ok(W.openHours(t.places.louvre),L+'：facts 里的开放时间');
+    eq(W.bookingsDue(t).map(x=>x.id),[],L+'：有预订号的地方不再列入待办');
+    eq(W.exportObj(W.normalize(W.exportObj(t)).t),W.exportObj(t),L+'：导出再导入不变');
+    const n=W.autoTimes(d2,15),cf=d2.stops.find(s=>s.place==='cafe'),gn=d2.stops.find(s=>s.place==='gare_nord');
+    ok(n>0&&cf.time>'12:00'&&gn.time&&gn.time<'14:31',L+'：空着的时间按交通补全，不超过车次的出发时间',JSON.stringify(d2.stops.map(s=>[s.time,s.end])));
+    eq(d2.stops.at(-1).time,'15:57',L+'：车次的到达时间不变');
+    for(const m of I.MODE_KEYS)ok(txt.includes(m),L+'：提到交通方式 '+m);
+    for(const k of I.KINDS)ok(txt.includes(k),L+'：提到类型 '+k);
+  }
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
