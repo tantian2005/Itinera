@@ -194,6 +194,23 @@ async function run(W){
     I.shiftDay(d,30);eq(d.stops.map(s=>[s.time,s.end||'',s.leg]),[['','09:30','09:30–10:00 地铁 7 号线；10:00–10:10 步行'],['10:10','00:20',''],['','','']],'推后 30 分钟：到达、离开和交通里的时间都改，跨过午夜');
     I.shiftDay(d,-30);eq([d.stops[0].end,d.stops[1].end,d.stops[0].leg],['09:00','23:50','09:00–09:30 地铁 7 号线；09:30–09:40 步行'],'再提前 30 分钟就回到原样');}
 
+  group('按交通排时间');
+  {const up5=m=>Math.ceil(m/5)*5,hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),mn=t=>{const [a,b]=t.split(':');return +a*60+ +b;};/* hotel → a 1 km walk → b 3 km by car → hotel; b already has its own arrival time */
+    const t=trip({h:P('酒店',48.8700,2.3300,'hotel'),a:P('A',48.8790,2.3300),b:P('B',48.9060,2.3300,'food')},[{date:'',stops:[{place:'h',time:'',end:'09:00',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'12:30',leg:''},{place:'h',time:'',leg:''}]}]);
+    I.T=t;const d=t.days[0],w=W.travelMin(d,0).min;ok(w>=10&&w<=20,'1 公里步行约 15 分钟',w);
+    const n=W.autoTimes(d,15);
+    eq(d.stops[1].time,hm(up5(9*60+w+15)),'空着的到达时间 = 离开 + 路上 + 余量，取整到 5 分钟');
+    eq(d.stops[1].end,hm(up5(mn(d.stops[1].time)+90)),'景点按 90 分钟停留补上离开时间');
+    eq(d.stops[2].time,'12:30','自己填的时间不改');
+    eq(d.stops[2].end,'13:30','餐厅停留 60 分钟');
+    ok(!!d.stops[3].time&&n===4,'最后一站也排上，返回排了几个',n);
+    const m=W.autoTimes(d,15);eq(m,0,'再排一次不改任何时间');
+    const f={stops:[{place:'h',time:'',end:'08:00',leg:'08:15–09:30 火车'},{place:'b',time:'',leg:''}]};eq((W.autoTimes(f,15),f.stops[1].time),'09:30','交通里写了时刻表就用它的到达时间');
+    const tight=trip(t.places,[{date:'',stops:[{place:'h',time:'',end:'09:00',leg:''},{place:'b',time:'09:05',leg:''}]}]);
+    I.T=tight;W.derive();W.computeIssues();const x=I.issues.find(z=>/只留了|only/.test(z.msg));ok(!!x,'路上时间不够时列进检查结果',I.issues.map(z=>z.msg).join(' | '));
+    if(x){x.fix.run();ok(mn(tight.days[0].stops[1].time)-9*60>=W.travelMin(tight.days[0],0).min,'一键把后面推后到够用');}
+    const r=W.normalize({slack:10,places:{a:{name:'A',lat:1,lng:1}},days:[{stops:['a']}]});eq([r.t.slack,W.exportObj(r.t).slack],[10,10],'每段余量随行程导入导出');}
+
   group('对调两天');
   {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
     I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}

@@ -964,7 +964,7 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .poster .pv-bar{padding:5px;gap:4px;border-radius:999px;background:var(--lg-pop);-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat);box-shadow:var(--lg-edge),0 10px 28px rgba(0,0,0,.3)}
 .poster .pv-bar .btn{border:0;border-radius:999px;background:transparent;box-shadow:none}
 .poster .pv-bar .btn.primary{background:var(--accent);color:var(--accent-ink)}
-.hbtn,.ibtn:not(.sm){border:0;border-radius:50%;background:var(--lg-ctl);box-shadow:var(--lg-edge),0 3px 10px var(--lg-tsh);transition:scale .3s var(--lg-spring),background .2s}
+.hbtn,.ibtn:not(.sm):not(.pri){border:0;border-radius:50%;background:var(--lg-ctl);box-shadow:var(--lg-edge),0 3px 10px var(--lg-tsh);transition:scale .3s var(--lg-spring),background .2s}
 .hbtn:active,.ibtn:active,.tdel:active{scale:.9}
 /* the light: a soft highlight under the mouse on any glass control */
 .lglit::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(90px circle at var(--mx,50%) var(--my,50%),var(--lg-sn),transparent 70%);opacity:.65}
@@ -1591,6 +1591,7 @@ function normalize(raw){
   });
   if(!Object.keys(t.places).length&&!t.days.length)throw new Error(tr('没有找到行程内容。JSON 里需要有 places 和 days。','No itinerary found. The JSON needs places and days.')+(E.length?' '+E.join(' '):''));
   {const c=str(pick(o,['currency','cur','币种'])).toUpperCase();if(/^[A-Z]{3}$/.test(c))t.cur=c;}
+  {const k=+pick(o,['slack','buffer','余量']);if(k>=0&&k<=120)t.slack=Math.round(k);}
   {const y=+pick(o,['year','年份','年']);if(y>=1900&&y<=2200)t.year=y;}
   /* the to-do list: [{text, done}] or plain strings */
   {const td=pick(o,['todo','todos','checklist','待办','清单']);if(Array.isArray(td)){const l=td.map(x=>typeof x==='string'?{text:x.trim(),done:false}:x&&typeof x==='object'?{text:str(x.text??x.title??x.item),done:!!(x.done??x.checked)}:null).filter(x=>x&&x.text);if(l.length)t.todo=l;}}
@@ -1604,7 +1605,7 @@ function exportObj(t){
     Object.assign(o,{lat:p.lat,lng:p.lng,approx:!!p.approx,kind:p.kind,desc:p.desc||'',facts:p.facts||[]});
     if(p.link)o.link=p.link;places[id]=o;
   }
-  return {version:1,title:t.title,dateRange:t.dateRange,...(t.year?{year:t.year}:{}),...(t.cur?{currency:t.cur}:{}),places,
+  return {version:1,title:t.title,dateRange:t.dateRange,...(t.year?{year:t.year}:{}),...(t.cur?{currency:t.cur}:{}),...(t.slack!=null?{slack:t.slack}:{}),places,
     days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o={place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;return o;})})),
     backups:[...t.backups],...(t.todo&&t.todo.length?{todo:t.todo.map(x=>({text:x.text,done:!!x.done}))}:{})};
 }
@@ -2330,6 +2331,12 @@ function computeIssues(){
         fix:d.stops.length>1&&T.places[last]&&T.places[last].kind==='transport'&&d.stops[d.stops.length-2].place===stay&&nextStart===stay
           ?{label:tr(`去掉末尾的「${nm(last)}」`,`Remove "${nm(last)}" at the end`),run:()=>{d.stops.pop();const z=d.stops[d.stops.length-1];z.leg='';delete z.mode;}}
           :{label:tr('在末尾加上住处','End at the stay'),run:()=>d.stops.push({place:stay,time:'',end:'',leg:''})}});
+    /* too tight: less time between leaving one stop and reaching the next than the way takes */
+    for(let i=0;i<d.stops.length-1;i++){const s=d.stops[i],nx=d.stops[i+1],tm=travelMin(d,i),g=dur(s.end||s.time,nx.time);
+      if(!tm||tm.fixed||!tm.min||g==null||g>=tm.min||g>720)continue;const need=up5(tm.min-g);
+      out.push({di,msg:tr(`${dn}从「${nm(s.place)}」到「${nm(nx.place)}」约需 ${fmtDur(tm.min)}，只留了 ${fmtDur(g)||'0 分钟'}。`,`${dn}: "${nm(s.place)}" to "${nm(nx.place)}" takes about ${fmtDur(tm.min)}, but only ${fmtDur(g)||'0 min'} is left.`),
+        ai:tr(`${dn}的「${nm(nx.place)}」到达时间太早，路上约需 ${fmtDur(tm.min)}，请推后。`,`On ${dn}, the arrival at "${nm(nx.place)}" is too early; the way takes about ${fmtDur(tm.min)}.`),
+        fix:{label:tr(`后面推后 ${need} 分钟`,`Move the rest ${need} min later`),run:()=>{for(let k=i+1;k<d.stops.length;k++){const z=d.stops[k];if(z.time)z.time=shiftTime(z.time,need);if(z.end)z.end=shiftTime(z.end,need);}}}});}
     for(let i=1;i<d.stops.length;i++){
       const a=legParts(d.stops[i-1].leg),b=legParts(d.stops[i].leg);
       const dup=a.filter(x=>b.some(y=>(rangeKey(x)&&rangeKey(x)===rangeKey(y))||x.replace(/\s/g,'')===y.replace(/\s/g,'')));
@@ -2405,6 +2412,7 @@ function addStopBox(di){
     +`<option value="__new">${tr('新地点…','New place…')}</option></select>`;
 }
 const ICON={
+  clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
   edit:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',
   done:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
   trash:'<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
@@ -2456,6 +2464,39 @@ function shiftDay(d,m){
   d.stops.forEach(s=>{if(s.time)s.time=shiftTime(s.time,m);if(s.end)s.end=shiftTime(s.end,m);
     if(s.leg)s.leg=s.leg.replace(/\b(\d{1,2}):(\d{2})\b/g,(t,h,mm)=>+h<24&&+mm<60?shiftTime(String(h).padStart(2,'0')+':'+mm,m):t);});
 }
+/* ---------- times from the transport: each empty arrival = the last departure + the way there + slack ---------- */
+const SLACK_DEF=15,slackOf=t=>(t&&t.slack!=null?t.slack:SLACK_DEF);
+/* how long a stay usually takes, by kind */
+const STAY={sight:90,food:60,hotel:30,transport:30,backup:60};
+const up5=m=>Math.ceil(m/5)*5,hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
+/* minutes on the way from stop i to i+1: the times written in the leg when there are any, otherwise a rough estimate; null for flights and boats */
+function travelMin(d,i){
+  const s=d.stops[i],nx=d.stops[i+1];if(!nx)return null;const info=legInfo(d,i);if(!info)return null;
+  const rs=legParts(s.leg).map(x=>x.match(RANGE)).filter(Boolean);
+  if(rs.length){const a=mins(normTime(rs[0][1])),b=mins(normTime(rs[rs.length-1][2]));if(a!=null&&b!=null)return {min:((b-a)%1440+1440)%1440,fixed:normTime(rs[rs.length-1][2]),from:normTime(rs[0][1])};}
+  if(info.dk<.05)return {min:0};
+  if(info.long)return null;
+  let m=(info.items[0]||{}).mode||'route';if(m==='flight'||m==='boat')return null;
+  if(m==='route')m=info.dk<1.5?'walk':'motor';
+  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,car:road,motor:road}[m];if(!v)return null;
+  const n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|tram/.test(m)?6:0);
+  return {min:Math.max(1,Math.round(n))};
+}
+/* fill only the empty times of a day; times the plan already has are never changed. Returns how many were filled. */
+function autoTimes(d,slack){
+  let n=0;const S=d.stops;if(!S.length)return 0;
+  if(!S[0].time&&!S[0].end){S[0].end='09:00';n++;}
+  for(let i=0;i<S.length-1;i++){
+    const s=S[i],nx=S[i+1],p=T.places[s.place]||{};
+    let out=mins(s.end);
+    if(out==null&&mins(s.time)!=null){out=mins(s.time)+(STAY[p.kind]||60);if(i>0||!s.time){s.end=hm(up5(out));n++;out=mins(s.end);}}
+    if(out==null)continue;
+    const tm=travelMin(d,i);if(!tm||nx.time)continue;
+    /* a fixed timetable in the leg (a train at 08:15–09:30) wins; otherwise travel plus slack, rounded up to 5 minutes */
+    nx.time=tm.fixed?tm.fixed:hm(up5(out+tm.min+(tm.min?slack:0)));n++;
+  }
+  return n;
+}
 /* swap the plans of two days; the dates stay where they are, so a plan moves to the other date */
 /* a new day right after day di, dated the day after it; the days after it that ran on day by day move one day later */
 function insertDayAfter(days,di){
@@ -2479,7 +2520,7 @@ function dayEdit(d,di){
   return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn(`data-mv-day="${di}" data-to="${di-1}" ${di?'':'disabled'}`,ICON.up,tr('和前一天对调','Swap with the day before'),'sm')}${ibtn(`data-mv-day="${di}" data-to="${di+1}" ${di<T.days.length-1?'':'disabled'}`,ICON.down,tr('和后一天对调','Swap with the day after'),'sm')}${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
     +`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
+    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
 }
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
@@ -2548,6 +2589,11 @@ panel.addEventListener('click',e=>{
   if(b.dataset.step){const [di,i]=b.dataset.step.split(':').map(Number),st=T.days[di]&&T.days[di].stops[i],back=b===b.parentNode.querySelector('.ibtn');
     if(st){openPlace(st.place,true,{di,i});const again=panel.querySelector(back?'.d-step .ibtn:first-child':'.d-step .ibtn:last-child');if(again&&!again.disabled)again.focus();}return;}
   if(b.dataset.optDay!=null){optimizeDay(+b.dataset.optDay);return;}
+  if(b.dataset.autoDay!=null){e.stopPropagation();const di=+b.dataset.autoDay,D=T.days[di];if(!D)return;const cur=slackOf(T);
+    openMenu(b,`<div class="mh">${tr('每段路多留','Slack per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不留','None')}</button>`).join(''),
+      m=>{const v=+m,n=autoTimes(JSON.parse(JSON.stringify(D)),v);
+        if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast(tr('没有空着的时间可排','No empty times to fill'));return;}
+        commit(()=>{T.slack=v;autoTimes(D,v);},tr(`排好了 ${n} 个时间`,`Filled ${n} time${n>1?'s':''}`));},true);return;}
   if(!selected||!T.places[selected])return;
   const p=T.places[selected];
   if(b.dataset.kind){const k=b.dataset.kind;if(p.kind!==k)commit(()=>{p.kind=k;});return;}
