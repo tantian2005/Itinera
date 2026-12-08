@@ -1063,7 +1063,8 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 /* menus and the search results: the same flat glass as the toast, one hairline and a soft drop */
 .menu,.ms-res,.laymenu{border:1px solid var(--lg-hair);box-shadow:0 14px 34px -10px var(--lg-tsh),0 1px 3px rgba(0,0,0,.06)}
 .menu{padding:5px;min-width:200px}
-.menu button,.menu a{padding:9px 12px;font-size:14.5px;line-height:1.3}
+.menu{max-width:min(340px,calc(100vw - 16px));box-sizing:border-box}
+.menu button,.menu a{box-sizing:border-box;max-width:100%;padding:9px 12px;font-size:14.5px;line-height:1.3}
 .menu button.mi{display:flex;align-items:center;gap:11px}
 .menu button.mi .ico{width:18px;height:18px;flex:none;color:var(--muted)}
 .menu button.mi:hover .ico,.menu button.mi:focus-visible .ico{color:var(--accent)}
