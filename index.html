@@ -3962,7 +3962,7 @@ function tripText(t,only){
   const L=[],P=id=>t.places[id]||{name:id};
   if(only==null){L.push(t.title);const r=t.dateRange||autoRange(t.days);if(r)L.push(r);}
   t.days.forEach((d,di)=>{if(only!=null&&only!==di)return;
-    L.push('',[d.date||tr(`第${di+1}天`,`Day ${di+1}`),wdShow(d),d.title].filter(Boolean).join(' '));
+    L.push('',[d.date||tr(`第${di+1}天`,`Day ${di+1}`),d.weekday,d.title].filter(Boolean).join(' '));
     if(d.notes)L.push(d.notes);
     d.stops.forEach((s,i)=>{const tm=s.time&&s.end?`${s.time}–${s.end}`:s.time||(s.end?tr(`${s.end} 出发`,`leave ${s.end}`):'');
       L.push(`${tm?tm+'  ':''}${P(s.place).name}${s.note?tr('（',' (')+s.note+tr('）',')'):''}${s.ref?tr(`  预订号 ${s.ref}`,`  ref ${s.ref}`):''}`);
