@@ -2657,7 +2657,14 @@ function openNow(p,now=new Date()){
 }
 /* ---------- money: a cost and currency on any stop, summed per day and for the trip ---------- */
 const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY'];
-const defCur=()=>T&&T.cur||(lang==='en'?'EUR':'CNY');
+/* a trip with no currency yet takes the local one of most of its places (coarse boxes; null where the currency is not in CURS) */
+const CUR_BOX=[['HKD',22.15,22.57,113.83,114.45],['TWD',21.8,25.4,119.9,122.1],['KRW',33,38.7,124.5,129.6],['JPY',24,46,123,146],['SGD',1.15,1.48,103.6,104.1],['THB',5.6,20.5,97.3,105.7],
+  ['AUD',-44,-10,113,154],['CHF',45.8,47.81,5.95,10.5],['EUR',51.4,55.4,-10.6,-6],['GBP',49.9,58.7,-8.2,1.8],['EUR',59.7,70.1,20.5,31.6],['EUR',54.4,59.7,21,28.3],[null,48.5,55,12.1,24.2],[null,45.7,48.6,16.1,22.9],[null,54.5,71,4.5,31],
+  ['TRY',36,42.1,26.1,45],['EUR',35.8,55.1,-9.6,24.2],['USD',24.5,49.4,-125,-66.9]];
+function curAt(lat,lng){if(inMainland(lat,lng))return 'CNY';const b=CUR_BOX.find(([,a,z,w,e])=>lat>=a&&lat<=z&&lng>=w&&lng<=e);return b?b[0]:null;}
+function guessCur(){if(!T)return null;const n={};for(const id in T.places){const p=T.places[id];if(p.lat==null)continue;const c=curAt(p.lat,p.lng);if(c)n[c]=(n[c]||0)+1;}
+  let best=null;for(const c in n)if(!best||n[c]>n[best])best=c;return best;}
+function defCur(){return T&&T.cur||guessCur()||(lang==='en'?'EUR':'CNY');}
 function money(sums){
   return Object.entries(sums).filter(([,v])=>v>0).map(([c,v])=>{try{return new Intl.NumberFormat(lang==='en'?'en-GB':'zh-CN',{style:'currency',currency:c,maximumFractionDigits:v%1?2:0}).format(v);}catch(e){return v+' '+c;}}).join(' + ');
 }
@@ -2784,9 +2791,9 @@ function addStopBox(di,bare){
   if(!Object.keys(T.places).length)return `<button type="button" class="fi addstop" data-new-stop="${di}">${bare?tr('添加地点','Add a place'):tr('＋ 添加地点','+ Add a place')}</button>`;
   const by=k=>Object.keys(T.places).filter(id=>T.places[id].kind===k).sort((a,b)=>T.places[a].name.localeCompare(T.places[b].name,lang==='en'?'en':'zh'));
   const G=[['hotel',tr('住宿','Stay')],['sight',tr('景点','Sights')],['food',tr('餐厅','Food')],['transport',tr('交通','Transport')],['backup',tr('备选','Backup')]];
-  return `<select class="fi addstop" data-add-stop="${di}" aria-label="${tr('添加地点','Add a place')}"><option value="">${bare?tr('添加地点','Add a place'):tr('＋ 添加地点','+ Add a place')}</option>`
+  return `<select class="fi addstop" data-add-stop="${di}" aria-label="${tr('添加地点','Add a place')}"><option value="">${bare?tr('添加地点','Add a place'):tr('＋ 添加地点','+ Add a place')}</option><option value="__new">${tr('搜索新地点…','Find a new place…')}</option>`
     +G.map(([k,l])=>{const ids=by(k);return ids.length?`<optgroup label="${l}">${ids.map(id=>`<option value="${esc(id)}">${esc(T.places[id].name)}</option>`).join('')}</optgroup>`:'';}).join('')
-    +`<option value="__new">${tr('新地点…','New place…')}</option></select>`;
+    +`</select>`;
 }
 const ICON={
   clock:'<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
