@@ -1245,6 +1245,8 @@ body.dnd-on .stops:empty::after{display:block}
 .add-pill .ico{width:17px;height:17px;color:var(--accent)}
 .add-pill:hover{background:var(--lg-lens)}
 .add-pill:active{scale:.95}
+.chip.chip-add{padding:0;width:32px;justify-content:center;flex:none;color:var(--accent);border-style:dashed}
+.chip.chip-add .ico{width:16px;height:16px}
 /* the import card: the same flat glass language as the rest */
 .card.h-import{border-radius:22px;border:1px solid var(--lg-hair);box-shadow:0 14px 34px -14px var(--lg-tsh)}
 .h-import .btn{border-radius:999px;padding-left:14px;padding-right:16px}
@@ -2392,7 +2394,7 @@ function renderChips(){
   const items=[{v:'all',l:tr('全部','All')}].concat(T.days.map((d,i)=>({v:String(i),l:dayName(d,i),c:dvar(i)})));
   if(backupIds().length)items.push({v:'b',l:tr('备选','Backup'),c:'var(--backup)'});
   const cur=activeDay==null?'all':String(activeDay);
-  const box=$('#chips');box.innerHTML=items.map(it=>`<button type="button" class="chip" data-v="${it.v}" aria-pressed="${cur===it.v}" ${it.c?`style="--c:${it.c}"`:''}>${it.c?'<i class="dot"></i>':''}${esc(it.l)}</button>`).join('');;
+  const box=$('#chips');box.innerHTML=items.map(it=>`<button type="button" class="chip" data-v="${it.v}" aria-pressed="${cur===it.v}" ${it.c?`style="--c:${it.c}"`:''}>${it.c?'<i class="dot"></i>':''}${esc(it.l)}</button>`).join('')+`<button type="button" class="chip chip-add" data-v="add" aria-label="${tr('添加一天','Add a day')}" title="${tr('添加一天','Add a day')}">${DI.add}</button>`;
   /* keep the chosen day in view */
   const on=box.querySelector('[aria-pressed="true"]');if(on&&on.dataset.v!=='all'){const l=on.offsetLeft-box.offsetLeft,r=l+on.offsetWidth;if(l<box.scrollLeft||r>box.scrollLeft+box.clientWidth)box.scrollLeft=l-box.clientWidth/2+on.offsetWidth/2;}else box.scrollLeft=0;
   chipEdges();
@@ -2402,7 +2404,8 @@ $('#chips').addEventListener('scroll',chipEdges,{passive:true});
 addEventListener('resize',chipEdges);
 /* a mouse wheel scrolls the row sideways */
 $('#chips').addEventListener('wheel',e=>{const b=e.currentTarget;if(b.scrollWidth<=b.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();b.scrollLeft+=e.deltaY;},{passive:false});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;setDay(v==='all'?null:v==='b'?'b':+v);});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
+  if(v==='add'){commit(()=>{T.days.push(nextDay(T.days[T.days.length-1]));});const k=T.days.length-1;setDay(k);editDay=k;renderList();const s=panel.querySelector('[data-ed]');if(s){const f=s.querySelector('[data-df=title]');if(f&&!mob.matches)f.focus();}toast(tr(`已添加${dayName(T.days[k],k)}`,`Added ${dayName(T.days[k],k)}`),undo);return;}setDay(v==='all'?null:v==='b'?'b':+v);});
 function swapIn(){panel.classList.remove('swap');void panel.offsetWidth;panel.classList.add('swap');clearTimeout(swapIn.t);swapIn.t=setTimeout(()=>panel.classList.remove('swap'),500);}
 function setDay(v){if(linkMode){if(typeof v==='number'){linkDay=v;const ls=$('#linkDay');if(ls)ls.value=v;}else{setLink(false);}}activeDay=v;selected=null;if(mob.matches&&sheet==='full')setSheet('half');renderAll();$('#panel').scrollTop=0;swapIn();fitView(true);}
 
