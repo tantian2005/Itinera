@@ -606,7 +606,8 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none!important}
 
 /* title opens the trip menu */
 button.ttl{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:4px;max-width:100%;cursor:pointer;border-radius:8px;padding:2px 6px;margin:0 -6px}
-button.ttl:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+@media (hover:hover){button.ttl:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}}
+button.ttl:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 button.ttl:focus-visible{outline:2px solid var(--accent)}
 button.ttl .ico{flex:none;color:var(--muted);width:20px;height:20px}
 /* icon buttons */
@@ -671,16 +672,21 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
      below that. So the document must be as tall as the screen (100lvh), plus 1px so it can scroll (see Umlaut). */
   html.iosapp body.in-app{position:relative;inset:auto;overflow:visible;height:calc(100vh + 1px);height:calc(100lvh + 1px)}
   .side-head,.side .tbar,.side .chips{touch-action:pan-x}
-  .grab{all:unset;box-sizing:border-box;display:flex;justify-content:center;width:100%;padding:9px 0 4px;cursor:grab;touch-action:none}
+  .grab{all:unset;box-sizing:border-box;display:flex;justify-content:center;width:100%;padding:7px 0 3px;cursor:grab;touch-action:none}
   .grab:focus-visible i{outline:2px solid var(--accent);outline-offset:3px}
   .grab i{width:40px;height:5px;border-radius:3px;background:var(--line)}
-  .side-head{padding-top:0;gap:8px}
-  .head-drag{touch-action:none;cursor:grab;gap:2px}
+  .side-head{padding-top:0;padding-bottom:8px;gap:7px}
+  .head-drag{touch-action:none;cursor:grab;gap:1px}
   .ttl h1,.qi.h1{font-size:19px}
-  .eyebrow{font-size:13px}
+  .ttl h1{line-height:1.15}
+  .eyebrow{font-size:12.5px}
+  .e-yr{margin-right:6px;padding:0 5px}
   .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:2px 18px}
   .chips::-webkit-scrollbar{display:none}
-  .chip{flex:none;padding:7px 12px}
+  .chip{flex:none;padding:5px 11px;font-size:14px}
+  .cards{margin-top:8px}
+  .cards>.todo{padding:0 10px}
+  .cards>.todo>summary{padding:7px 0;font-size:13px}
   .scroll{overscroll-behavior:contain;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
   .qi,.fi,.facts-ed .qi,.paste{font-size:16px}
   .qi.h2{font-size:20px}
@@ -769,6 +775,12 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .wxw:empty{display:none}
 .wx{white-space:nowrap;font-variant-numeric:tabular-nums}
 .todo{margin:12px 18px 4px max(18px,env(safe-area-inset-left));border:1px solid var(--line);border-radius:10px;padding:0 12px;background:color-mix(in srgb,var(--accent) 4%,var(--panel))}
+/* weather, to-do and costs sit side by side as slim pills while closed; an open one takes the whole row */
+.cards{display:flex;flex-wrap:wrap;gap:6px;margin:10px 18px 2px max(18px,env(safe-area-inset-left))}
+.cards>.todo{margin:0;flex:1 1 auto;min-width:0}
+.cards>.todo[open]{flex-basis:100%}
+.cards>.todo:not([open])>summary{white-space:nowrap}
+.cards>.todo:not([open])>summary b{overflow:hidden;text-overflow:ellipsis}
 .todo>summary{cursor:pointer;padding:10px 0;font-size:13.5px;list-style:none;display:flex;align-items:center;gap:8px}
 .todo>summary::-webkit-details-marker{display:none}
 .todo>summary::before{content:"";width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
@@ -2534,7 +2546,7 @@ function renderList(){
   if(activeDay==='b')h+=listSection(tr('备选地点','Backup places'),backupIds(),'backup');
   else{
     h+=warnBox(activeDay==null?null:activeDay);
-    if(activeDay==null&&T.days.length)h+=wxCard()+todoBox()+costBox();
+    if(activeDay==null&&T.days.length){const c=wxCard()+todoBox()+costBox();if(c)h+=`<div class="cards">${c}</div>`;}
     (activeDay==null?T.days.map((_,i)=>i):[activeDay]).forEach(di=>{const d=T.days[di];if(d)h+=editDay===di?dayEdit(d,di):dayView(d,di);});
     if(activeDay==null){
       const b=backupIds(),f=freeIds();
