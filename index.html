@@ -3670,7 +3670,7 @@ function renderCard(){
       <div class="addr" title="${pv.lat.toFixed(5)}, ${pv.lng.toFixed(5)}">${esc(pv.addr||`${pv.lat.toFixed(4)}, ${pv.lng.toFixed(4)}`)}</div></div>
       <button type="button" class="pv-ic" data-ms="cancel" aria-label="${tr('取消','Cancel')}" title="${tr('取消','Cancel')}"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
     ${dupHTML()}<div class="seg kinds" role="group" aria-label="${tr('类型','Kind')}">${KINDS.map(k=>`<button type="button" data-pvk="${k}" aria-pressed="${pv.kind===k}">${kindName(k)}</button>`).join('')}</div>
-    <div class="pv-days" role="group" aria-label="${tr('加入哪一天','Add to which day')}">${T.days.map((d,i)=>dc(String(i),dayName(d,i),dvar(i),dayName(d,i)+(d.title?' '+d.title:''))).join('')}${dc('b',tr('备选地点','Backup list'),'var(--backup)')}${dc('',tr('先不安排','Later'))}</div>
+    <div class="pv-days" role="group" aria-label="${tr('加入哪一天','Add to which day')}">${dc('',tr('先不安排','Later'))}${T.days.map((d,i)=>dc(String(i),dayName(d,i),dvar(i),dayName(d,i)+(d.title?' '+d.title:''))).join('')}${dc('b',tr('备选地点','Backup list'),'var(--backup)')}</div>
     <div class="pv-go">${inMainland(pv.lat,pv.lng)?mapA(amapMarker(pv.lat,pv.lng,pv.name),tr('在高德地图查看','View in Amap')):''}${mapA(gmapAt(pv.lat,pv.lng),tr('在 Google 地图查看','View in Google Maps'))}<button type="button" class="pv-add" id="pvAdd">${DI.add}${tr('添加','Add')}</button></div>
   </div>`;
   {const on=ms.res.querySelector('.pvd[aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});}
