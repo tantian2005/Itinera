@@ -412,6 +412,13 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .ed-foot .fi.addstop:not([data-shift]){flex:3 1 92px;min-width:0}
 .ed-foot{flex-wrap:nowrap;gap:6px}
 .ed-foot .sp{min-width:0}
+.ed-foot .ed-add{flex:1 1 auto;min-width:0;padding:0}
+.ed-foot .ed-add>.ico{left:13px;top:50%}
+.ed-foot .ed-add .fi.addstop{width:100%;padding-left:36px;text-overflow:ellipsis}
+.selbtn{position:relative;overflow:hidden}
+@media (max-width:420px){.ed-foot{flex-wrap:wrap;justify-content:flex-end}.ed-foot .ed-add{flex-basis:100%}}
+.selbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;padding:0;margin:0;appearance:none}
+.selbtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 /* detail */
 .back{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:600;padding:12px max(18px,env(safe-area-inset-left))}
 .d-body{padding:4px 18px 24px max(18px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
@@ -2741,7 +2748,8 @@ function stopRowEdit(d,di,s,i){
 /* move every time of a day earlier or later, for when the whole plan slips (a late flight, a slow morning) */
 function shiftBox(di){
   const o=[-60,-30,-15,15,30,60].map(m=>`<option value="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</option>`).join('');
-  return `<select class="fi addstop" data-shift="${di}" aria-label="${tr('整天的时间提前或推后','Move the whole day earlier or later')}"><option value="">${tr('整天时间…','Shift times…')}</option>${o}</select>`;
+  const l=tr('整天的时间提前或推后','Move the whole day earlier or later');
+  return `<span class="ibtn selbtn" title="${l}"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/><path d="M12 6v12" stroke-dasharray="2 2.2"/></svg><select data-shift="${di}" aria-label="${l}"><option value="">${tr('整天时间…','Shift times…')}</option>${o}</select></span>`;
 }
 function shiftTime(t,m){const x=mins(t);if(x==null)return t;const y=((x+m)%1440+1440)%1440;return String(Math.floor(y/60)).padStart(2,'0')+':'+String(y%60).padStart(2,'0');}
 function shiftDay(d,m){
@@ -2804,7 +2812,7 @@ function dayEdit(d,di){
   return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn(`data-mv-day="${di}" data-to="${di-1}" ${di?'':'disabled'}`,ICON.up,tr('和前一天对调','Swap with the day before'),'sm')}${ibtn(`data-mv-day="${di}" data-to="${di+1}" ${di<T.days.length-1?'':'disabled'}`,ICON.down,tr('和后一天对调','Swap with the day after'),'sm')}${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
     +`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot">${addStopBox(di)}${shiftBox(di)}<span class="sp"></span>${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
+    +`<div class="ed-foot"><div class="day-add ed-add">${DI.add}${addStopBox(di,true)}</div>${shiftBox(di)}${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
 }
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
