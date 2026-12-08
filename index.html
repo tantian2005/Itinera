@@ -819,21 +819,42 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .ygrp h3{margin:0;font:700 15px/1.2 var(--font-sign);letter-spacing:.06em;color:var(--muted)}
 .c-year{appearance:none;display:inline-block;margin:3px 0 1px;border:1px dashed var(--accent);background:transparent;color:var(--accent);border-radius:6px;padding:1px 7px;font:600 11.5px/1.5 var(--font-ui);cursor:pointer}
 @media (max-width:600px){
-  .htabs{left:50%;right:auto;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(300px,calc(100% - 48px));padding:5px;border-radius:999px;gap:4px;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 42%,transparent),color-mix(in srgb,var(--panel) 26%,transparent));
-    backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);-webkit-backdrop-filter:blur(22px) saturate(1.9) brightness(1.04);
-    border:1px solid color-mix(in srgb,#fff 45%,transparent);
-    box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 70%,transparent),inset 0 -1px 0 rgba(0,0,0,.05),0 8px 28px rgba(15,25,40,.18),0 1px 3px rgba(15,25,40,.12)}
-  .htabs button{min-height:50px;border-radius:999px!important;gap:2px}
-  .htabs button[aria-selected="true"]{background:color-mix(in srgb,var(--ink) 9%,transparent)!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 50%,transparent)!important}
-  .home{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
   .g-sec .hh{flex-wrap:nowrap}
   .g-sec .hh .tfind{font-size:16px;flex:1 1 0;min-width:0;max-width:none;height:34px}
   .g-sec .hh h2{white-space:nowrap}
   .g-sec .hh .tfind:not([hidden])~.sp{display:none}
 }
-@media (max-width:600px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .htabs{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),0 8px 28px rgba(0,0,0,.45)}}
-@media (max-width:600px){:root[data-theme="dark"] .htabs{border-color:color-mix(in srgb,#fff 14%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent),0 8px 28px rgba(0,0,0,.45)}}
+/* ---------- liquid glass: the home tabs carry a lens that slides to the chosen tab and swells while pressed */
+:root{--lg-spring:cubic-bezier(.3,1.35,.5,1);--lg-ease:cubic-bezier(.3,.8,.3,1);
+  --lg-tab:rgba(255,255,255,.48);--lg-tbr:1.04;--lg-tsh:rgba(40,60,100,.14);--lg-th:rgba(255,255,255,.92);--lg-r:rgba(255,255,255,.65);--lg-sp:rgba(255,255,255,.95);--lg-rim:rgba(255,255,255,.35);--lg-sn:rgba(255,255,255,.6)}
+:root[data-theme="dark"]{--lg-tab:rgba(0,0,0,.13);--lg-tbr:.88;--lg-tsh:rgba(0,0,0,.3);--lg-th:rgba(255,255,255,.17);--lg-r:rgba(255,255,255,.16);--lg-sp:rgba(255,255,255,.3);--lg-rim:rgba(255,255,255,.07);--lg-sn:rgba(255,255,255,.13)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lg-tab:rgba(0,0,0,.13);--lg-tbr:.88;--lg-tsh:rgba(0,0,0,.3);--lg-th:rgba(255,255,255,.17);--lg-r:rgba(255,255,255,.16);--lg-sp:rgba(255,255,255,.3);--lg-rim:rgba(255,255,255,.07);--lg-sn:rgba(255,255,255,.13)}}
+.htabs{position:relative}
+.htabs button{position:relative;z-index:1}
+.htabs.lens button[aria-selected="true"]{background:none;box-shadow:none}
+.htl{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:8px;background:var(--panel);box-shadow:0 1px 3px rgba(0,0,0,.14);opacity:0;pointer-events:none;
+  transition:transform .38s var(--lg-spring),width .3s var(--lg-ease),scale .22s var(--lg-spring),opacity .2s}
+.htabs.lens .htl{opacity:1}
+.htabs.drag .htl{transition:width .3s var(--lg-ease),scale .22s var(--lg-spring)}
+.htabs:active .htl,.htabs.drag .htl{scale:1.05 1.1}
+@media (max-width:600px){
+  .htabs{position:fixed;left:22px;right:22px;bottom:18px;min-height:60px;padding:4px;gap:4px;border:0;border-radius:999px;align-items:stretch;touch-action:none;
+    background:var(--lg-tab);
+    -webkit-backdrop-filter:blur(20px) saturate(1.6) brightness(var(--lg-tbr));backdrop-filter:blur(20px) saturate(1.6) brightness(var(--lg-tbr));
+    box-shadow:0 0 0 .5px var(--lg-r),inset 0 1px 0 var(--lg-sp),inset 0 -1px 1px var(--lg-rim),0 8px 22px var(--lg-tsh);transition:opacity .25s}
+  .htabs::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(140deg,var(--lg-sn),transparent 38%,transparent 72%,var(--lg-rim))}
+  .htabs button{min-height:52px;border-radius:999px;gap:2px;color:#2b3654;text-shadow:0 1px 1px rgba(255,255,255,.6);transition:scale .2s var(--lg-spring),color .2s}
+  .htabs button:active{opacity:1;scale:.94}
+  .htabs button[aria-selected="true"]{color:var(--accent)}
+  .htl{top:4px;bottom:4px;border-radius:999px;background:var(--lg-th);box-shadow:0 4px 14px rgba(0,0,0,.16),inset 0 1px 0 var(--lg-sp),inset 0 -1px 0 var(--lg-rim),inset 0 0 0 .5px var(--lg-r)}
+  /* while typing, the capsule steps aside for the keyboard */
+  body.kb .htabs{opacity:0;pointer-events:none}
+  .home{padding-bottom:110px}
+}
+@media (max-width:600px){:root[data-theme="dark"] .htabs button{color:#e8edf8;text-shadow:0 1px 2px rgba(0,0,0,.4)}:root[data-theme="dark"] .htabs button[aria-selected="true"]{color:var(--accent)}}
+@media (max-width:600px) and (prefers-color-scheme:dark){:root:not([data-theme="light"]) .htabs button{color:#e8edf8;text-shadow:0 1px 2px rgba(0,0,0,.4)}:root:not([data-theme="light"]) .htabs button[aria-selected="true"]{color:var(--accent)}}
+@media (prefers-reduced-motion:reduce){.htl{transition:none}}
+@media (prefers-reduced-transparency:reduce){.htabs{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}}
 /* ---------- 0.5: theme, location, search in the trip, now, detail actions ---------- */
 .brand-ops{justify-self:end;display:inline-flex;gap:6px;align-items:center}
 .themebtn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:8px;width:31px;height:29px;display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0}
@@ -889,7 +910,7 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M8 23c4-1 4-8 8-9s5 4 8-5" fill="none" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="23" r="2.6" fill="var(--accent-ink)"/><circle cx="24" cy="9" r="2.6" fill="var(--accent-ink)"/></svg>
         <span data-t="路书|Itinera"></span>
       </h1>
-      <div class="htabs" role="tablist" data-tal="首页|Home">
+      <div class="htabs" role="tablist" data-tal="首页|Home"><i class="htl" aria-hidden="true"></i>
         <button type="button" role="tab" id="tabImport" data-tab="import" aria-controls="paneImport" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg><span data-t="导入|Import"></span></button>
         <button type="button" role="tab" id="tabGallery" data-tab="gallery" aria-controls="paneGallery" aria-selected="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="行程|Gallery"></span></button>
       </div>
@@ -1527,9 +1548,28 @@ function showHome(tab){
 }
 function setHomeTab(t){
   $$('.htabs [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
-  $('#paneImport').hidden=t!=='import';$('#paneGallery').hidden=t!=='gallery';
+  $('#paneImport').hidden=t!=='import';$('#paneGallery').hidden=t!=='gallery';tabLens();
 }
-$('.htabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;
+/* the lens sits under the chosen tab and slides there on a spring */
+function tabLens(x){const bar=$('.htabs'),l=bar&&bar.querySelector('.htl'),on=bar&&bar.querySelector('[aria-selected="true"]');if(!l)return;
+  if(!on||!on.offsetWidth){bar.classList.remove('lens');return;}
+  l.style.width=on.offsetWidth+'px';l.style.transform=`translateX(${x!=null?x:on.offsetLeft}px)`;bar.classList.add('lens');}
+addEventListener('resize',()=>tabLens());
+/* drag along the capsule: the lens follows the finger and the tab under it is chosen on release */
+{const bar=$('.htabs');let d=null;
+  bar.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!mob.matches)return;const on=bar.querySelector('[aria-selected="true"]');if(!on)return;d={x:e.clientX,x0:on.offsetLeft,w:on.offsetWidth,moved:false,id:e.pointerId};});
+  bar.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;const dx=e.clientX-d.x;if(!d.moved&&Math.abs(dx)<8)return;
+    if(!d.moved){d.moved=true;bar.classList.add('drag');try{bar.setPointerCapture(d.id);}catch(_){}}
+    const max=bar.clientWidth-d.w-4;tabLens(Math.max(4,Math.min(max,d.x0+dx)));});
+  const end=e=>{if(!d)return;const was=d;d=null;bar.classList.remove('drag');if(!was.moved)return;
+    const bs=[...bar.querySelectorAll('[data-tab]')],r=bar.getBoundingClientRect(),cx=e.clientX-r.left;
+    const b=bs.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-cx)<Math.abs(a.offsetLeft+a.offsetWidth/2-cx)?b:a);
+    bar.dataset.dragged='1';setTimeout(()=>delete bar.dataset.dragged,0);
+    if(b.getAttribute('aria-selected')!=='true'){setHomeTab(b.dataset.tab);scrollTo(0,0);}else tabLens();};
+  bar.addEventListener('pointerup',end);bar.addEventListener('pointercancel',e=>{d=null;bar.classList.remove('drag');tabLens();});}
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file])'))document.body.classList.add('kb');});
+document.addEventListener('focusout',()=>document.body.classList.remove('kb'));
+$('.htabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b||$('.htabs').dataset.dragged)return;
   if(b.getAttribute('aria-selected')==='true'){scrollTo({top:0,behavior:'smooth'});return;}
   setHomeTab(b.dataset.tab);scrollTo(0,0);});
 {let sw=null;const home=$('#home');
