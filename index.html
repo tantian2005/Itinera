@@ -1137,6 +1137,17 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
 .day-add{position:relative;align-items:center}
 .day-add>.ico{position:absolute;left:86px;top:calc(50% + 3px);transform:translateY(-50%);width:17px;height:17px;color:var(--accent);pointer-events:none;z-index:1}
 .day-add .fi.addstop{padding-left:40px}
+
+/* spacing pass: one left edge for text inside cards, section labels over the card content, buttons on the content's right edge */
+.detail .d-top{padding-right:max(18px,env(safe-area-inset-right))}
+.detail .fl{margin-left:12px}
+.grp .row.fact .qi.k{margin-left:-6px}
+.visit .row.v-cost .qi{flex:1;width:auto;text-align:left}
+.visit .row.v-cost select{flex:none;border:0;background:transparent;font-size:14px;color:var(--muted);padding:4px 2px;max-width:none}
+.day-add{padding-left:90px}
+.day-add>.ico{left:102px;top:calc(50% + 3px)}
+.day-add .fi.addstop{padding-left:33px}
+@media (max-width:820px){.visit .row.v-cost select{font-size:16px}}
 </style>
 </head>
 <body>
@@ -2554,6 +2565,7 @@ const DI={
   note:svg('<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4"/>'),
   ticket:svg('<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>'),
   pin:svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  coin:svg('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.2v1.6M12 16.2v1.6"/>'),
   search:svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>')
 };
 const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}" ${attrs} title="${label}" aria-label="${label}">${icon}</button>`;
@@ -2817,7 +2829,8 @@ function renderDetail(id){
   const vis=visits.map(({d,di,s,i})=>`<div class="visit grp${cur({di,i})?' cur':''}" style="--c:${dvar(di)}">
       <div class="v-h"><button type="button" class="tag" data-day="${di}">${esc([dayName(d,di),wdShow(d)].filter(Boolean).join(' '))}</button><span class="v-t">${visitTime('time',s.time,di,i,tr('到达','Arrive'))}<span>–</span>${visitTime('end',s.end,di,i,tr('离开','Leave'))}</span>${ibtn(`data-vmenu="${di}:${i}" aria-haspopup="menu"`,DI.more,tr('移到另一天或移除','Move to another day or remove'),'sm v-mbtn')}</div>
       <label class="row">${DI.note}<textarea class="qi v-note" data-vd="${di}" data-vi="${i}" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></label>
-      <div class="row v-more"><label class="v-ref">${DI.ticket}<input class="qi" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"></label><span class="v-cost"><input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.cur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select></span></div>
+      <label class="row">${DI.ticket}<input class="qi" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"></label>
+      <div class="row v-cost">${DI.coin}<input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.cur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select></div>
     </div>`).join('');
   const fl=placeFlag[id];
   const warn=fl?`<div class="note warn">${fl.map(f=>{const d=T.days[f.di],pv=T.places[d.stops[f.i-1].place],nx=T.places[d.stops[f.i+1].place];
