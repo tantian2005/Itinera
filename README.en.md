@@ -14,7 +14,7 @@ There are no accounts and no server. Your trips are kept in your own browser, an
 2. Paste the AI's reply, upload the .json file it made, or drop the file on the page.
 3. Fix what the checks at the top point out, edit and reorder as you like, then share an image or back up the JSON.
 
-To see what it looks like first, open one of the official guides in Gallery: Paris in 3 days, Chengdu in 5, Switzerland in 7 or Japan in 14. Each one flies in and out of the same airport.
+To see what it looks like first, open one of the official guides in Gallery: Paris in 3 days, Chengdu in 5, Switzerland in 7, Japan in 14 or the USA in 14. Each one flies in and out of the same airport.
 
 ## Features
 

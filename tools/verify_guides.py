@@ -20,7 +20,10 @@ Q = {  # better queries where the display name is not what OSM calls it
  'zurich_hb': 'Zürich HB', 'kapell': 'Kapellbrücke', 'lion': 'Löwendenkmal', 'rigi': 'Rigi Kulm',
  'bm': 'British Museum, Great Russell Street', 'ng': 'National Gallery, Trafalgar Square', 'bigben': 'Elizabeth Tower, London',
  'chinatown': 'Chinatown, London', 'kgardens': 'Italian Gardens, Westminster', 'observatory': 'Royal Observatory, Greenwich',
- 'cutty': 'Cutty Sark, Greenwich', 'portobello': 'Portobello Road Market', 'komachi': '小町通り 鎌倉', 'hasedera': '長谷寺 鎌倉', 'kix': '関西国際空港 第1ターミナル',
+ 'cutty': 'Cutty Sark, Greenwich',
+ 'times': 'Times Square, Manhattan', 'battery': 'Battery Park, Manhattan', 'wtc': '9/11 Memorial', 'met': 'The Metropolitan Museum of Art',
+ 'union_dc': 'Union Station, Washington', 'wharf': 'Pier 39, San Francisco', 'ggb': 'Round House Cafe Golden Gate', 'painted': 'Alamo Square',
+ 'seligman': 'Seligman, Arizona', 'bellagio': 'Fountains of Bellagio', 'las': 'Harry Reid International Airport Terminal 1', 'portobello': 'Portobello Road Market', 'komachi': '小町通り 鎌倉', 'hasedera': '長谷寺 鎌倉', 'kix': '関西国際空港 第1ターミナル',
 }
 def km(a, b, c, d):
     r = math.pi / 180; x = (d - b) * r * math.cos((a + c) / 2 * r); y = (c - a) * r; return 6371 * math.hypot(x, y)

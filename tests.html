@@ -365,6 +365,67 @@ async function run(W){
     eq(W.normalize({year:'abc',places:{a:{name:'A',lat:1,lng:1}},days:[{stops:['a']}]}).t.year,undefined,'不合理的年份不读');
     const now=new Date(2026,11,7,10);const fy=trip({},[D('9.26')]);fy.year=2027;eq(W.tripWhen(fy,now)!=='',true,'填了年份时，远的日期也显示倒计时');}
 
+  group('给 AI 的提示词');
+  for(const L of ['zh','en']){
+    const txt=doc.querySelector(L==='zh'?'#promptZh':'#promptEn').textContent,a=txt.indexOf('{"version"'),b=txt.indexOf('\n\n',a);
+    let ex;try{ex=JSON.parse(txt.slice(a,b));}catch(e){ok(false,L+'：例子是合法的 JSON',e.message);continue;}
+    const r=W.normalize(ex);eq([r.E,r.W],[[],[]],L+'：例子导入没有错误和警告');
+    I.T=r.t;W.derive();W.computeIssues();eq(I.issues.map(x=>x.msg),[],L+'：例子没有检查问题');
+    const t=r.t,d2=t.days[1],lv=d2.stops.find(s=>s.place==='louvre');
+    eq([t.year,t.cur,t.todo.length],[2027,'EUR',2],L+'：year、currency、todo');
+    eq([lv.cost,lv.cur,lv.ref],['22','EUR','LV-8K2Q'],L+'：一站的费用和预订号');
+    eq(W.closedDays(t.places.louvre),[2],L+'：facts 里的闭馆日');ok(W.openHours(t.places.louvre),L+'：facts 里的开放时间');
+    eq(W.bookingsDue(t).map(x=>x.id),[],L+'：有预订号的地方不再列入待办');
+    eq(W.exportObj(W.normalize(W.exportObj(t)).t),W.exportObj(t),L+'：导出再导入不变');
+    const n=W.autoTimes(d2,15),cf=d2.stops.find(s=>s.place==='cafe'),gn=d2.stops.find(s=>s.place==='gare_nord');
+    ok(n>0&&cf.time>'12:00'&&gn.time&&gn.time<'14:31',L+'：空着的时间按交通补全，不超过车次的出发时间',JSON.stringify(d2.stops.map(s=>[s.time,s.end])));
+    eq(d2.stops.at(-1).time,'15:57',L+'：车次的到达时间不变');
+    for(const m of I.MODE_KEYS)ok(txt.includes(m),L+'：提到交通方式 '+m);
+    for(const k of I.KINDS)ok(txt.includes(k),L+'：提到类型 '+k);
+  }
+
+  group('提示胶囊');
+  {const el=doc.querySelector('#toast');let n=0;
+    W.toast('已删除',()=>n++);const b=el.querySelector('.ta');
+    ok(el.classList.contains('show')&&b&&b.querySelector('.tr'),'可撤销的提示有图标按钮和倒计时圈');
+    ok(b&&b.getAttribute('aria-label')&&!b.textContent.trim(),'撤销按钮只有图标，带无障碍标签');
+    b.click();eq([n,el.classList.contains('show')],[1,false],'点撤销后执行并收起');
+    W.toast('出错了',()=>{},'copy','err');ok(el.querySelector('.tk.err')&&el.querySelector('.ta'),'错误提示有标记和复制按钮');
+    W.toast('正在生成图片…');ok(el.querySelector('.tk.busy'),'进行中的提示有转圈');
+    W.toast('已备份 2 个行程');ok(el.querySelector('.tk.ok')&&!el.querySelector('.ta'),'完成提示有对勾、没有按钮');
+    W.toastHide();ok(!el.classList.contains('show'),'可以收起');}
+
+  group('添加入口');
+  {const keep=I.T;I.T=trip({},[{date:'',title:'',stops:[]}]);
+    ok(/^<button[^>]*data-new-stop="0"/.test(W.addStopBox(0,true)),'还没有地点时，添加地点直接是按钮');
+    I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[]}]);
+    ok(/^<select[^>]*data-add-stop="0"/.test(W.addStopBox(0,true))&&W.addStopBox(0,true).includes('value="a"'),'有地点时是下拉选择');
+    I.T=keep;}
+
+  group('重复添加提醒');
+  {const keep=I.T;I.T=trip({a:P('A',48.8606,2.3376)},[{date:'',title:'',stops:[{place:'a',time:''}]}]);
+    eq(W.nearOwn(48.8610,2.3380),'a','几十米内的已有地点会被认出来');
+    eq(W.nearOwn(48.8700,2.3500),null,'远一些的不算');
+    I.T=keep;}
+
+  group('默认币种');
+  {const keep=I.T;const t=(ps)=>trip(ps,[{date:'',title:'',stops:[]}]);
+    for(const [n,la,lo,c] of [['巴黎',48.86,2.35,'EUR'],['东京',35.68,139.76,'JPY'],['首尔',37.57,126.98,'KRW'],['伦敦',51.5,-0.12,'GBP'],['苏黎世',47.37,8.54,'CHF'],['成都',30.66,104.06,'CNY'],['香港',22.28,114.16,'HKD'],['纽约',40.71,-74,'USD'],['赫尔辛基',60.17,24.94,'EUR']]){
+      I.T=t({a:P('A',la,lo)});eq(W.defCur(),c,'只有'+n+'的地点时默认 '+c);}
+    I.T=t({a:P('A',48.86,2.35),b:P('B',51.5,-0.12),c:P('C',48.85,2.3)});eq(W.defCur(),'EUR','按多数地点');
+    I.T=t({a:P('A',50.06,19.94)});ok(['CNY','EUR'].includes(W.defCur()),'不在列表里的币种（克拉科夫）退回界面默认');
+    I.T=t({a:P('A',48.86,2.35)});I.T.cur='USD';eq(W.defCur(),'USD','行程设了币种就用它');
+    I.T=keep;}
+
+  group('一天的路线');
+  {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
+    const u=W.dayRouteUrl(0)||'';ok(/maps\/dir\/\?api=1&origin=48\.86/.test(u)&&/destination=48\.87/.test(u)&&/waypoints=48\.861/.test(u),'起点、终点和中间的站',u);
+    ok(W.dayRouteUrl(1)===null,'只有一站时没有路线');
+    I.T=trip({x:P('X',30.66,104.06),y:P('Y',30.67,104.07)},[{date:'',title:'',stops:[{place:'x',time:''},{place:'y',time:''}]}]);
+    ok(W.dayRouteUrl(0)===null,'中国大陆的一天不给 Google 路线');
+    I.T=keep;}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
