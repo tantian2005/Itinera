@@ -1607,7 +1607,7 @@ function toastHide(){const t=$('#toast');clearTimeout(toastT);t.classList.remove
 function toastRun(ms){clearTimeout(toastT);toastLeft=ms;toastEnd=Date.now()+ms;toastT=setTimeout(toastHide,ms);}
 function toast(msg,onAct,act,kind){
   const t=$('#toast'),a=onAct?TOAST_ACT[act||'undo']||TOAST_ACT.undo:null,ms=onAct?5000:Math.min(4500,1500+msg.length*(/[\u3000-\u9fff]/.test(msg)?110:45)),on=t.classList.contains('show')&&t.style.opacity!=='0',n=++toastN;
-  if(!kind)kind=/…$/.test(msg)?'busy':/^(无法|Could not)/.test(msg)?'err':/^(已复制|已备份|已恢复|错误信息已复制)|copied|^Copied|^Link copied|^Prompt copied/.test(msg)?'ok':'';
+  if(!kind)kind=/…$/.test(msg)?'busy':/^(无法|Could not)/.test(msg)?'err':/^(已复制|已备份|已恢复|错误信息已复制|链接已复制|提示词已复制|日历文件已导出)|已复制为文字|copied|^Copied|exported$/.test(msg)?'ok':'';
   const lead=kind==='busy'?'<span class="tk busy" aria-hidden="true"></span>':TOAST_KIND[kind]?`<span class="tk ${kind}" aria-hidden="true"><svg viewBox="0 0 24 24">${TOAST_KIND[kind]}</svg></span>`:'';
   t.innerHTML=`${lead}<span class="tm">${esc(msg)}</span>${a?`<button type="button" class="ta" aria-label="${esc(tr(a[0],a[1]))}" title="${esc(tr(a[0],a[1]))}"><svg class="tr" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.5"/></svg><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${a[2]}</svg></button>`:''}`;
   t.className='toast'+(lead?' tk-on':'')+(a?' ta-on':'')+(on?' show swap':'');t.style.setProperty('--td',ms+'ms');t.style.translate='';t.style.opacity='';
@@ -1642,7 +1642,7 @@ let lastFail=0;
 function onFail(msg,stack){
   if(Date.now()-lastFail<5000)return;lastFail=Date.now();
   const info=`Itinera ${VERSION}\n${location.href.split('?')[0]}\n${navigator.userAgent}\n${msg}\n${stack||''}`;
-  toast(tr('出了点问题。可以复制错误信息发给我们。','Something went wrong. Copy the details and send them to us.'),
+  toast(tr('出了点问题，可以复制错误信息','Something went wrong. Copy the details'),
     ()=>copyText(info).then(ok=>ok?toast(tr('错误信息已复制','Details copied'),null,null,'ok'):toast(tr('无法复制','Could not copy'),null,null,'err')),'copy','err');
 }
 addEventListener('error',e=>{if(e.target&&e.target!==window)return;if(!e.error&&/^Script error/i.test(e.message||''))return;onFail(e.message,e.error&&e.error.stack);});
@@ -2160,7 +2160,7 @@ let importing=false;
 async function importText(text,source){
   if(importing)return;
   /* a share link pasted into the import box */
-  {const m=String(text).trim().match(/^\S*#trip=([A-Za-z0-9_-]+)\s*$/);if(m){try{text=await unpackTrip(m[1]);}catch(e){showErrors([tr('这个分享链接不完整，打不开。','This share link is incomplete and cannot be opened.')]);return;}}}
+  {const m=String(text).trim().match(/^\S*#trip=([A-Za-z0-9_-]+)\s*$/);if(m){try{text=await unpackTrip(m[1]);}catch(e){showErrors([tr('分享链接不完整','This share link is incomplete')]);return;}}}
   {const b=isBackup(String(text).trim());if(b){restoreAll(b);return;}}
   $('#errs').hidden=true;
   let r,notes=[];
@@ -2196,8 +2196,8 @@ $('#paste').addEventListener('input',()=>{$('#errs').hidden=true;});
 $('#paste').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('#go').click();}});
 $('#file').onchange=e=>{const f=e.target.files[0];if(f)readFile(f);e.target.value='';};
 function readFile(f){
-  if(f.size>20e6){toast(tr('文件太大，超过 20 MB。','The file is larger than 20 MB.'),null,null,'err');return;}
-  const r=new FileReader();r.onload=()=>importText(r.result,'file');r.onerror=()=>toast(tr('无法读取这个文件。','Could not read this file.'),null,null,'err');r.readAsText(f);
+  if(f.size>20e6){toast(tr('文件超过 20 MB','The file is over 20 MB'),null,null,'err');return;}
+  const r=new FileReader();r.onload=()=>importText(r.result,'file');r.onerror=()=>toast(tr('无法读取文件','Could not read the file'),null,null,'err');r.readAsText(f);
 }
 /* the official guide library */
 const SAMPLES=[{id:'paris',zh:'#guide-paris-zh',en:'#guide-paris-en',area:['法国','France']},{id:'chengdu',zh:'#guide-chengdu-zh',en:'#guide-chengdu-en',area:['中国','China']},{id:'tokyo',zh:'#guide-tokyo-zh',en:'#guide-tokyo-en',area:['日本','Japan']},{id:'kansai',zh:'#guide-kansai-zh',en:'#guide-kansai-en',area:['日本','Japan']},{id:'london',zh:'#guide-london-zh',en:'#guide-london-en',area:['英国','United Kingdom']},{id:'swiss',zh:'#guide-swiss-zh',en:'#guide-swiss-en',area:['瑞士','Switzerland']},{id:'japan',zh:'#guide-japan-zh',en:'#guide-japan-en',area:['日本','Japan']}];
@@ -2260,7 +2260,7 @@ function renderSamples(){
 }
 $('#samples').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-sample]')){e.preventDefault();e.target.click();}});
 $('#samples').addEventListener('click',e=>{const b=e.target.closest('[data-sample]');if(!b)return;const sm=SAMPLES.find(x=>x.id===b.dataset.sample);if(sm)importText(sampleText(sm),'demo');});
-$('#copyPrompt').onclick=async()=>{toast(await copyText(PROMPT())?tr('提示词已复制。把攻略贴在它后面，一起发给 AI。','Prompt copied. Paste your guide after it and send both to the AI.'):tr('无法复制，请展开提示词手动复制。','Could not copy. Open the prompt and copy it by hand.'));};
+$('#copyPrompt').onclick=async()=>{toast(await copyText(PROMPT())?tr('提示词已复制，贴上攻略一起发给 AI','Prompt copied. Add your guide and send both to the AI'):tr('无法复制，请展开提示词手动复制','Could not copy. Open the prompt and copy it by hand'));};
 
 let dragN=0;
 const hasFiles=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
@@ -2934,7 +2934,7 @@ panel.addEventListener('click',e=>{
     commit(()=>{for(let g=0;g<50;g++){computeIssues();const x=issues.find(x=>x.fix&&(sc==null||x.di===sc));if(!x)break;x.fix.run();derive();}},tr('已全部修复','All fixed'));return;}
   if(b.dataset.copyfix!=null){const sc=b.dataset.copyfix===''?null:+b.dataset.copyfix,list=issues.filter(x=>sc==null||x.di===sc);
     const txt=tr('请按下面几点修改刚才的行程 JSON，只输出修改后的完整 JSON：','Please fix the itinerary JSON you just made as follows, and output only the complete corrected JSON:')+'\n'+list.map((x,i)=>`${i+1}. ${x.ai||x.msg}`).join('\n');
-    copyText(txt).then(ok=>toast(ok?tr('修改意见已复制，发给 AI 后把新的 JSON 导入进来。','Copied. Send it to the AI, then import the new JSON.'):tr('无法复制','Could not copy')));return;}
+    copyText(txt).then(ok=>toast(ok?tr('已复制，发给 AI 后导入新的 JSON','Copied. Send it to the AI, then import the new JSON'):tr('无法复制','Could not copy')));return;}
   if(b.dataset.day!=null){setDay(+b.dataset.day);return;}
   if(b.dataset.editDay!=null){editDay=+b.dataset.editDay;renderList();const s=panel.querySelector('[data-ed]');if(s)s.scrollIntoView({block:'nearest'});return;}
   if(b.hasAttribute('data-done')){editDay=null;renderList();return;}
@@ -3948,7 +3948,7 @@ function buildICS(t){
 function exportICS(){
   const ics=buildICS(T);
   if(!ics){toast(tr('先给每天填上日期，例如 5.1 或 2026-05-01','Give each day a date first, for example 5.1 or 2026-05-01'));return;}
-  download(new Blob([ics],{type:'text/calendar'}),fileBase()+'.ics');toast(tr('已导出，用日历打开这个文件','Exported. Open the file with your calendar'),null,null,'ok');
+  download(new Blob([ics],{type:'text/calendar'}),fileBase()+'.ics');toast(tr('日历文件已导出','Calendar file exported'),null,null,'ok');
 }
 /* print: every day's timeline on paper (the map is in the share image) */
 /* a small map for one printed day: street tiles, the day's route and its numbered stops with names.
@@ -4178,7 +4178,7 @@ async function shareImage(){
     const file=new File([posterBlob],fileBase()+'.png',{type:'image/png'});
     $('#pvShare').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
     $('#toast').classList.remove('show');
-  }catch(e){toast(tr('图片生成失败，请稍后再试。','Could not make the image. Try again later.'),null,null,'err');}
+  }catch(e){toast(tr('图片生成失败','Could not make the image'),null,null,'err');}
   btn.disabled=false;
 };
 $('#pvShare').onclick=async()=>{try{await navigator.share({files:[new File([posterBlob],fileBase()+'.png',{type:'image/png'})],title:T.title});}catch(e){}};
@@ -4223,7 +4223,7 @@ function locate(){
     if(geo.first){geo.first=false;centerLL(ll,Math.max(map.getZoom(),15));
       const n=nearestStop(ll);if(n)toast(tr(`离「${n.name}」${fmtKm(n.d)}`,`${fmtKm(n.d)} from ${n.name}`));
       if(selected)renderDetail(selected);}
-  },err=>{toast(err.code===1?tr('没有定位权限。请在浏览器或系统设置里允许这个网站使用位置。','No permission to use your location. Allow it for this site in the browser or system settings.'):tr('暂时无法获取位置','Could not get your location right now'),null,null,'err');locStop();},
+  },err=>{toast(err.code===1?tr('没有定位权限，请在设置里允许','No location permission. Allow it in settings'):tr('暂时无法获取位置','Could not get your location right now'),null,null,'err');locStop();},
   {enableHighAccuracy:true,maximumAge:15000,timeout:20000});
 }
 /* the closest place of the day on screen (or of the trip) to a point */
@@ -4279,14 +4279,14 @@ const shareBase=()=>location.href.split('#')[0].replace(/[?&]test\b[^&]*/,'').re
 async function shareLink(){
   try{const url=shareBase()+'#trip='+await packTrip(T);
     if(mob.matches&&navigator.share){try{await navigator.share({title:T.title,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
-    toast(await copyText(url)?tr('链接已复制。对方打开后，行程会存进他的「我的行程」。','Link copied. Whoever opens it gets the trip in their own My trips.'):tr('无法复制链接','Could not copy the link'));
+    toast(await copyText(url)?tr('链接已复制','Link copied'):tr('无法复制链接','Could not copy the link'));
   }catch(e){toast(tr('无法生成链接','Could not make the link'),null,null,'err');}
 }
 /* opening a shared link: the trip is saved once; the same trip opened again goes to the saved copy */
 async function openSharedLink(){
   const m=location.hash.match(/^#trip=([A-Za-z0-9_-]+)/);if(!m)return false;
   try{history.replaceState(null,'',location.href.split('#')[0]);}catch(e){}
-  let text;try{text=await unpackTrip(m[1]);JSON.parse(text);}catch(e){toast(tr('这个分享链接不完整，打不开。','This share link is incomplete and cannot be opened.'),null,null,'err');return false;}
+  let text;try{text=await unpackTrip(m[1]);JSON.parse(text);}catch(e){toast(tr('分享链接不完整','This share link is incomplete'),null,null,'err');return false;}
   const same=store.trips.find(x=>{try{return JSON.stringify(exportObj(x.trip))===text;}catch(e){return false;}});
   if(same){openTrip(same.id);return true;}
   await importText(text,'link');return true;
@@ -4489,7 +4489,7 @@ function tripText(t,only){
 }
 async function copyTripText(){
   const day=typeof activeDay==='number'?activeDay:null,txt=tripText(T,day);
-  toast(await copyText(txt)?(day==null?tr('整个行程已复制为文字','The whole trip was copied as text'):tr(`${dayName(T.days[day],day)}已复制为文字`,`${dayName(T.days[day],day)} was copied as text`)):tr('无法复制','Could not copy'));
+  toast(await copyText(txt)?(day==null?tr('已复制为文字','Copied as text'):tr(`${dayName(T.days[day],day)}已复制为文字`,`${dayName(T.days[day],day)} copied as text`)):tr('无法复制','Could not copy'));
 }
 
 /* an element between the finger and the list that scrolls sideways itself (the 16-day weather) keeps the swipe */
