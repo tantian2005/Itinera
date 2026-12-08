@@ -395,6 +395,13 @@ async function run(W){
     W.toast('已备份 2 个行程');ok(el.querySelector('.tk.ok')&&!el.querySelector('.ta'),'完成提示有对勾、没有按钮');
     W.toastHide();ok(!el.classList.contains('show'),'可以收起');}
 
+  group('添加入口');
+  {const keep=I.T;I.T=trip({},[{date:'',title:'',stops:[]}]);
+    ok(/^<button[^>]*data-new-stop="0"/.test(W.addStopBox(0,true)),'还没有地点时，添加地点直接是按钮');
+    I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[]}]);
+    ok(/^<select[^>]*data-add-stop="0"/.test(W.addStopBox(0,true))&&W.addStopBox(0,true).includes('value="a"'),'有地点时是下拉选择');
+    I.T=keep;}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
