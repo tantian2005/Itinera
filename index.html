@@ -1343,6 +1343,24 @@ html{background:var(--bg)}.home{background:var(--bg)}
 .htabs,#app .tbar,.glass:not(.menu):not(.laymenu):not(.ms-res),.brandrow .themebtn,.brandrow .langbtn{box-shadow:0 0 0 1px var(--lg-hair),0 6px 20px var(--lg-tsh)}
 .hbtn,.ibtn:not(.sm):not(.pri){box-shadow:0 0 0 1px var(--lg-hair),0 2px 8px var(--lg-tsh)}
 .htl,#app .tbar button[aria-pressed="true"]{box-shadow:0 0 0 1px var(--lg-hair),0 2px 6px rgba(0,0,0,.08)}
+/* leg chips: the time and name flow as one text block (wrap like a sentence, never a narrow column); the distance floats on the first line */
+#panel .leg-list .leg-chip,#panel .leg-list .leg-chip.has-d{display:block;position:relative;padding:6px 11px 6px 32px;line-height:1.45}
+#panel .leg-list .leg-chip>.ico{position:absolute;left:10px;top:8px;margin:0}
+#panel .leg-list .leg-chip>.leg-dist{float:right;margin-left:10px;padding:0;border:0;line-height:inherit}
+#panel .leg-list .leg-chip>.lp,#panel .leg-list .leg-chip>.lp>span{display:inline;overflow-wrap:normal;min-width:0}
+#panel .leg-list .leg-chip>.lp>span.nw{white-space:nowrap}
+#panel .leg-list .leg-chip>.lp>b:has(+span:not(.nw)){display:block;width:max-content}
+#panel .leg-list .leg-chip>.lp>b{margin-right:6px}
+/* drag: hold to lift on touch, lifted ghost, settle on drop */
+@media (pointer:coarse){.grip{touch-action:pan-y}}
+.grip{transition:scale .35s cubic-bezier(.2,.8,.2,1),color .2s,background .2s,opacity .2s}
+.grip.pressing{scale:1.22;opacity:1;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.dnd-src{opacity:.3;transition:opacity .18s}
+.dnd-ghost{transform:scale(1.04) rotate(-1.5deg);animation:dndLift .22s cubic-bezier(.2,.9,.3,1.25);border-radius:12px;border:1px solid var(--lg-hair,var(--line));border-left:4px solid var(--accent);box-shadow:0 14px 34px -8px rgba(0,0,0,.35)}
+@keyframes dndLift{from{transform:scale(.92) rotate(0);opacity:.4;box-shadow:0 2px 6px rgba(0,0,0,.15)}}
+.dnd-drop{animation:dndDrop .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes dndDrop{0%{background:color-mix(in srgb,var(--accent) 18%,transparent);scale:.98}60%{scale:1}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.dnd-ghost,.dnd-drop{animation:none}.grip{transition:none}}
 </style>
 </head>
 <body>
@@ -2546,9 +2564,10 @@ function legGo(d,i,info){
 function legParts(leg){return String(leg||'').split(/\s*[；;\n]\s*/).map(x=>x.trim()).filter(Boolean);}
 function legPartHTML(x){
   const m=x.match(new RegExp('^\\s*'+RANGE.source+'\\s*'));
-  if(m)return `<b>${normTime(m[1])}–${normTime(m[2])}</b><span>${esc(x.slice(m[0].length))}</span>`;
+  const sp=t=>`<span${t.length<=8?' class="nw"':''}>${esc(t)}</span>`;
+  if(m)return `<b>${normTime(m[1])}–${normTime(m[2])}</b>${sp(x.slice(m[0].length))}`;
   const one=x.match(/^\s*(\d{1,2}[:：]\d{2})\s*/);
-  if(one)return `<b>${normTime(one[1])}</b><span>${esc(x.slice(one[0].length))}</span>`;
+  if(one)return `<b>${normTime(one[1])}</b>${sp(x.slice(one[0].length))}`;
   return `<span>${esc(x)}</span>`;
 }
 const fmtDur=m=>{const h=Math.floor(m/60),mi=m%60;return tr(`${h?h+' 小时':''}${h&&mi?' ':''}${mi?mi+' 分钟':''}`,`${h?h+' h':''}${h&&mi?' ':''}${mi?mi+' min':''}`);};
@@ -2572,7 +2591,7 @@ function stopRow(d,di,s,i){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
-    const chips=info.items.map(it=>`<span class="leg-chip${one&&dist?' has-d':''}">${MODE_ICON[it.mode]}${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}${one?dist:''}</span>`).join('')+(one?'':dist);
+    const chips=info.items.map(it=>`<span class="leg-chip${one&&dist?' has-d':''}">${MODE_ICON[it.mode]}${one?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('')+(one?'':dist);
     leg=`<div class="st-leg${long?' long':''}"><span></span><span class="st-rail"></span>${chips?`<div class="leg-list">${chips}</div>`:'<span></span>'}${legGo(d,i,info)}</div>`;
   }
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time">${time}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span>${warn?`<span class="wb" title="${tr('可能放错了地点','Possibly the wrong place')}">!</span>`:''}</span>${sub?`<span class="st-sub${s.note?' has-note':''}"><span>${esc(sub)}</span></span>`:''}</button>${grip(p.name,i,d.stops.length)}</div>${leg}</li>`;
@@ -3757,24 +3776,40 @@ document.addEventListener('pointerdown',e=>{
 
 /* ================= drag to reorder in the side panel ================= */
 let dnd=null;
+/* mouse drags at once; on touch a handle must be held (~0.35 s) before it lifts, so a scroll that starts on it just scrolls */
+let dndHold=null;
+const DND_HOLD=350;
+function dndStart(g,item,x,y,pid){
+  const src=item.dataset.drag==='stop'?{di:+item.dataset.di,i:+item.dataset.i}:{place:item.dataset.place};
+  const id=src.place??T.days[src.di].stops[src.i].place;
+  const ghost=document.createElement('div');ghost.className='dnd-ghost';ghost.textContent=T.places[id].name;
+  const line=document.createElement('div');line.className='dnd-line';line.hidden=true;
+  document.body.append(ghost,line);item.classList.add('dnd-src');document.body.classList.add('dnd-on');
+  dnd={src,item,ghost,line,target:null,x,y};
+  try{g.setPointerCapture(pid);}catch(_){}
+  dndMove(x,y);requestAnimationFrame(dndScroll);
+}
+function dndHoldEnd(){if(!dndHold)return;clearTimeout(dndHold.t);dndHold.g.classList.remove('pressing');dndHold=null;}
 panel.addEventListener('pointerdown',e=>{
   const g=e.target.closest('.grip');if(!g||e.button>0)return;
   const item=g.closest('[data-drag]');if(!item)return;
-  e.preventDefault();
-  const src=item.dataset.drag==='stop'?{di:+item.dataset.di,i:+item.dataset.i}:{place:item.dataset.place};
-  const pid=src.place??T.days[src.di].stops[src.i].place;
-  const ghost=document.createElement('div');ghost.className='dnd-ghost';ghost.textContent=T.places[pid].name;
-  const line=document.createElement('div');line.className='dnd-line';line.hidden=true;
-  document.body.append(ghost,line);item.classList.add('dnd-src');document.body.classList.add('dnd-on');
-  dnd={src,item,ghost,line,target:null,x:e.clientX,y:e.clientY};
-  try{g.setPointerCapture(e.pointerId);}catch(_){}
-  dndMove(e.clientX,e.clientY);requestAnimationFrame(dndScroll);
+  if(e.pointerType==='mouse'){e.preventDefault();dndStart(g,item,e.clientX,e.clientY,e.pointerId);return;}
+  dndHoldEnd();g.classList.add('pressing');
+  dndHold={g,item,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const h=dndHold;if(!h)return;dndHoldEnd();
+    if(navigator.vibrate)try{navigator.vibrate(12);}catch(_){}
+    dndStart(h.g,h.item,h.x,h.y,e.pointerId);},DND_HOLD)};
 });
-panel.addEventListener('pointermove',e=>{if(dnd)dndMove(e.clientX,e.clientY);});
-panel.addEventListener('pointerup',()=>{if(dnd)dndEnd(true);});
-panel.addEventListener('pointercancel',()=>{if(dnd)dndEnd(false);});
+panel.addEventListener('pointermove',e=>{
+  if(dnd){dndMove(e.clientX,e.clientY);return;}
+  if(dndHold){if(Math.hypot(e.clientX-dndHold.x,e.clientY-dndHold.y)>10)dndHoldEnd();else{dndHold.x=e.clientX;dndHold.y=e.clientY;}}
+});
+panel.addEventListener('pointerup',()=>{dndHoldEnd();if(dnd)dndEnd(true);});
+panel.addEventListener('pointercancel',()=>{dndHoldEnd();if(dnd)dndEnd(false);});
+panel.addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault();});
+/* while something is lifted, the finger moves it instead of scrolling the page */
+document.addEventListener('touchmove',e=>{if(dnd&&e.cancelable)e.preventDefault();},{passive:false});
 function dndMove(x,y){
-  dnd.x=x;dnd.y=y;dnd.ghost.style.left=(x+14)+'px';dnd.ghost.style.top=(y-16)+'px';
+  dnd.x=x;dnd.y=y;const gw=dnd.gw||(dnd.gw=dnd.ghost.offsetWidth);dnd.ghost.style.left=Math.max(8,x+14+gw>innerWidth-8?x-gw-18:x+14)+'px';dnd.ghost.style.top=(y-(matchMedia('(pointer:coarse)').matches?52:16))+'px';
   let list=null;
   for(const ol of panel.querySelectorAll('ol[data-list]')){const r=ol.getBoundingClientRect();if(y>=r.top-20&&y<=r.bottom+20){list=ol;break;}}
   if(!list){dnd.target=null;dnd.line.hidden=true;return;}
@@ -3795,9 +3830,19 @@ function dndScroll(){
 }
 function dndEnd(drop){
   const d=dnd;dnd=null;
-  d.ghost.remove();d.line.remove();d.item.classList.remove('dnd-src');document.body.classList.remove('dnd-on');
+  const g=d.ghost,lr=!d.line.hidden&&d.line.getBoundingClientRect();
+  d.line.remove();d.item.classList.remove('dnd-src');document.body.classList.remove('dnd-on');
+  /* the ghost settles onto the drop line (or back where it came from) and fades */
+  const to=drop&&d.target&&lr?{x:Math.min(parseFloat(g.style.left),lr.right-g.offsetWidth),y:lr.top-g.offsetHeight/2}:(()=>{const r=d.item.getBoundingClientRect();return {x:r.left+60,y:r.top+8};})();
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce||!g.animate)g.remove();
+  else{const a=g.animate([{left:g.style.left,top:g.style.top,opacity:1,transform:'scale(1.04) rotate(-1.5deg)'},{left:to.x+'px',top:to.y+'px',opacity:0,transform:'scale(.96) rotate(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});a.onfinish=()=>g.remove();}
   if(!drop||!d.target)return;
-  moveStop(d.src,d.target.di,d.target.j);
+  const s=d.src,t=d.target;
+  if(moveStop(s,t.di,t.j)&&!reduce){
+    const n=panel.querySelector(`[data-drag="stop"][data-di="${t.di}"][data-i="${t.j}"]`);
+    if(n){n.classList.add('dnd-drop');setTimeout(()=>n.classList.remove('dnd-drop'),600);}
+  }
 }
 function moveStop(s,di,j){
   const D=T.days[di];if(!D)return false;
