@@ -1245,6 +1245,12 @@ body.dnd-on .stops:empty::after{display:block}
 .add-pill .ico{width:17px;height:17px;color:var(--accent)}
 .add-pill:hover{background:var(--lg-lens)}
 .add-pill:active{scale:.95}
+/* the search list's foot: small icon pills; no rule above it when nothing is listed */
+.ms-foot{gap:6px;padding:8px 6px 4px;border-top-color:var(--lg-hair)}
+.ms-foot:first-child{border-top:0;padding-top:4px}
+.ms-foot .fpill{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 8%,transparent);text-decoration:none;font-size:13px;font-weight:600}
+.ms-foot .fpill:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ms-foot .fpill .ico{width:15px;height:15px}
 .gtip{position:fixed;z-index:5000;left:0;top:0;max-width:260px;padding:6px 11px;border-radius:10px;font:500 12.5px/1.35 var(--font-ui);color:var(--ink);pointer-events:none;
   background:var(--lg-pop);-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat);border:1px solid var(--lg-hair);box-shadow:0 8px 20px -8px var(--lg-tsh);
   opacity:0;visibility:hidden;translate:0 4px;transition:opacity .14s,translate .2s var(--lg-ease)}
@@ -2967,7 +2973,7 @@ panel.addEventListener('click',e=>{
   if(b.dataset.vmenu){e.stopPropagation();const [di,i]=b.dataset.vmenu.split(':').map(Number);
     openMenu(b,`<div class="mh">${tr('移到','Move to')}</div>${dayItems(di)}<hr><button type="button" role="menuitem" class="danger" data-m="rm">${tr('从这一天移除','Remove from this day')}</button>`,v=>moveVisit(di,i,v));return;}
   if(b.id==='addToBtn'){e.stopPropagation();const isB=backupIds().includes(selected);
-    openMenu(b,`<div class="mh">${tr('加入','Add to')}</div>${dayItems(-1)}${isB?'':`<hr><button type="button" role="menuitem" data-m="b">${tr('备选地点','Backup places')}</button>`}`,addSelectedTo,true);return;}
+    openMenu(b,`<div class="mh">${tr('加入','Add to')}</div>${dayItems(-1)}${isB?'':`<hr><button type="button" role="menuitem" class="mi" data-m="b"><i class="mdot" style="--c:var(--backup)"></i>${tr('备选地点','Backup places')}</button>`}`,addSelectedTo,true);return;}
   if(b.dataset.gmap!=null){e.stopPropagation();
     openMenu(b,`<div class="mh">${tr('用 Google 地图搜索','Search in Google Maps')}</div>`+gmapLinks(p).map(([t,u])=>`<a role="menuitem" href="${u}" target="_blank" rel="noopener">${t}</a>`).join(''),()=>{});
     if(menuEl)menuEl.addEventListener('click',ev=>{if(ev.target.closest('a'))closeMenu();});return;}
@@ -3041,7 +3047,7 @@ function addSelectedTo(v){
   if(v==='b'){commit(()=>{if(!T.backups.includes(selected))T.backups.push(selected);},tr('已加入备选','Added to backups'));return;}
   const D=T.days[+v];if(!D)return;commit(()=>{curVisit={di:+v,i:insertStop(D,{place:selected,time:'',leg:''})};},tr(`已加入 ${dayName(D,+v)}`,`Added to ${dayName(D,+v)}`));
 }
-const dayItems=skip=>T.days.map((x,j)=>j===skip?'':`<button type="button" role="menuitem" data-m="${j}">${esc([dayName(x,j),wdShow(x),x.title].filter(Boolean).join(' '))}</button>`).join('');
+const dayItems=skip=>T.days.map((x,j)=>j===skip?'':`<button type="button" role="menuitem" class="mi" data-m="${j}"><i class="mdot" style="--c:${dvar(j)}"></i>${esc([dayName(x,j),wdShow(x),x.title].filter(Boolean).join(' '))}</button>`).join('');
 
 function renderDetail(id){
   const p=T.places[id],ds=pdays[id]||[],isB=backupIds().includes(id);
@@ -3529,8 +3535,10 @@ function resFoot(q){
   const gc=wgs2gcj(c.lat,c.lng),cn=inMainland(c.lat,c.lng);
   const g=q?`https://www.google.com/maps/search/${encodeURIComponent(q)}/@${gc[0].toFixed(5)},${gc[1].toFixed(5)},14z`:`https://www.google.com/maps/@${gc[0].toFixed(5)},${gc[1].toFixed(5)},14z`;
   const am=q?`https://uri.amap.com/search?keyword=${encodeURIComponent(q)}&center=${gc[1].toFixed(5)},${gc[0].toFixed(5)}&callnative=1`:`https://uri.amap.com/marker?position=${c.lng.toFixed(5)},${c.lat.toFixed(5)}&coordinate=wgs84&callnative=1`;
-  const amL=`<a class="linkbtn" href="${am}" target="_blank" rel="noopener">${q?tr('去高德地图搜索','Search in Amap'):tr('打开高德地图','Open Amap')}</a>`;
-  return `<div class="ms-foot">${cn?amL:''}<a class="linkbtn" href="${g}" target="_blank" rel="noopener">${q?tr('去 Google 地图搜索','Search in Google Maps'):tr('打开 Google 地图','Open Google Maps')}</a><button type="button" class="linkbtn" data-ms="pick">${tr('在地图上选点','Pick on the map')}</button></div>`;
+  const amT=q?tr('去高德地图搜索','Search in Amap'):tr('打开高德地图','Open Amap');
+  const amL=`<a class="linkbtn fpill" href="${am}" target="_blank" rel="noopener" title="${amT}" aria-label="${amT}">${DI.map}${tr('高德','Amap')}</a>`;
+  const gT=q?tr('去 Google 地图搜索','Search in Google Maps'):tr('打开 Google 地图','Open Google Maps');
+  return `<div class="ms-foot">${cn?amL:''}<a class="linkbtn fpill" href="${g}" target="_blank" rel="noopener" title="${gT}" aria-label="${gT}">${DI.map}Google</a><button type="button" class="linkbtn fpill" data-ms="pick" title="${tr('在地图上选点','Pick on the map')}">${DI.pinAdd}${tr('地图选点','Pick on map')}</button></div>`;
 }
 function showTips(){
   if(pv)return;
