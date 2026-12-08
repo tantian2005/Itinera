@@ -130,9 +130,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pv{margin-top:8px}
 .pv summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:13.5px;width:max-content;list-style:none}
 .pv summary::-webkit-details-marker{display:none}
-.pv summary::before{content:"▸ "}
-.pv[open] summary::before{content:"▾ "}
-.pv pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:12px;margin:8px 0 0;max-height:320px;overflow:auto}
+.pv summary{display:inline-flex;align-items:center;gap:6px}
+.pv summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;rotate:-45deg;translate:0 0;transition:rotate .2s}
+.pv[open] summary::after{rotate:45deg;translate:0 -2px}
+.pv pre{white-space:pre-wrap;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0 0;max-height:320px;overflow:auto}
 .paste{display:block;width:100%;min-height:190px;margin:14px 0 12px;resize:vertical;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .paste:focus{outline:none;border-color:var(--accent)}
 .fine{margin:12px 0 0;color:var(--muted);font-size:12.5px}
@@ -161,7 +162,8 @@ h1.brand{margin:0;font-size:22px}
 .h-side .hh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .h-side .hh h2{margin:0}
 /* info icon with a tooltip, shown on hover, focus or tap */
-.info{appearance:none;position:relative;flex:none;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:italic 700 12px/1 Georgia,"Times New Roman",serif;cursor:help;display:inline-grid;place-items:center}
+.info .ico{width:16px;height:16px;stroke-width:2.6}
+.info{appearance:none;position:relative;flex:none;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 12px/1 var(--sans,system-ui);cursor:help;display:inline-grid;place-items:center}
 .info:hover,.info:focus-visible{color:var(--accent);border-color:var(--accent)}
 .info::after{content:attr(data-tip);position:absolute;z-index:30;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;padding:6px 10px;border-radius:7px;background:var(--ink);color:var(--panel);font:400 12.5px/1.45 var(--font-ui);text-align:left;opacity:0;pointer-events:none;transition:opacity .15s}
 .info:hover::after,.info:focus::after{opacity:1}
@@ -1367,13 +1369,13 @@ html{background:var(--bg)}.home{background:var(--bg)}
       <section class="card h-import" data-tal="导入行程|Import a trip" aria-label="">
         <ol class="flow">
           <li><span class="n">1</span><div class="fb">
-            <div class="row"><button type="button" class="btn" id="copyPrompt"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span data-t="复制提示词|Copy prompt"></span></button><button type="button" class="info" data-ttip="连同攻略一起发给 AI|Send it to an AI with your guide">i</button></div>
+            <div class="row"><button type="button" class="btn" id="copyPrompt"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg><span data-t="复制提示词|Copy prompt"></span></button><button type="button" class="info" data-ttip="连同攻略一起发给 AI|Send it to an AI with your guide"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.5v.01"/></svg></button></div>
             <details class="pv"><summary data-t="查看提示词|Show prompt"></summary><pre id="promptPre"></pre></details>
           </div></li>
           <li><span class="n">2</span><div class="fb">
             <label for="paste" class="flabel" data-t="粘贴 AI 的回复|Paste the AI's reply"></label>
             <textarea id="paste" class="paste" spellcheck="false"></textarea>
-            <div class="row"><label class="btn ghost sm" for="file"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="上传 .json|Upload .json"></span></label><button type="button" class="info fine-only" data-ttip="也可以拖进页面|Or drop the file here">i</button></div>
+            <div class="row"><label class="btn ghost sm" for="file"><svg class="ico" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg><span data-t="上传 .json|Upload .json"></span></label><button type="button" class="info fine-only" data-ttip="也可以拖进页面|Or drop the file here"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6M12 7.5v.01"/></svg></button></div>
             <input type="file" id="file" accept=".json,.txt,.md,application/json,text/plain" hidden>
             <div id="errs" hidden></div>
           </div></li>
