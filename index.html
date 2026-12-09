@@ -1360,6 +1360,7 @@ html{background:var(--bg)}.home{background:var(--bg)}
 .dnd-on [data-drag="stop"].dnd-lift,.dnd-lift{position:relative;z-index:60;transition:scale .18s,box-shadow .18s;scale:1.02;border-radius:14px;
   background:var(--panel);box-shadow:0 14px 34px -10px rgba(0,0,0,.35),0 0 0 1px var(--lg-hair,var(--line));cursor:grabbing}
 .dnd-lift .grip{opacity:1;color:var(--accent)}
+body.dnd-on .gtip{opacity:0!important;visibility:hidden}
 .dnd-back{position:relative;z-index:60;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
 .dnd-settle{position:relative;z-index:60;scale:1.02;border-radius:14px;background:var(--panel);box-shadow:0 14px 34px -10px rgba(0,0,0,.35)}
 @media (prefers-reduced-motion:reduce){.dnd-on [data-drag="stop"],.grip{transition:none}.dnd-lift{scale:1}}
