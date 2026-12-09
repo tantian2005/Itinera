@@ -140,5 +140,6 @@ Publish the repository root on any static host. This project uses GitHub Pages f
 - Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, tiles by [OpenStreetMap France](https://www.openstreetmap.fr); Streets is Esri World Street Map; satellite images from Esri World Imagery
 - Place search: [Photon](https://photon.komoot.io) and Nominatim (OpenStreetMap data)
 - Weather: [Open-Meteo](https://open-meteo.com) (CC BY 4.0)
+- Exchange rates: [ExchangeRate-API](https://www.exchangerate-api.com) (open.er-api.com, for converting cost totals)
 - Map library: [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2, in `lib/`)
 - Font: Barlow Condensed (SIL OFL 1.1, in `fonts/`; licence in `fonts/OFL.txt`)

@@ -857,6 +857,12 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .ctab td{text-align:right;font-variant-numeric:tabular-nums;padding:3px 0}
 .ctab+.ctab{border-top:1px solid var(--line);padding-top:4px}
 .ctab .linkbtn{font-weight:500}
+.ctab td small{display:block;font-size:11.5px;color:var(--muted)}
+.fx-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.fx-row .cur-to{margin-left:auto}
+.fx-src{margin:-4px 0 0;font-size:11px;text-align:right}
+.fx-src a{color:var(--muted);text-decoration:none}
+.fx-src a:hover{text-decoration:underline}
 .d-open{font-size:12.5px;font-weight:600;white-space:nowrap}
 .d-open.on{color:var(--d3)}
 .d-open.off{color:var(--danger)}
@@ -2544,7 +2550,7 @@ function renderHead(){
   if(editTrip&&h.querySelector('.trip-ed'))return;
   h.innerHTML=editTrip
     ?`<div class="trip-ed"><input class="qi eyebrow" id="tRange" value="${esc(T.dateRange)}" placeholder="${tr('日期范围，例如 11.19–11.22','Dates, for example 11.19–11.22')}" aria-label="${tr('日期范围','Dates')}"><div class="trip-ed-row"><input class="qi h1" id="tTitle" value="${esc(T.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}">${ibtn('id="tripOk"',ICON.done,tr('完成','Done'),'pri')}</div></div>`
-    :`<div class="eyebrow">${curId&&curId!=='demo'?(y=>`<button type="button" class="e-yr${y?'':' add'}" id="tYear" aria-haspopup="menu" aria-label="${y?tr(`年份 ${yearLabel(y,T)}，点按修改`,`Year ${yearLabel(y,T)}, tap to change`):tr('填写年份','Set the year')}">${y?yearLabel(y,T):tr('＋年份','+ Year')}</button>`)(tripYear(T)):''}${esc([T.dateRange||autoRange(T.days)||tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`),money(costSums(T.days))].filter(Boolean).join(' · '))}</div><button type="button" class="ttl" id="tripMenu" aria-haspopup="menu"><h1>${esc(T.title)}</h1>${ICON.down}</button>`;
+    :`<div class="eyebrow">${curId&&curId!=='demo'?(y=>`<button type="button" class="e-yr${y?'':' add'}" id="tYear" aria-haspopup="menu" aria-label="${y?tr(`年份 ${yearLabel(y,T)}，点按修改`,`Year ${yearLabel(y,T)}, tap to change`):tr('填写年份','Set the year')}">${y?yearLabel(y,T):tr('＋年份','+ Year')}</button>`)(tripYear(T)):''}${esc([T.dateRange||autoRange(T.days)||tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?"":"s"}`),costHead(costSums(T.days))].filter(Boolean).join(' · '))}</div><button type="button" class="ttl" id="tripMenu" aria-haspopup="menu"><h1>${esc(T.title)}</h1>${ICON.down}</button>`;
   if(editTrip){
     const ti=$('#tTitle'),ra=$('#tRange');
     [ti,ra].forEach(el=>el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();endTripEdit(true);toFirstPlace();}else if(e.key==='Escape'){e.preventDefault();endTripEdit(false);}});
@@ -2787,6 +2793,24 @@ function defCur(){return T&&T.cur||guessCur()||(lang==='en'?'EUR':'CNY');}
 function money(sums){
   return Object.entries(sums).filter(([,v])=>v>0).map(([c,v])=>{try{return new Intl.NumberFormat(lang==='en'?'en-GB':'zh-CN',{style:'currency',currency:c,maximumFractionDigits:v%1?2:0}).format(v);}catch(e){return v+' '+c;}}).join(' + ');
 }
+/* totals in one currency the user picks: rates from open.er-api.com (USD base), kept for 12 hours, the last copy used offline */
+const FX_KEY='itinmap.fx',FX_TO='itinmap.curTo';
+let fxRates=null,fxDate='',fxBusy=false;
+try{const j=JSON.parse(localStorage.getItem(FX_KEY)||'null');if(j&&j.rates){fxRates=j.rates;fxDate=j.date||'';fxRates._t=j.t||0;}}catch(e){}
+function curTo(){let c=null;try{c=localStorage.getItem(FX_TO);}catch(e){}if(c&&CURS.includes(c))return c;
+  const r=(navigator.language||'').split('-')[1]||'';return lang==='en'?({US:'USD',GB:'GBP',AU:'AUD',SG:'SGD',HK:'HKD',JP:'JPY',KR:'KRW',CH:'CHF',TR:'TRY'}[r]||'EUR'):({TW:'TWD',HK:'HKD',SG:'SGD'}[r]||'CNY');}
+function fxSum(sums,to,rates){let t=0;for(const c in sums){const v=sums[c];if(!(v>0))continue;if(c===to){t+=v;continue;}
+  if(!rates||!(rates[c]>0)||!(rates[to]>0))return null;t+=v/rates[c]*rates[to];}return Math.round(t*100)/100;}
+function needFx(sums,to){return Object.keys(sums).some(c=>sums[c]>0&&c!==to);}
+function moneyTo(sums,to){const v=fxSum(sums,to,fxRates);return v==null?null:money({[to]:v>=10||to==='JPY'||to==='KRW'?Math.round(v):v});}
+/* one line for a total: as typed when it is all one currency, otherwise ≈ in the user's currency */
+function costHead(sums){const to=curTo();if(!needFx(sums,to))return money(sums);loadFx();const m=moneyTo(sums,to);return m?'≈ '+m:money(sums);}
+async function loadFx(){if(fxBusy||(fxRates&&Date.now()-(fxRates._t||0)<12*3600e3))return;fxBusy=true;
+  try{const j=await (await tfetch('https://open.er-api.com/v6/latest/USD')).json();
+    if(j&&j.result==='success'&&j.rates){fxRates=j.rates;fxRates._t=Date.now();fxDate=(new Date((j.time_last_update_unix||0)*1000)).toISOString().slice(0,10);
+      try{localStorage.setItem(FX_KEY,JSON.stringify({rates:j.rates,t:fxRates._t,date:fxDate}));}catch(e){}
+      const a=document.activeElement;if(T&&!(a&&a.matches&&a.matches('input,textarea')))renderAll();}}
+  catch(e){}finally{fxBusy=false;}}
 function costSums(days){const o={};days.forEach(d=>d.stops.forEach(s=>{const v=parseFloat(s.cost);if(v>0){const c=s.cur||defCur();o[c]=(o[c]||0)+v;}}));return o;}
 function daySpan(d){
   const ts=d.stops.flatMap(s=>[s.time,s.end]).filter(t=>mins(t)!=null),parts=[];
@@ -4160,7 +4184,7 @@ function timeQuick(anchor,di,i){
     M.querySelectorAll('input[data-q]').forEach(x=>{const w=S[x.dataset.q];if(x!==el)x.value=mins(w)!=null?w:'';});});
 }
 /* the small pill pickers (transport, stay, shift, currency) open the same glass menu as everything else, not the system list */
-const GSEL='.md-pick select,.selbtn select,.stay select,.v-cost select';
+const GSEL='.md-pick select,.selbtn select,.stay select,.v-cost select,.cur-to select';
 function glassSelect(sel){
   if(menuEl&&menuEl._a===(sel.closest('label,span')||sel)){closeMenu();return;}
   const items=[];for(const ch of sel.children){if(ch.tagName==='OPTGROUP'){items.push(`<div class="mh">${esc(ch.label)}</div>`);for(const o of ch.children)items.push(o);}else items.push(ch);}
@@ -4739,10 +4763,16 @@ function costByKind(t){const o={};t.days.forEach(d=>d.stops.forEach(s=>{const v=
 let costOpen=false;
 function costBox(){
   const all=costSums(T.days);if(!Object.keys(all).some(c=>all[c]>0))return '';
-  const bk=costByKind(T),rows=['hotel','transport','sight','food'].filter(k=>bk[k]).map(k=>`<tr><th>${kindName(k)}</th><td>${esc(money(bk[k]))}</td></tr>`).join('');
-  const days=T.days.map((d,di)=>{const m=money(costSums([d]));return m?`<tr><th><button type="button" class="linkbtn" data-day="${di}">${esc(dayName(d,di))}</button></th><td>${esc(m)}</td></tr>`:'';}).join('');
-  return `<details class="todo cost" ${costOpen?'open':''}><summary><svg class="ico sm-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.3 0-2.4-.5-2.9-1.5M12 6v1.8M12 16.3v1.8"/></svg><b>${tr('费用','Costs')} · ${esc(money(all))}</b></summary><table class="ctab">${rows}</table><table class="ctab">${days}</table></details>`;
+  const to=curTo(),cv=needFx(all,to);if(cv)loadFx();
+  const amt=sums=>{const o=money(sums);if(!cv)return esc(o);const m=moneyTo(sums,to);return m?(needFx(sums,to)?`≈ ${esc(m)}<small>${esc(o)}</small>`:esc(m)):esc(o);};
+  const bk=costByKind(T),rows=['hotel','transport','sight','food'].filter(k=>bk[k]).map(k=>`<tr><th>${kindName(k)}</th><td>${amt(bk[k])}</td></tr>`).join('');
+  const days=T.days.map((d,di)=>{const c=costSums([d]);return Object.keys(c).some(k=>c[k]>0)?`<tr><th><button type="button" class="linkbtn" data-day="${di}">${esc(dayName(d,di))}</button></th><td>${amt(c)}</td></tr>`:'';}).join('');
+  const tot=cv&&moneyTo(all,to),head=tot?`≈ ${tot}`:money(all);
+  const pick=`<span class="v-cost cur-to"><select data-curto aria-label="${tr('合计换算成','Show totals in')}">${CURS.map(c=>`<option ${c===to?'selected':''}>${c}</option>`).join('')}</select></span>`;
+  const foot=`<div class="fx-row">${tot?`<span>${esc(money(all))}</span>`:''}${pick}</div>`,src=cv&&fxRates?`<p class="fx-src"><a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">${tr('汇率','Rates')} ${esc(fxDate)}</a></p>`:'';
+  return `<details class="todo cost" ${costOpen?'open':''}><summary><svg class="ico sm-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.3 0-2.4-.5-2.9-1.5M12 6v1.8M12 16.3v1.8"/></svg><b>${tr('费用','Costs')} · ${esc(head)}</b></summary>${foot}<table class="ctab">${rows}</table><table class="ctab">${days}</table>${src}</details>`;
 }
+document.getElementById('panel').addEventListener('change',e=>{const el=e.target;if(!el.matches||!el.matches('[data-curto]'))return;try{localStorage.setItem(FX_TO,el.value);}catch(x){}costOpen=true;renderAll();});
 document.getElementById('panel').addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('cost'))costOpen=e.target.open;},true);
 addEventListener('offline',()=>{if(!$('#app').hidden)toast(tr('已离线：行程照常可看可改，底图、搜索和天气要等联网','Offline: the trip still works; the map tiles, search and weather wait for a connection'),null,null,'off');});
 

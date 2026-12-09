@@ -435,6 +435,15 @@ async function run(W){
     ok(['1 小时 30 分','1 h 30 min'].includes(W.fmtStay(90)),'时长显示',W.fmtStay(90));
     I.T=keep;}
 
+  group('费用换算');
+  {const R={USD:1,EUR:0.9,CNY:7.2,JPY:150};
+    eq(W.fxSum({EUR:90,USD:100},'USD',R),200,'欧元和美元换成美元相加');
+    eq(W.fxSum({CNY:72},'CNY',null),72,'只有目标币种时不需要汇率');
+    eq(W.fxSum({EUR:90,TRY:10},'USD',R),null,'缺某个币种的汇率就不换算');
+    eq(W.fxSum({JPY:1500,EUR:0},'CNY',R),72,'金额为 0 的币种忽略');
+    ok(W.needFx({EUR:1,CNY:2},'CNY')&&!W.needFx({CNY:2},'CNY'),'有别的币种才换算');
+}
+
   group('一天的路线');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
