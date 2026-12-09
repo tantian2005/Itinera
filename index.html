@@ -2820,11 +2820,15 @@ function openNow(p,now=new Date()){
   const next=h.find(([o])=>o>m);return {open:false,text:next?tr(`还没开门 · ${fmt(next[0])} 开`,`Opens at ${fmt(next[0])}`):tr('今天已关门','Closed for today')};
 }
 /* ---------- money: a cost and currency on any stop, summed per day and for the trip ---------- */
-const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY'];
-/* a trip with no currency yet takes the local one of most of its places (coarse boxes; null where the currency is not in CURS) */
+const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY','PLN','CZK','HUF','RON','SEK','NOK','DKK','ISK','CAD','MXN','NZD','VND','MYR','IDR','PHP','INR','AED','EGP','MAD','ZAR','BRL'];
+/* a trip with no currency yet takes the local one of most of its places (coarse boxes, first match wins; null where the currency is not in CURS) */
 const CUR_BOX=[['HKD',22.15,22.57,113.83,114.45],['TWD',21.8,25.4,119.9,122.1],['KRW',33,38.7,124.5,129.6],['JPY',24,46,123,146],['SGD',1.15,1.48,103.6,104.1],['THB',5.6,20.5,97.3,105.7],
-  ['AUD',-44,-10,113,154],['CHF',45.8,47.81,5.95,10.5],['EUR',51.4,55.4,-10.6,-6],['GBP',49.9,58.7,-8.2,1.8],['EUR',59.7,70.1,20.5,31.6],['EUR',54.4,59.7,21,28.3],[null,48.5,55,12.1,24.2],[null,45.7,48.6,16.1,22.9],[null,54.5,71,4.5,31],
-  ['TRY',36,42.1,26.1,45],['EUR',35.8,55.1,-9.6,24.2],['USD',24.5,49.4,-125,-66.9]];
+  ['VND',8.5,23.4,102.1,109.5],['MYR',0.85,7.4,99.6,119.3],['PHP',4.6,21.2,116.9,126.6],['IDR',-11,6,95,141],['INR',6.7,35.5,68.1,97.4],['AED',22.6,26.1,51.5,56.4],
+  ['AUD',-44,-10,113,154],['NZD',-47.5,-34,166,179],['ZAR',-34.9,-22.1,16.4,32.9],['EGP',22,31.7,25,35.8],['MAD',27.6,35.9,-13.2,-1],
+  ['CHF',45.8,47.81,5.95,10.5],['EUR',51.4,55.4,-10.6,-6],['GBP',49.9,58.7,-8.2,1.8],['ISK',63.2,66.6,-24.6,-13.4],
+  ['NOK',57.9,71.2,4.5,11.1],['NOK',68.4,71.2,11.1,31.2],['EUR',59.7,70.1,20.5,31.6],['EUR',54.4,59.7,21,28.3],['DKK',54.56,57.75,8.07,12.7],['SEK',55.3,69.1,11.1,24.2],
+  ['CZK',48.55,51.06,12.09,18.86],['EUR',47.73,49.0,16.84,22.57],['PLN',49.0,54.84,14.12,24.15],['EUR',47.9,49,16,17.2],['HUF',45.74,48.58,16.11,22.9],['RON',43.6,48.3,20.2,29.7],
+  ['TRY',36,42.1,26.1,45],['EUR',35.8,55.1,-9.6,24.2],['CAD',49,83,-141,-52.6],['CAD',43.4,44.2,-80,-78.5],['CAD',45,49,-80,-64],['MXN',14.5,28.5,-118,-86.7],['USD',24.5,49.4,-125,-66.9],['BRL',-33.8,5.3,-74,-34.8]];
 function curAt(lat,lng){if(inMainland(lat,lng))return 'CNY';const b=CUR_BOX.find(([,a,z,w,e])=>lat>=a&&lat<=z&&lng>=w&&lng<=e);return b?b[0]:null;}
 function guessCur(){if(!T)return null;const n={};for(const id in T.places){const p=T.places[id];if(p.lat==null)continue;const c=curAt(p.lat,p.lng);if(c)n[c]=(n[c]||0)+1;}
   let best=null;for(const c in n)if(!best||n[c]>n[best])best=c;return best;}
