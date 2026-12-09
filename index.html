@@ -1351,16 +1351,17 @@ html{background:var(--bg)}.home{background:var(--bg)}
 #panel .leg-list .leg-chip>.lp>span.nw{white-space:nowrap}
 #panel .leg-list .leg-chip>.lp>b:has(+span:not(.nw)){display:block;width:max-content}
 #panel .leg-list .leg-chip>.lp>b{margin-right:6px}
-/* drag: hold to lift on touch, lifted ghost, settle on drop */
+/* drag: hold to lift on touch; the lifted stop follows the finger straight up and down, the others slide aside to make room */
 @media (pointer:coarse){.grip{touch-action:pan-y}}
 .grip{transition:scale .35s cubic-bezier(.2,.8,.2,1),color .2s,background .2s,opacity .2s}
 .grip.pressing{scale:1.22;opacity:1;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
-.dnd-src{opacity:.3;transition:opacity .18s}
-.dnd-ghost{transform:scale(1.04) rotate(-1.5deg);animation:dndLift .22s cubic-bezier(.2,.9,.3,1.25);border-radius:12px;border:1px solid var(--lg-hair,var(--line));border-left:4px solid var(--accent);box-shadow:0 14px 34px -8px rgba(0,0,0,.35)}
-@keyframes dndLift{from{transform:scale(.92) rotate(0);opacity:.4;box-shadow:0 2px 6px rgba(0,0,0,.15)}}
-.dnd-drop{animation:dndDrop .55s cubic-bezier(.2,.8,.2,1)}
-@keyframes dndDrop{0%{background:color-mix(in srgb,var(--accent) 18%,transparent);scale:.98}60%{scale:1}100%{background:transparent}}
-@media (prefers-reduced-motion:reduce){.dnd-ghost,.dnd-drop{animation:none}.grip{transition:none}}
+.dnd-on [data-drag="stop"]{transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.dnd-on [data-drag="stop"].dnd-lift,.dnd-lift{position:relative;z-index:60;transition:scale .18s,box-shadow .18s;scale:1.02;border-radius:14px;
+  background:var(--panel);box-shadow:0 14px 34px -10px rgba(0,0,0,.35),0 0 0 1px var(--lg-hair,var(--line));cursor:grabbing}
+.dnd-lift .grip{opacity:1;color:var(--accent)}
+.dnd-back{position:relative;z-index:60;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.dnd-settle{position:relative;z-index:60;scale:1.02;border-radius:14px;background:var(--panel);box-shadow:0 14px 34px -10px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){.dnd-on [data-drag="stop"],.grip{transition:none}.dnd-lift{scale:1}}
 </style>
 </head>
 <body>
@@ -3781,11 +3782,12 @@ let dndHold=null;
 const DND_HOLD=350;
 function dndStart(g,item,x,y,pid){
   const src=item.dataset.drag==='stop'?{di:+item.dataset.di,i:+item.dataset.i}:{place:item.dataset.place};
-  const id=src.place??T.days[src.di].stops[src.i].place;
-  const ghost=document.createElement('div');ghost.className='dnd-ghost';ghost.textContent=T.places[id].name;
-  const line=document.createElement('div');line.className='dnd-line';line.hidden=true;
-  document.body.append(ghost,line);item.classList.add('dnd-src');document.body.classList.add('dnd-on');
-  dnd={src,item,ghost,line,target:null,x,y};
+  document.body.classList.add('dnd-on');
+  /* measure once, untransformed and in scroll coordinates: the rows then slide by transforms without feeding back into the hit test */
+  const st=panel.scrollTop,lists=[...panel.querySelectorAll('ol[data-list]')].map(ol=>{const r=ol.getBoundingClientRect();
+    return {ol,di:+ol.dataset.list,top:r.top+st,bottom:r.bottom+st,rows:[...ol.children].filter(li=>li!==item).map(li=>{const b=li.getBoundingClientRect();return {li,mid:b.top+st+b.height/2,s:0};})};});
+  item.classList.add('dnd-lift');
+  dnd={src,item,h:item.getBoundingClientRect().height,y0:y,st0:st,lists,target:null,x,y};
   try{g.setPointerCapture(pid);}catch(_){}
   dndMove(x,y);requestAnimationFrame(dndScroll);
 }
@@ -3809,17 +3811,15 @@ panel.addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventD
 /* while something is lifted, the finger moves it instead of scrolling the page */
 document.addEventListener('touchmove',e=>{if(dnd&&e.cancelable)e.preventDefault();},{passive:false});
 function dndMove(x,y){
-  dnd.x=x;dnd.y=y;const gw=dnd.gw||(dnd.gw=dnd.ghost.offsetWidth);dnd.ghost.style.left=Math.max(8,x+14+gw>innerWidth-8?x-gw-18:x+14)+'px';dnd.ghost.style.top=(y-(matchMedia('(pointer:coarse)').matches?52:16))+'px';
-  let list=null;
-  for(const ol of panel.querySelectorAll('ol[data-list]')){const r=ol.getBoundingClientRect();if(y>=r.top-20&&y<=r.bottom+20){list=ol;break;}}
-  if(!list){dnd.target=null;dnd.line.hidden=true;return;}
-  const rows=[...list.children].filter(li=>li!==dnd.item);
-  let j=rows.length;
-  for(let k=0;k<rows.length;k++){const r=rows[k].getBoundingClientRect();if(y<r.top+r.height/2){j=k;break;}}
-  dnd.target={di:+list.dataset.list,j};
-  const lr=list.getBoundingClientRect();
-  const ly=!rows.length?lr.top+lr.height/2:j<rows.length?rows[j].getBoundingClientRect().top:rows[rows.length-1].getBoundingClientRect().bottom;
-  Object.assign(dnd.line.style,{left:(lr.left+8)+'px',width:(lr.width-16)+'px',top:(ly-1.5)+'px'});dnd.line.hidden=false;
+  dnd.x=x;dnd.y=y;const st=panel.scrollTop,Y=y+st;
+  dnd.item.style.transform=`translateY(${y-dnd.y0+st-dnd.st0}px)`;
+  const L=dnd.lists.find(l=>Y>=l.top-20&&Y<=l.bottom+20);
+  let j=-1;if(L){j=L.rows.findIndex(r=>Y<r.mid);if(j<0)j=L.rows.length;}
+  dnd.target=L?{di:L.di,j}:null;
+  /* rows after the lifted stop close its gap; rows from the drop point on open one */
+  const s=dnd.src,h=dnd.h;
+  for(const l of dnd.lists)l.rows.forEach((r,k)=>{const v=(s.place==null&&l.di===s.di&&k>=s.i?-h:0)+(l===L&&k>=j?h:0);
+    if(v!==r.s){r.s=v;r.li.style.transform=v?`translateY(${v}px)`:'';}});
 }
 function dndScroll(){
   if(!dnd)return;
@@ -3830,19 +3830,22 @@ function dndScroll(){
 }
 function dndEnd(drop){
   const d=dnd;dnd=null;
-  const g=d.ghost,lr=!d.line.hidden&&d.line.getBoundingClientRect();
-  d.line.remove();d.item.classList.remove('dnd-src');document.body.classList.remove('dnd-on');
-  /* the ghost settles onto the drop line (or back where it came from) and fades */
-  const to=drop&&d.target&&lr?{x:Math.min(parseFloat(g.style.left),lr.right-g.offsetWidth),y:lr.top-g.offsetHeight/2}:(()=>{const r=d.item.getBoundingClientRect();return {x:r.left+60,y:r.top+8};})();
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(reduce||!g.animate)g.remove();
-  else{const a=g.animate([{left:g.style.left,top:g.style.top,opacity:1,transform:'scale(1.04) rotate(-1.5deg)'},{left:to.x+'px',top:to.y+'px',opacity:0,transform:'scale(.96) rotate(0)'}],{duration:220,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});a.onfinish=()=>g.remove();}
-  if(!drop||!d.target)return;
-  const s=d.src,t=d.target;
-  if(moveStop(s,t.di,t.j)&&!reduce){
-    const n=panel.querySelector(`[data-drag="stop"][data-di="${t.di}"][data-i="${t.j}"]`);
-    if(n){n.classList.add('dnd-drop');setTimeout(()=>n.classList.remove('dnd-drop'),600);}
-  }
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,vis=d.item.getBoundingClientRect().top;
+  const done=()=>{document.body.classList.remove('dnd-on');for(const l of d.lists)l.rows.forEach(r=>{r.li.style.transform='';});};
+  const t=drop&&d.target,moved=t&&moveStop(d.src,t.di,t.j);
+  if(!moved){
+    /* nothing changed: everything slides back */
+    d.item.classList.remove('dnd-lift');d.item.classList.add('dnd-back');d.item.style.transform='';
+    for(const l of d.lists)l.rows.forEach(r=>{r.li.style.transform='';});
+    setTimeout(()=>{d.item.classList.remove('dnd-back');document.body.classList.remove('dnd-on');},reduce?0:260);return;}
+  done();
+  const n=panel.querySelector(`[data-drag="stop"][data-di="${t.di}"][data-i="${t.j}"]`);
+  if(!n||reduce)return;
+  /* the dropped stop starts where the finger left it and settles into its slot */
+  const dy=vis-n.getBoundingClientRect().top;
+  n.classList.add('dnd-settle');n.style.transform=`translateY(${dy}px)`;n.getBoundingClientRect();
+  n.style.transition='transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s,scale .26s';n.style.transform='';n.classList.remove('dnd-settle');
+  setTimeout(()=>{n.style.transition='';},300);
 }
 function moveStop(s,di,j){
   const D=T.days[di];if(!D)return false;
