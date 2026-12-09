@@ -2828,6 +2828,9 @@ const CUR_BOX=[['HKD',22.15,22.57,113.83,114.45],['TWD',21.8,25.4,119.9,122.1],[
 function curAt(lat,lng){if(inMainland(lat,lng))return 'CNY';const b=CUR_BOX.find(([,a,z,w,e])=>lat>=a&&lat<=z&&lng>=w&&lng<=e);return b?b[0]:null;}
 function guessCur(){if(!T)return null;const n={};for(const id in T.places){const p=T.places[id];if(p.lat==null)continue;const c=curAt(p.lat,p.lng);if(c)n[c]=(n[c]||0)+1;}
   let best=null;for(const c in n)if(!best||n[c]>n[best])best=c;return best;}
+/* the currency where a stop is: listed first and picked by default for its ticket and its fare */
+function stopCur(st){const p=st&&T.places[st.place];return (p&&p.lat!=null&&curAt(p.lat,p.lng))||defCur();}
+function curOpts(sel,loc){return [loc,...CURS.filter(c=>c!==loc)].filter(c=>CURS.includes(c)).map(c=>`<option ${sel===c?'selected':''}>${c}</option>`).join('');}
 function defCur(){return T&&T.cur||guessCur()||(lang==='en'?'EUR':'CNY');}
 function money(sums){
   return Object.entries(sums).filter(([,v])=>v>0).map(([c,v])=>{try{return new Intl.NumberFormat(lang==='en'?'en-GB':'zh-CN',{style:'currency',currency:c,maximumFractionDigits:v%1?2:0}).format(v);}catch(e){return v+' '+c;}}).join(' + ');
@@ -2850,8 +2853,8 @@ async function loadFx(){if(fxBusy||(fxRates&&Date.now()-(fxRates._t||0)<12*3600e
       try{localStorage.setItem(FX_KEY,JSON.stringify({rates:j.rates,t:fxRates._t,date:fxDate}));}catch(e){}
       const a=document.activeElement;if(T&&!(a&&a.matches&&a.matches('input,textarea')))renderAll();}}
   catch(e){}finally{fxBusy=false;}}
-function costSums(days){const o={};days.forEach(d=>d.stops.forEach(s=>{const v=parseFloat(s.cost);if(v>0){const c=s.cur||defCur();o[c]=(o[c]||0)+v;}
-  const w=parseFloat(s.legCost);if(w>0){const c=s.legCur||defCur();o[c]=(o[c]||0)+w;}}));return o;}
+function costSums(days){const o={};days.forEach(d=>d.stops.forEach(s=>{const v=parseFloat(s.cost);if(v>0){const c=s.cur||stopCur(s);o[c]=(o[c]||0)+v;}
+  const w=parseFloat(s.legCost);if(w>0){const c=s.legCur||stopCur(s);o[c]=(o[c]||0)+w;}}));return o;}
 function daySpan(d){
   const ts=d.stops.flatMap(s=>[s.time,s.end]).filter(t=>mins(t)!=null),parts=[];
   if(ts.length>1)parts.push(`${ts[0]}–${ts[ts.length-1]}`);else if(ts.length)parts.push(ts[0]);
@@ -3042,7 +3045,7 @@ function stopRowEdit(d,di,s,i){
   let leg='';
   if(nx){
     const info=legInfo(d,i),m=s.mode||(info&&info.items[0]?info.items[0].mode:'route');
-    leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea><span class="v-cost leg-fare">${DI.coin}<input class="qi" data-sf="legCost" inputmode="decimal" value="${esc(s.legCost??'')}" placeholder="${tr('车费','Fare')}" aria-label="${tr('这段交通的费用','Fare for this journey')}">${s.legCost?`<select data-sf="legCur" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.legCur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select>`:''}</span></div></div></div>`;
+    leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea><span class="v-cost leg-fare">${DI.coin}<input class="qi" data-sf="legCost" inputmode="decimal" value="${esc(s.legCost??'')}" placeholder="${tr('车费','Fare')}" aria-label="${tr('这段交通的费用','Fare for this journey')}">${s.legCost?`<select data-sf="legCur" aria-label="${tr('币种','Currency')}">${curOpts(s.legCur||stopCur(s),stopCur(s))}</select>`:''}</span></div></div></div>`;
   }
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span></div><div class="st-leg st-nrow"><span></span><span class="${nx?'st-rail':''}"></span><div class="leg-list"><div class="note-row">${stayPick(s,di,i)}<textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div></div>${leg}</li>`;
 }
@@ -3255,7 +3258,7 @@ panel.addEventListener('change',e=>{
       return;}
     if(el.dataset.sf){const i=+el.closest('[data-i]').dataset.i,k=el.dataset.sf;let v=k==='time'||k==='end'?parseTimeInput(el.value):el.value.trim();
       if(k==='legCost'){v=v.replace(/[,，\s]/g,'');if(v&&!(parseFloat(v)>=0)){el.value=D.stops[i].legCost??'';return;}v=v&&parseFloat(v)>0?String(parseFloat(v)):'';el.value=v;
-        const was=!!D.stops[i].legCost;if((D.stops[i].legCost||'')!==v)commit(()=>{const S=D.stops[i];if(v){S.legCost=v;if(!S.legCur)S.legCur=defCur();}else{delete S.legCost;delete S.legCur;}},null,was===!!v);return;}
+        const was=!!D.stops[i].legCost;if((D.stops[i].legCost||'')!==v)commit(()=>{const S=D.stops[i];if(v){S.legCost=v;if(!S.legCur)S.legCur=stopCur(S);}else{delete S.legCost;delete S.legCur;}},null,was===!!v);return;}
       if(k==='legCur'){commit(()=>{D.stops[i].legCur=v;},null,true);return;}if(k==='time'||k==='end'){el.value=v;const tp=el.closest('.tpick');if(tp){tp.firstElementChild.textContent=v||'--:--';tp.classList.toggle('nil',!v);}}if((D.stops[i][k]||'')!==v)commit(()=>{D.stops[i][k]=v;if(k==='time'||k==='end')manualTime(D.stops[i],k);},null,true);
       if(k==='mode'||k==='leg'){const li=panel.querySelector(`[data-ed] li[data-i="${i}"] .md-pick svg`),info=legInfo(D,i);if(li)li.outerHTML=MODE_ICON[D.stops[i].mode||(info&&info.items[0]?info.items[0].mode:'route')];}
       if(k==='time'||k==='end'){const h=panel.querySelector('[data-ed] .day-t p');if(h)h.innerHTML=daySpan(D);}
@@ -3270,7 +3273,7 @@ panel.addEventListener('change',e=>{
   if(el.dataset.vf){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],k=el.dataset.vf;if(!st)return;
     let v=el.value.trim();if(k==='cost'){v=v.replace(/[,，\s]/g,'');if(v&&!(parseFloat(v)>=0)){el.value=st.cost??'';return;}v=v?String(parseFloat(v)):'';el.value=v;}
     if(k==='cur'){commit(()=>{st.cur=v;T.cur=v;},null,true);return;}
-    if((st[k]??'')!==v)commit(()=>{if(v)st[k]=v;else delete st[k];if(k==='cost'&&v&&!st.cur)st.cur=defCur();},null,true);return;}
+    if((st[k]??'')!==v)commit(()=>{if(v)st[k]=v;else delete st[k];if(k==='cost'&&v&&!st.cur)st.cur=stopCur(st);},null,true);return;}
   if(el.dataset.vd!=null){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],v=el.value.trim();if(st&&(st.note||'')!==v)commit(()=>{st.note=v;},null,true);return;}
   if(el.dataset.f){const k=el.dataset.f;
     if(k==='approx'){commit(()=>{p.approx=el.checked;},null,true);return;}
@@ -3305,7 +3308,7 @@ function renderDetail(id){
   const vis=visits.map(({d,di,s,i})=>`<div class="visit grp${cur({di,i})?' cur':''}" style="--c:${dvar(di)}">
       <div class="v-h"><button type="button" class="tag" data-day="${di}">${esc([dayName(d,di),wdShow(d)].filter(Boolean).join(' '))}</button><span class="v-t">${visitTime('time',s.time,di,i,tr('到达','Arrive'))}<span>–</span>${visitTime('end',s.end,di,i,tr('离开','Leave'))}</span>${stayPick(s,di,i)}${ibtn(`data-vmenu="${di}:${i}" aria-haspopup="menu"`,DI.more,tr('移到另一天或移除','Move to another day or remove'),'sm v-mbtn')}</div>
       <label class="row">${DI.note}<textarea class="qi v-note" data-vd="${di}" data-vi="${i}" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></label>
-      <div class="row v-rc"><label class="v-ref">${DI.ticket}<input class="qi" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"></label><span class="v-cost">${DI.coin}<input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${CURS.map(c=>`<option ${(s.cur||defCur())===c?'selected':''}>${c}</option>`).join('')}</select></span></div>
+      <div class="row v-rc"><label class="v-ref">${DI.ticket}<input class="qi" data-vf="ref" data-vd="${di}" data-vi="${i}" value="${esc(s.ref||'')}" placeholder="${tr('预订号','Booking ref')}" aria-label="${tr('预订号','Booking reference')}"></label><span class="v-cost">${DI.coin}<input class="qi" data-vf="cost" data-vd="${di}" data-vi="${i}" inputmode="decimal" value="${esc(s.cost??'')}" placeholder="${tr('费用','Cost')}" aria-label="${tr('费用','Cost')}"><select data-vf="cur" data-vd="${di}" data-vi="${i}" aria-label="${tr('币种','Currency')}">${curOpts(s.cur||stopCur(s),stopCur(s))}</select></span></div>
     </div>`).join('');
   const fl=placeFlag[id];
   const warn=fl?`<div class="note warn">${fl.map(f=>{const d=T.days[f.di],pv=T.places[d.stops[f.i-1].place],nx=T.places[d.stops[f.i+1].place];

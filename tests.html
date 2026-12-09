@@ -462,6 +462,13 @@ async function run(W){
     eq(W.stayOf({place:'a',time:'10:00'}),0,'只填一个时间就没有');
     const t={place:'a',time:'10:00',end:'11:00',stay:60,ea:1};t.end='12:00';W.manualTime(t,'end');ok(!t.stay&&!t.ea,'手改离开时间后，停留跟着两个时间走');eq(W.stayOf(t),120,'新的停留',W.stayOf(t));}
 
+  group('当地币种排第一');
+  {const keep=I.T;I.T=trip({a:P('A',35.68,139.76),b:P('B',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''},{place:'b',time:'',leg:''}]}]);I.T.cur='CNY';
+    eq(W.stopCur(I.T.days[0].stops[0]),'JPY','东京的一站默认日元');eq(W.stopCur(I.T.days[0].stops[1]),'EUR','巴黎的一站默认欧元');
+    ok(W.curOpts('JPY','JPY').startsWith('<option selected>JPY'),'当地币种排在第一个并选中');
+    I.T.days[0].stops[0].cost='1000';eq(W.costSums(I.T.days).JPY,1000,'没写币种的费用按当地币种算');
+    I.T=keep;}
+
   group('交通费用');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34,'hotel')};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'',leg:'地铁',legCost:'2.5',legCur:'EUR',cost:'20',cur:'EUR'},{place:'b',time:'',leg:''}]}]);
