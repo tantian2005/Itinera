@@ -374,6 +374,8 @@ async function run(W){
     const t=r.t,d2=t.days[1],lv=d2.stops.find(s=>s.place==='louvre');
     eq([t.year,t.cur,t.todo.length],[2027,'EUR',2],L+'：year、currency、todo');
     eq([lv.cost,lv.cur,lv.ref],['22','EUR','LV-8K2Q'],L+'：一站的费用和预订号');
+    {const cf=d2.stops.find(s=>s.place==='cafe'),gn=d2.stops.find(s=>s.place==='gare_nord');eq([cf.stay,cf.legCost,gn.legCost,gn.legCur],[60,'2.5','89','EUR'],L+'：停留时长和途中车费');
+      eq(W.costByKind(t).transport.EUR,91.5,L+'：途中车费算进交通');ok(['stay','legCost','legCur','slack','ignore'].every(k=>txt.includes(k)),L+'：提示词讲到新字段');}
     eq(W.closedDays(t.places.louvre),[2],L+'：facts 里的闭馆日');ok(W.openHours(t.places.louvre),L+'：facts 里的开放时间');
     eq(W.bookingsDue(t).map(x=>x.id),[],L+'：有预订号的地方不再列入待办');
     eq(W.exportObj(W.normalize(W.exportObj(t)).t),W.exportObj(t),L+'：导出再导入不变');

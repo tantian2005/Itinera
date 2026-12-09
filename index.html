@@ -1598,35 +1598,46 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
    "stops":[
     {"place":"hotel","time":"","end":"08:30","mode":"subway","leg":"08:30–08:50 地铁 7 号线"},
     {"place":"louvre","time":"09:00","end":"12:00","mode":"walk","leg":"步行","note":"从金字塔入口进，先看蒙娜丽莎","cost":22,"cur":"EUR","ref":"LV-8K2Q"},
-    {"place":"cafe","time":"","end":"","mode":"subway","leg":"地铁 4 号线"},
-    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯","cost":89,"cur":"EUR"},
+    {"place":"cafe","time":"","end":"","stay":60,"mode":"subway","leg":"地铁 4 号线","legCost":2.5,"legCur":"EUR"},
+    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
     {"place":"st_pancras","time":"15:57","end":"","leg":""}]}],
  "backups":[],
  "todo":["买欧洲之星车票","下载 RATP 地铁 App"]}
 
 要求：
 1. 行程只用攻略里的信息：攻略没写的时间、地点、交通、费用和预订号留空 "" 或省略，不要编造。
-2. title 是行程名称。year 是出发那年的四位数字，攻略没写年份就省略。dateRange 是日期范围，如 "5.1–5.2"。currency 是主要币种的三位代码（EUR、CNY、JPY 等）。
+2. title 是行程名称，简短，例如"巴黎2日"。year 是出发那年的四位数字（跨年的行程也写出发那年），攻略没写年份就省略。dateRange 是日期范围，如 "5.1–5.2"。currency 是花钱最多的币种的三位代码（EUR、CNY、JPY 等）。
 3. places 是地点表，id 用简短的英文。同一个地方只建一次，days 里用 id 引用。name 写中文名；nameLocal 写当地语言的名称，nameEn 写英文名称，和 name 一样或不知道就省略。link 写官网，没有就省略。
 4. kind 只能是 sight（景点、购物）、food（有具体店名的餐厅）、hotel（住处）、transport（车站、机场、码头）、backup（备选）。
 5. 每个地点都必须有 lat、lng，用十进制数字。攻略里一般没有坐标，请按你对这个地点的了解填写，尽量对准具体的建筑或入口；拿不准就填大概的位置并写 approx:true。不要留空，不要写 0、null 或文字。中国大陆的地点也用 WGS-84（GPS）坐标，不要用高德、百度等国内地图的 GCJ-02 或 BD-09 坐标。
 6. desc 只写地点本身的一句介绍。facts 是 [标签, 内容] 的列表，开放时间、闭馆日、要预约分别写成 ["开放","09:00–18:00"]、["闭馆","周二"]、["预约","需在官网预约"]，App 会用它们检查行程有没有排在闭馆日或开放时间外，并把要预约的地方列进待办。门票价格等其他信息也可以写进 facts。
-7. 每天写 date（"5.1" 这样的 月.日）、weekday（"周六"）和一个简短的 title，例如"七姊妹崖徒步"。
+7. 每天写 date（"5.1" 这样的 月.日）、weekday（"周六"）和一个简短的 title，例如"七姊妹崖徒步"。攻略只写了"第 1 天"而没有日期时，date 和 weekday 留空 ""。攻略有几天就写几天，不要合并、跳过或自己加天。
 8. 每天的 stops 按时间顺序，写出这一天实际去的每个地方：
    - 每天从出发的地方开始（通常是住处），到结束的地方为止（通常是住处，最后一天是离开的机场或车站）。
    - 第一天从出发的城市、车站或机场开始，路上经过的机场也要列出来。
    - 徒步路线的起点、途经点和终点各是一站，一个 name 只写一个地方。
    - 只是换乘的车站不单独列，写进 leg。
 9. time 是到达这一站的时间，end 是离开的时间，都用 24 小时制 "HH:MM"，写当地时间。攻略没写就留空，不要估算：App 会按交通方式和距离补全空着的时间，每段路另留缓冲时间（默认 15 分钟）。攻略写了每段路想留多少缓冲，就把分钟数写进最外层的 slack。
+   攻略只写了在某处待多久（"玩 2 小时""停留 45 分钟"），就把分钟数写进这一站的 stay（如 "stay":120），不要自己算 end；App 会按到达时间加停留算出离开时间，并接着推后面的站。
+   过午夜或跨时区的夜车、航班，时间都按当地时间写：出发那站写当地出发时间，到达那天的第一站写当地到达时间。
 10. leg 写在出发的那一站，说明怎么去下一站。多段交通用"；"分开。只有攻略给了时间的那段才以时间段开头，例如"08:05–09:13 Thameslink 到 Brighton；09:21–10:21 12X 巴士到 Seven Sisters"；没给时间就只写交通，例如"地铁 4 号线"。火车、航班、轮渡有车次或航班号时，写上车次或航班号和时刻表上的出发、到达时间，例如"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯"、"07:50–10:55 MU5101 上海虹桥→北京首都"：App 把 leg 里的时间段当作固定班次，下一站的到达时间就用它。同一段交通只写一次。
 11. mode 写去下一站的主要交通方式，只能是 walk、bike、subway、bus、tram、train、car、boat、flight 之一。
-12. 费用和预订写在这一站：cost 是数字（不带币种符号），cur 是币种代码，ref 是预订号、确认号或票号。门票写在景点那一站，住宿写在入住那一站。车票、机票和打车这类途中的费用写在出发那一站的 legCost（数字）和 legCur（币种代码）。攻略没写就省略。
+12. 费用和预订写在这一站：cost 是数字（不带币种符号），cur 是币种代码，ref 是预订号、确认号或票号。门票写在景点那一站，住宿写在入住那一站。车票、机票、船票、打车和租车这类途中的费用写在出发那一站的 legCost（数字）和 legCur（币种代码），车票、航班的订单号写在这一站的 ref。费用用攻略里写的币种，不同国家各用当地币种，不要自己换算：App 会把合计换算成用户选的币种。攻略没写就省略。
+   连住几晚的住处：每天开头和结尾都用同一个 hotel 的 id，desc 写"住 N 晚"，整段住宿的总价只写一次，写在入住那天到达住处的那一站。
 13. 交通安排都写进 leg，不要写进 notes。notes 只写起床、早饭、提醒等不在具体地点的事；没写具体店名的吃饭也写进 notes。
    在某一站要做的事、要注意的事写进这一站的 note；同一个地方在不同时间去，可以写不同的 note。
 14. 备选地点的 kind 写 backup，并把 id 放进 backups。
-15. 出发前要办的事（签证、买票、订餐厅等）写进 todo，每项一句话。没有就省略。
+15. 出发前要办的事（签证、买票、订餐厅、换汇、保险等）写进 todo，每项一句话。没有就省略。
+16. 只输出标准 JSON：键和字符串用双引号，数字不加引号，不加注释，最后一项后面不加逗号。不要写 App 内部用的字段（ta、ea、ignore）。
 
-输出前逐条检查：每个地点是否都有数字坐标；每天是否从住处出发并回到住处；攻略里的每一段交通是否都在某个 leg 里；有没有重复的交通；坐标是否在对应的城市；中国大陆的坐标是不是 WGS-84；时间是否按先后顺序、有没有排在闭馆日或开放时间外；有没有编造攻略里没有的时间、价格和预订号。
+输出前逐条检查：
+- 每个地点都有数字坐标，坐标在对应的城市，中国大陆的坐标是 WGS-84。
+- 每天从住处出发并回到住处；攻略的每一天都在。
+- 攻略里的每一段交通都在某个 leg 里，没有重复；有车次、航班号的写了时刻。
+- 时间按先后顺序，没有排在闭馆日或开放时间外；只写了待多久的用了 stay。
+- 途中的车费在 legCost，门票和住宿在 cost，每笔都带币种。
+- 没有编造攻略里没有的时间、价格和预订号。
+- JSON 能直接解析。
 
 攻略：
 </script>
@@ -1651,35 +1662,46 @@ Follow this two-day example:
    "stops":[
     {"place":"hotel","time":"","end":"08:30","mode":"subway","leg":"08:30–08:50 Metro line 7"},
     {"place":"louvre","time":"09:00","end":"12:00","mode":"walk","leg":"walk","note":"Enter by the Pyramid; Mona Lisa first","cost":22,"cur":"EUR","ref":"LV-8K2Q"},
-    {"place":"cafe","time":"","end":"","mode":"subway","leg":"Metro line 4"},
-    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 to London St Pancras","cost":89,"cur":"EUR"},
+    {"place":"cafe","time":"","end":"","stay":60,"mode":"subway","leg":"Metro line 4","legCost":2.5,"legCur":"EUR"},
+    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 to London St Pancras","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
     {"place":"st_pancras","time":"15:57","end":"","leg":""}]}],
  "backups":[],
  "todo":["Buy Eurostar tickets","Get the RATP metro app"]}
 
 Requirements:
 1. Take the plan only from the guide: leave times, places, transport, prices and booking numbers the guide does not give as "" or leave them out. Do not invent them.
-2. title is the trip's name. year is the four-digit year the trip starts; leave it out if the guide gives none. dateRange is the dates, such as "5.1–5.2". currency is the three-letter code of the main currency (EUR, USD, JPY and so on).
+2. title is the trip's name, kept short, such as "Paris in 2 days". year is the four-digit year the trip starts (for a trip over New Year, the year it starts); leave it out if the guide gives none. dateRange is the dates, such as "5.1–5.2". currency is the three-letter code of the currency most of the money is spent in (EUR, USD, JPY and so on).
 3. places is the list of places with short English ids. Create each place once and refer to it by id in days. name is the English name; nameLocal is the name in the local language and nameZh the Chinese name. Leave them out when they are the same as name or unknown. link is the official website; leave it out if there is none.
 4. kind must be sight (sights, shopping), food (a named restaurant or cafe), hotel (where you sleep), transport (stations, airports, piers) or backup (alternatives).
 5. Every place must have lat and lng as decimal numbers. Guides rarely give coordinates, so fill them in from what you know about the place, as close to the building or entrance as you can. If you are not sure, give an approximate position and set approx:true. Never leave them empty, and never write 0, null or text. Places in mainland China also use WGS-84 (GPS) coordinates, not the GCJ-02 or BD-09 coordinates of Chinese map services.
 6. desc is one line about the place itself. facts is a list of [label, value] pairs. Write opening hours, closed days and booking as ["Hours","09:00–18:00"], ["Closed","Tuesdays"] and ["Booking","Book online"]: the app uses them to warn when a visit falls on a closed day or outside the hours, and to list places to book. Ticket prices and other details can go in facts too.
-7. Give every day a date (month.day, such as "5.1"), a weekday ("Sat") and a short title, such as "Seven Sisters hike".
+7. Give every day a date (month.day, such as "5.1"), a weekday ("Sat") and a short title, such as "Seven Sisters hike". If the guide only says "Day 1" and gives no dates, leave date and weekday as "". Write as many days as the guide has: do not merge, skip or add days.
 8. Each day's stops are in time order and list every place actually visited that day:
    - Start where the day starts (usually the hotel) and end where it ends (usually the hotel; on the last day, the airport or station you leave from).
    - On the first day, start at the city, station or airport you leave from, and list the airports on the way.
    - For a hike, the start, the points on the way and the end are separate stops. One name is one place.
    - Stations where you only change trains are not stops; put them in leg.
 9. time is when you arrive at the stop and end is when you leave, in 24-hour "HH:MM" local time. Leave them empty if the guide does not give them, and do not estimate: the app fills empty times from the transport and the distance, with a buffer on each journey (15 minutes by default). If the guide says how much buffer to leave, put the minutes in slack at the top level.
+   If the guide only says how long to spend somewhere ("2 hours here", "45 minutes"), put the minutes in that stop's stay (such as "stay":120) and do not work out end yourself: the app adds the stay to the arrival time and moves the following stops along.
+   For night trains and flights that pass midnight or change time zone, use local times: the local departure on the stop you leave from, and the local arrival on the first stop of the day you arrive.
 10. leg belongs to the stop you leave from and describes how to get to the next stop. Separate several legs with ";". Start a leg with its time period only when the guide gives the time, for example "08:05–09:13 Thameslink to Brighton; 09:21–10:21 bus 12X to Seven Sisters"; otherwise write just the transport, such as "Metro line 4". For a train, flight or ferry with a number, write the number and the timetabled departure and arrival, for example "14:31–15:57 Eurostar 9031 to London St Pancras" or "07:50–10:55 BA 304 London Heathrow → Paris CDG": the app treats a time period in leg as a fixed timetable and uses it for the arrival at the next stop. Write each leg only once.
 11. mode is the main way to the next stop: one of walk, bike, subway, bus, tram, train, car, boat, flight.
-12. Costs and bookings go on the stop: cost is a number (no currency sign), cur the currency code, and ref the booking, confirmation or ticket number. Tickets go on the sight's stop and a hotel on the stop where you check in. Fares on the way (train, flight, taxi) go in legCost (a number) and legCur (currency code) on the stop you leave from. Leave them out if the guide does not give them.
+12. Costs and bookings go on the stop: cost is a number (no currency sign), cur the currency code, and ref the booking, confirmation or ticket number. Tickets go on the sight's stop and a hotel on the stop where you check in. Fares on the way (train, flight, ferry, taxi, car hire) go in legCost (a number) and legCur (currency code) on the stop you leave from, with the train or flight booking number in that stop's ref. Keep each price in the currency the guide gives, each country in its own currency, and do not convert: the app converts the totals into the currency the user picks. Leave them out if the guide does not give them.
+   A stay of several nights: use the same hotel id at the start and end of each day, write "N nights" in desc, and write the price of the whole stay only once, on the stop where you arrive on the check-in day.
 13. All transport goes into leg, never into notes. notes is only for things without a place, such as wake-up time, breakfast and reminders; meals without a named restaurant also go there.
    What to do or remember at a stop goes into that stop's note; the same place visited at different times can have different notes.
 14. Backup places have kind backup and their ids go into backups.
-15. Things to do before the trip (visas, tickets, restaurant bookings) go into todo, one short line each. Leave it out if there are none.
+15. Things to do before the trip (visas, tickets, restaurant bookings, money, insurance) go into todo, one short line each. Leave it out if there are none.
+16. Output standard JSON only: double quotes around keys and strings, numbers without quotes, no comments and no comma after the last item. Do not write the fields the app uses internally (ta, ea, ignore).
 
-Before you answer, check each point: does every place have numeric coordinates; does every day start from and return to where you sleep; is every journey in the guide in some leg; is any leg written twice; are the coordinates in the right city; are coordinates in mainland China WGS-84; are the times in order, and is any visit on a closed day or outside the opening hours; did you invent any time, price or booking number the guide does not give.
+Before you answer, check each point:
+- Every place has numeric coordinates in the right city; coordinates in mainland China are WGS-84.
+- Every day starts from and returns to where you sleep, and every day of the guide is there.
+- Every journey in the guide is in some leg, none twice, and numbered trains and flights have their times.
+- Times are in order, and no visit falls on a closed day or outside the opening hours; places with only a length of stay use stay.
+- Fares on the way are in legCost, tickets and hotels in cost, each with its currency.
+- Nothing is invented: no time, price or booking number the guide does not give.
+- The JSON parses as it is.
 
 Guide:
 </script>
