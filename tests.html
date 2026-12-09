@@ -471,6 +471,17 @@ async function run(W){
     I.T.days[0].stops[0].cost='1000';eq(W.costSums(I.T.days).JPY,1000,'没写币种的费用按当地币种算');
     I.T=keep;}
 
+  group('设置');
+  {const keepF=W.localStorage.getItem('itinmap.curFav'),keepT=W.localStorage.getItem('itinmap.theme');
+    W.openSettings();const el=doc.querySelector('.set-wrap');ok(el&&el.querySelector('[role=dialog]'),'设置面板打开');
+    el.querySelector('[data-sk=theme][data-sv=dark]').click();eq(W.localStorage.getItem('itinmap.theme'),'dark','外观改成深色并记住');eq(doc.documentElement.getAttribute('data-theme'),'dark','页面跟着变');
+    doc.querySelector('.set-wrap [data-sk=theme][data-sv=auto]').click();
+    W.localStorage.removeItem('itinmap.curFav');doc.querySelector('.set-wrap [data-fav=PLN]').click();doc.querySelector('.set-wrap [data-fav=USD]').click();
+    eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');
+    W.closeSettings();
+    if(keepF==null)W.localStorage.removeItem('itinmap.curFav');else W.localStorage.setItem('itinmap.curFav',keepF);
+    if(keepT==null)W.localStorage.removeItem('itinmap.theme');else W.localStorage.setItem('itinmap.theme',keepT);}
+
   group('交通费用');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34,'hotel')};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'',leg:'地铁',legCost:'2.5',legCur:'EUR',cost:'20',cur:'EUR'},{place:'b',time:'',leg:''}]}]);
