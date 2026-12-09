@@ -2592,7 +2592,7 @@ function stopRow(d,di,s,i){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
-    const chips=info.items.map(it=>`<span class="leg-chip${one&&dist?' has-d':''}">${MODE_ICON[it.mode]}${one?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('')+(one?'':dist);
+    const chips=info.items.map((it,k)=>`<span class="leg-chip${!k&&dist?' has-d':''}">${MODE_ICON[it.mode]}${!k?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('');
     leg=`<div class="st-leg${long?' long':''}"><span></span><span class="st-rail"></span>${chips?`<div class="leg-list">${chips}</div>`:'<span></span>'}${legGo(d,i,info)}</div>`;
   }
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time">${time}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span>${warn?`<span class="wb" title="${tr('可能放错了地点','Possibly the wrong place')}">!</span>`:''}</span>${sub?`<span class="st-sub${s.note?' has-note':''}"><span>${esc(sub)}</span></span>`:''}</button>${grip(p.name,i,d.stops.length)}</div>${leg}</li>`;
@@ -3853,7 +3853,7 @@ function moveStop(s,di,j){
     commit(()=>{D.stops.splice(j,0,{place:s.place,time:'',leg:''});},tr(`已把「${nm}」加入 ${dayName(D,di)}`,`Added "${nm}" to ${dayName(D,di)}`));return true;}
   if(s.di===di&&s.i===j)return false;
   const nm=T.places[T.days[s.di].stops[s.i].place].name;
-  commit(()=>{const [st]=T.days[s.di].stops.splice(s.i,1);D.stops.splice(j,0,st);},s.di!==di?tr(`已把「${nm}」移到 ${dayName(D,di)}`,`Moved "${nm}" to ${dayName(D,di)}`):null);
+  commit(()=>{const [st]=T.days[s.di].stops.splice(s.i,1);D.stops.splice(j,0,st);},s.di!==di?tr(`已把「${nm}」移到 ${dayName(D,di)}`,`Moved "${nm}" to ${dayName(D,di)}`):tr(`已移动「${nm}」`,`Moved "${nm}"`));
   return true;
 }
 /* keyboard: arrow keys on a handle move the stop up or down */
