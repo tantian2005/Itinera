@@ -136,5 +136,6 @@ python -m http.server 8000
 - 地图：© [OpenStreetMap](https://www.openstreetmap.org/copyright) 贡献者，[OpenStreetMap France](https://www.openstreetmap.fr) 瓦片；街道底图 Esri World Street Map；卫星图 Esri World Imagery
 - 地点搜索：[Photon](https://photon.komoot.io) 和 Nominatim（OpenStreetMap 数据）
 - 天气：[Open-Meteo](https://open-meteo.com)（CC BY 4.0）
+- 汇率：[ExchangeRate-API](https://www.exchangerate-api.com)（open.er-api.com，费用合计换算用）
 - 地图组件：[Leaflet](https://leafletjs.com) 1.9.4（BSD-2，放在 `lib/`）
 - 字体：Barlow Condensed（SIL OFL 1.1，放在 `fonts/`，授权见 `fonts/OFL.txt`）
