@@ -1397,6 +1397,25 @@ body.dnd-chips #chips .chip:not(.drop-on){opacity:.75}
   background:var(--panel);border:1px solid var(--lg-hair,var(--line));box-shadow:0 10px 26px -8px rgba(0,0,0,.35);opacity:0;scale:.9;transition:opacity .15s,scale .15s}
 body.dnd-chips .dnd-tag{opacity:1;scale:1}
 body.dnd-chips .dnd-lift{opacity:0}
+/* read-only shared trip */
+.ro-bar{position:absolute;z-index:1300;left:50%;top:calc(env(safe-area-inset-top) + 64px);translate:-50% 0;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;
+  box-shadow:0 0 0 1px var(--lg-hair),0 8px 22px -8px var(--lg-tsh)}
+.ro-keep{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600}
+.ro-keep:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (min-width:601px){.ro-bar{left:calc(var(--sw,400px) + (100% - var(--sw,400px))/2);top:72px}}
+body.ro .grip,body.ro .st-ops,body.ro [data-edit-day],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
+body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #panel [data-tq],body.ro #tTitle{pointer-events:none}
+/* on the trip: the next stop on today's plan */
+.now-line{scroll-margin-top:104px}
+.next-card{list-style:none;display:flex;align-items:center;gap:12px;margin:4px 0 12px;padding:11px 12px 11px 14px;border-radius:16px;background:color-mix(in srgb,var(--c,var(--accent)) 12%,var(--panel));border:1px solid color-mix(in srgb,var(--c,var(--accent)) 26%,transparent)}
+.nc-k{font:700 11px/1.2 var(--font-sign);font-style:normal;letter-spacing:.06em;color:var(--c,var(--accent))}
+.nc-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nc-b b{font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-b span{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nc-go{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--c,var(--accent));color:#fff}
+.nc-go .ico{width:18px;height:18px}
+.menu.gsel{max-height:min(60vh,440px);overflow-y:auto;overscroll-behavior:contain}
+.menu.gsel button>.ico:not(.mchk){color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2071,6 +2090,7 @@ function persist(){if(curId==='demo')return;const e=store.trips.find(x=>x.id===c
 function focusSel(el){const a=[...el.attributes].filter(x=>/^data-(sf|vf|vk|vd|vi|df|stay|sd|si|f)$/.test(x.name)).map(x=>`[${x.name}="${CSS.escape(x.value)}"]`).join('');
   if(!a)return null;const li=el.closest('[data-di][data-i]');return (li?`[data-di="${li.dataset.di}"][data-i="${li.dataset.i}"] `:'')+el.tagName.toLowerCase()+a;}
 function commit(fn,msg,quiet){
+  if(readOnly){toast(tr('这是别人分享的行程，先存到我的行程再修改','This trip was shared with you. Save it to My trips to edit it.'),null,null,'off');return;}
   undoStack.push(JSON.stringify(T));if(undoStack.length>100)undoStack.shift();redoStack=[];
   fn();const rf=reflowAll();persist();
   if(quiet&&!rf){derive();computeIssues();renderHead();renderChips();renderMap();syncUndo();}
@@ -2260,9 +2280,17 @@ async function importText(text,source){
     if(found)r.W.unshift(tr(`${found} 个地点没有坐标，已按名称自动查到并标为大致位置，请在地图上核对。`,`${found} place${found>1?'s':''} had no coordinates and ${found>1?'were':'was'} looked up by name. They are marked approximate, so check them on the map.`));
   }
   if(r.E.length){back();showErrors(r.E,r);return;}
-  createTrip(r.t,r.W,source==='demo');
+  createTrip(r.t,r.W,source==='demo'||source==='shared');
+  if(source==='shared')setReadOnly(true);
 }
 let demoEntry=null;
+/* a trip someone shared opens read-only: no editing controls, one bar to save it as your own */
+let readOnly=false;
+function setReadOnly(v){readOnly=!!v;document.body.classList.toggle('ro',readOnly);let b=$('#roBar');
+  if(readOnly&&!b){b=document.createElement('div');b.id='roBar';b.className='ro-bar glass';$('#app').append(b);}
+  if(b){b.hidden=!readOnly;b.innerHTML=`<span>${tr('别人分享的行程','Shared with you')}</span><button type="button" class="ro-keep">${tr('存到我的行程','Save to My trips')}</button>`;
+    b.querySelector('.ro-keep').onclick=()=>{openTrip(keepDemo());toast(tr('已保存到我的行程，可以编辑了','Saved to My trips. You can edit it now.'),null,null,'ok');};}
+  if(T&&!$('#app').hidden)renderAll();}
 function createTrip(t,W,demo){
   let id;
   if(demo){id='demo';demoEntry={id,updated:Date.now(),trip:t};}
@@ -2431,7 +2459,7 @@ function todayIdx(){
     m=s.match(/(\d{1,2})\s*[./月-]\s*(\d{1,2})/);return m&&+m[1]===M&&+m[2]===D?i:-1;}).filter(i=>i>=0);
   return hits.length===1?hits[0]:null;
 }
-function openTrip(id){lastAddDay=null;
+function openTrip(id){lastAddDay=null;if(readOnly)setReadOnly(false);
   const e=id==='demo'?demoEntry:store.trips.find(x=>x.id===id);if(!e)return;
   curId=id;T=e.trip;undoStack=[];redoStack=[];moveMode=false;issOpen=null;activeDay=null;selected=null;editDay=null;editTrip=false;
   activeDay=todayIdx();
@@ -4103,6 +4131,20 @@ function timeQuick(anchor,di,i){
     else{const t=parseTimeInput(el.value);commit(()=>{if(t)S[k]=t;else delete S[k];if(k==='time')delete S.ta;else delete S.ea;},null);}
     M.querySelectorAll('input[data-q]').forEach(x=>{const w=S[x.dataset.q];if(x!==el)x.value=mins(w)!=null?w:'';});});
 }
+/* the small pill pickers (transport, stay, shift, currency) open the same glass menu as everything else, not the system list */
+const GSEL='.md-pick select,.selbtn select,.stay select,.v-cost select';
+function glassSelect(sel){
+  if(menuEl&&menuEl._a===(sel.closest('label,span')||sel)){closeMenu();return;}
+  const items=[];for(const ch of sel.children){if(ch.tagName==='OPTGROUP'){items.push(`<div class="mh">${esc(ch.label)}</div>`);for(const o of ch.children)items.push(o);}else items.push(ch);}
+  const html=items.map(o=>typeof o==='string'?o:`<button type="button" role="menuitemradio" aria-checked="${o.value===sel.value}" data-m="${esc(o.value)}" ${o.disabled?'disabled':''} ${sel.dataset.sf==='mode'?'class="mi"':''}>${o.value===sel.value&&o.value!==''?'✓ ':''}${sel.dataset.sf==='mode'?MODE_ICON[o.value||'route']||'':''}${esc(o.textContent)}</button>`).join('');
+  openMenu(sel.closest('label,span')||sel,html,v=>{if(sel.value===v)return;sel.value=v;sel.dispatchEvent(new Event('change',{bubbles:true}));},true);
+  if(menuEl){menuEl.classList.add('gsel');const on=menuEl.querySelector('[aria-checked="true"]');if(on){on.focus();on.scrollIntoView({block:'nearest'});}}
+}
+{const hit=e=>e.target.closest&&e.target.closest(GSEL);
+  document.addEventListener('mousedown',e=>{if(hit(e))e.preventDefault();},true);
+  document.addEventListener('touchend',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},{capture:true,passive:false});
+  document.addEventListener('click',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},true);
+  document.addEventListener('keydown',e=>{const s=hit(e);if(!s||!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();glassSelect(s);},true);}
 function tripMenu(e){
   e.stopPropagation();
   const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
@@ -4481,7 +4523,7 @@ async function openSharedLink(){
   let text;try{text=await unpackTrip(m[1]);JSON.parse(text);}catch(e){toast(tr('分享链接不完整','This share link is incomplete'),null,null,'err');return false;}
   const same=store.trips.find(x=>{try{return JSON.stringify(exportObj(x.trip))===text;}catch(e){return false;}});
   if(same){openTrip(same.id);return true;}
-  await importText(text,'link');return true;
+  await importText(text,'shared');return true;
 }
 addEventListener('hashchange',()=>{if(/^#trip=/.test(location.hash))openSharedLink();});
 
@@ -4493,9 +4535,18 @@ function markNow(){
   const n=new Date(),now=n.getHours()*60+n.getMinutes(),D=T.days[ti];let mark=null;
   sec.querySelectorAll('li.stop').forEach(li=>{const s=D.stops[+li.dataset.i];if(!s)return;const t=mins(s.end)??mins(s.time);
     if(t!=null&&t<=now&&!mark)li.classList.add('past');else if(!mark&&mins(s.time)!=null&&mins(s.time)>now)mark=li;});
+  $$('#panel .next-card').forEach(x=>x.remove());
+  let nextCard=null;
+  if(mark){const nx=D.stops[+mark.dataset.i],np0=T.places[nx.place],left=mins(nx.time)-now,k=+mark.dataset.i,prev=D.stops[k-1];
+    const leave=prev&&mins(prev.end)!=null?mins(prev.end)-now:null,info=prev?legInfo(D,k-1):null;
+    const c=document.createElement('li');c.className='next-card';
+    const cd=m=>m>=60?tr(`${Math.floor(m/60)} 小时 ${m%60} 分`,`${Math.floor(m/60)} h ${m%60} min`):tr(`${m} 分钟`,`${m} min`);
+    c.innerHTML=`<div class="nc-b"><i class="nc-k">${tr('下一站','Next stop')}</i><b>${esc(np0?np0.name:'')}</b><span>${leave!=null&&leave>0?tr(`${cd(leave)}后出发`,`Leave in ${cd(leave)}`):tr(`${esc(nx.time)} 到，还有 ${cd(left)}`,`Arrive ${esc(nx.time)}, in ${cd(left)}`)}${info&&info.items[0]&&info.items[0].text?' · '+esc(info.items[0].text):''}</span></div>${np0?`<a class="nc-go" href="${navTo(np0)}" target="_blank" rel="noopener" aria-label="${tr('导航','Directions')}">${ICON_GO}</a>`:''}`;
+    nextCard=c;
+    if(!markNow.done){markNow.done=true;if(activeDay===ti)setTimeout(()=>{const nl=panel.querySelector('.now-line');if(nl)nl.scrollIntoView({block:'start',behavior:'smooth'});},400);}}
   if(mark){const l=document.createElement('li');l.className='now-line';l.setAttribute('aria-label',tr('现在','Now'));
     const np=T.places[D.stops[+mark.dataset.i].place];
-    l.innerHTML=`<span>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</span>${np?`<a class="now-go" href="${navTo(np)}" target="_blank" rel="noopener">${tr(`导航去「${esc(np.name)}」`,`Directions to ${esc(np.name)}`)}</a>`:''}`;mark.before(l);}
+    l.innerHTML=`<span>${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}</span>${''}`;mark.before(l);mark.before(nextCard);}
 }
 setInterval(()=>{if(!document.hidden)markNow();},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)markNow();});
