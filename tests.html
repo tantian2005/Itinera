@@ -417,6 +417,24 @@ async function run(W){
     I.T=t({a:P('A',48.86,2.35)});I.T.cur='USD';eq(W.defCur(),'USD','行程设了币种就用它');
     I.T=keep;}
 
+  group('停留时长');
+  {const mn=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null;};const keep=I.T;const ps={h:P('H',48.86,2.33),a:P('A',48.861,2.34),b:P('B',48.87,2.35),c:P('C',48.871,2.351)};
+    const mk=()=>trip(ps,[{date:'',title:'',stops:[{place:'h',time:'',end:'09:00',leg:''},{place:'a',time:'',leg:''},{place:'b',time:'',leg:''},{place:'c',time:'',leg:''}]}]);
+    I.T=mk();const d=I.T.days[0];eq(W.reflowDay(d),0,'没有设停留的一天不动');ok(!d.stops[1].time,'时间还是空的');
+    d.stops[1].stay=90;W.reflowDay(d);
+    ok(d.stops[1].time>'09:00'&&d.stops[1].ta,'第二站到达按交通推算',d.stops[1].time);
+    eq(mn(d.stops[1].end)-mn(d.stops[1].time),90,'离开 = 到达 + 停留');
+    ok(d.stops[2].time>d.stops[1].end,'后面一站接着推',d.stops[2].time);
+    const t2=d.stops[2].time;d.stops[1].stay=30;W.reflowDay(d);ok(d.stops[2].time<t2,'停留改短，后面跟着提前',d.stops[2].time);
+    d.stops[2].time='14:00';delete d.stops[2].ta;W.reflowDay(d);eq(d.stops[2].time,'14:00','手填的时间不被改');
+    ok(mn(d.stops[3].time)>mn('14:00'),'之后从手填的时间接着推',d.stops[3].time);
+    I.T=mk();I.T.days[0].stops[0].leg='08:15–09:30 火车';I.T.days[0].stops[1].stay=60;W.reflowDay(I.T.days[0]);
+    eq(I.T.days[0].stops[1].time,'09:30','交通里写了车次时刻就用它');
+    const r=W.normalize({version:1,title:'x',places:{a:{name:'A',lat:1,lng:1}},days:[{date:'',stops:[{place:'a',time:'10:00',end:'11:00',stay:60,ta:1,ea:1}]}]});
+    ok(r.t.days[0].stops[0].stay===60&&r.t.days[0].stops[0].ea===1,'导入导出保留停留时长');
+    ok(['1 小时 30 分','1 h 30 min'].includes(W.fmtStay(90)),'时长显示',W.fmtStay(90));
+    I.T=keep;}
+
   group('一天的路线');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
