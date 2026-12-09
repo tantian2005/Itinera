@@ -1329,7 +1329,11 @@ body.dnd-on .stops:empty::after{display:block}
 .wb-restore{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--muted);padding:4px 6px;border-radius:var(--r-s)}
 .wb-restore:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .wb-restore:focus-visible{outline:2px solid var(--accent)}
-.wb-ign{display:flex;justify-content:flex-end;margin:0 0 6px}
+.day-t p .ign-pill{margin:0}.day-t p .ign-pill::before{content:none}
+.ign-pill{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border-radius:999px;cursor:pointer;color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent);font-variant-numeric:tabular-nums;vertical-align:1px}
+.ign-pill .ico{width:14px;height:14px}
+.ign-pill:hover{color:var(--ink)}
+.ign-pill:focus-visible{outline:2px solid var(--accent)}
 .warnbox button .ico{width:14px;height:14px;margin-right:5px;vertical-align:-2px}
 .warnbox .row{margin-top:4px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--warn) 22%,transparent)}
 .add-pill.pri{background:var(--accent);color:var(--accent-ink);box-shadow:none}
@@ -3024,8 +3028,8 @@ const ICON_EYE='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d=
   ICON_EYE_OFF='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.8A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 0 1-3 3.7M6.2 7.6A15.5 15.5 0 0 0 2.5 12S6 18.5 12 18.5a9 9 0 0 0 4.1-1"/><path d="M10 10.2a2.8 2.8 0 0 0 3.9 3.9"/></svg>';
 function warnBox(scope){
   const all=issues.map((x,i)=>({...x,i})).filter(x=>scope==null||x.di===scope),list=all.filter(x=>!x.ign),ni=all.length-list.length;
-  const back=ni?`<button type="button" class="wb-restore" data-unign="${scope==null?'':scope}">${ICON_EYE}${tr(`已忽略 ${ni} 处`,`${ni} ignored`)}</button>`:'';
-  if(!list.length)return back?`<div class="wb-ign">${back}</div>`:'';
+  const back='';
+  if(!list.length)return '';
     const nfix=list.filter(x=>x.fix).length,open=issOpen??list.length<=3;
   return `<details class="warnbox" ${open?'open':''}><summary><i class="wb-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 8.5v5"/><path d="M12 17v.1"/></svg></i><b>${tr(`${list.length} 处可能需要修改`,`${list.length} thing${list.length>1?'s':''} to check`)}</b></summary><ul class="iss">${list.map(x=>`<li><span>${esc(x.msg)}</span><span class="iss-act">${x.fix?`<button type="button" data-fix="${x.i}">${esc(x.fix.label)}</button>`:''}${x.id?`<button type="button" class="wb-ghost" data-id="${esc(x.id)}">${tr('查看','Show')}</button>`:''}${x.k?`<button type="button" class="wb-ghost wb-x" data-ign="${x.i}" aria-label="${tr('忽略这条','Ignore this')}" title="${tr('忽略','Ignore')}">${ICON_EYE_OFF}</button>`:''}</span></li>`).join('')}</ul><div class="row">${nfix>1?`<button type="button" data-fixall="${scope==null?'':scope}">${tr(`全部修复（${nfix} 处）`,`Fix all (${nfix})`)}</button>`:''}<button type="button" class="wb-ghost" data-copyfix="${scope==null?'':scope}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/></svg>${tr('复制修改意见给 AI','Copy notes for the AI')}</button>${back}</div></details>`;
 }
@@ -3070,8 +3074,11 @@ const DI={
   search:svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>')
 };
 const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}" ${attrs} title="${label}" aria-label="${label}">${icon}</button>`;
+/* checks the person ignored on this day: a small eye pill beside the day's edit button brings them back */
+function ignPill(di){const n=issues.filter(x=>x.ign&&x.di===di).length;
+  return n?`<span><span role="button" tabindex="0" class="ign-pill" data-unign="${di}" title="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}" aria-label="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}">${ICON_EYE}${n}</span></span>`:'';}
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}</div></section>`;
 }
@@ -3222,7 +3229,8 @@ const grow=()=>$$('#panel textarea').forEach(t=>{t.style.height='auto';t.style.h
 
 /* one set of delegated handlers for the list, the day editor and the place panel */
 panel.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b||!panel.contains(b))return;
+  const b=e.target.closest('[data-unign],button');if(!b||!panel.contains(b))return;
+  if(b.dataset.unign!=null)e.stopPropagation();
   if(b.dataset.id){const li=b.closest('li.stop');openPlace(b.dataset.id,true,li?{di:+li.dataset.di,i:+li.dataset.i}:null);return;}
   if(b.dataset.tq!=null){e.stopPropagation();const li=b.closest('li.stop');if(li)timeQuick(b,+li.dataset.di,+li.dataset.i);return;}
   if(b.dataset.fix!=null){const x=issues[+b.dataset.fix];if(x&&x.fix)commit(x.fix.run,tr('已修改','Fixed'));return;}
@@ -4868,6 +4876,7 @@ panel.addEventListener('click',e=>{
   if(b.dataset.tdel){const k=+b.dataset.tdel;commit(()=>{T.todo.splice(k,1);if(!T.todo.length)delete T.todo;});}
 });
 panel.addEventListener('change',e=>{const el=e.target;if(el.dataset.td==null)return;const x=T.todo&&T.todo[+el.dataset.td];if(x)commit(()=>{x.done=el.checked;});});
+panel.addEventListener('keydown',e=>{const u=e.target.closest&&e.target.closest('.ign-pill');if(u&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();u.click();}});
 panel.addEventListener('keydown',e=>{const el=e.target;if(el.id!=='tdAdd'||e.key!=='Enter'||e.isComposing)return;e.preventDefault();e.stopPropagation();
   const v=el.value.trim();if(!v)return;todoOpen=true;commit(()=>{(T.todo=T.todo||[]).push({text:v,done:false});});
   const n=$('#tdAdd');if(n)n.focus();},true);

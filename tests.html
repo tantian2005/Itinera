@@ -453,7 +453,7 @@ async function run(W){
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'10:00',end:'',leg:''},{place:'b',time:'09:00',end:'',leg:''}]}]);
     W.derive();W.computeIssues();const x=I.issues.find(x=>/早|earlier/.test(x.msg));ok(x&&x.k,'时间倒着走有提示和标识',x&&x.k);
     I.T.ignore=[x.k];W.computeIssues();ok(I.issues.find(y=>y.k===x.k).ign,'忽略后标记为已忽略');
-    ok(!W.warnBox(null).includes('iss-act'),'已忽略的不在列表里');ok(W.warnBox(null).includes('data-unign'),'可以恢复');
+    ok(!W.warnBox(null).includes('iss-act'),'已忽略的不在列表里');ok(!W.warnBox(null).includes('data-unign'),'恢复不单独占一行');ok(W.ignPill(x.di).includes('data-unign'),'在当天标题旁恢复');
     const e=I.exportObj(I.T);ok(e.ignore&&e.ignore[0]===x.k,'导出带上已忽略的提示');
     const r=W.normalize(JSON.parse(JSON.stringify(e)));ok(r.t.ignore&&r.t.ignore[0]===x.k,'导入保留已忽略的提示');
     I.T=keep;}
