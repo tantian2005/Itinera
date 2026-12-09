@@ -444,6 +444,31 @@ async function run(W){
     ok(W.needFx({EUR:1,CNY:2},'CNY')&&!W.needFx({CNY:2},'CNY'),'有别的币种才换算');
 }
 
+  group('忽略提示');
+  {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34)};
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'10:00',end:'',leg:''},{place:'b',time:'09:00',end:'',leg:''}]}]);
+    W.derive();W.computeIssues();const x=I.issues.find(x=>/早|earlier/.test(x.msg));ok(x&&x.k,'时间倒着走有提示和标识',x&&x.k);
+    I.T.ignore=[x.k];W.computeIssues();ok(I.issues.find(y=>y.k===x.k).ign,'忽略后标记为已忽略');
+    ok(!W.warnBox(null).includes('iss-act'),'已忽略的不在列表里');ok(W.warnBox(null).includes('data-unign'),'可以恢复');
+    const e=I.exportObj(I.T);ok(e.ignore&&e.ignore[0]===x.k,'导出带上已忽略的提示');
+    const r=W.normalize(JSON.parse(JSON.stringify(e)));ok(r.t.ignore&&r.t.ignore[0]===x.k,'导入保留已忽略的提示');
+    I.T=keep;}
+
+  group('停留时长自动算');
+  {const s={place:'a',time:'10:00',end:'11:30'};eq(W.stayOf(s),90,'填了到达和离开就按两者算');
+    eq(W.stayOf({place:'a',time:'10:00',end:'',stay:45}),45,'设了停留就用它');
+    eq(W.stayOf({place:'a',time:'10:00'}),0,'只填一个时间就没有');
+    const t={place:'a',time:'10:00',end:'11:00',stay:60,ea:1};t.end='12:00';W.manualTime(t,'end');ok(!t.stay&&!t.ea,'手改离开时间后，停留跟着两个时间走');eq(W.stayOf(t),120,'新的停留',W.stayOf(t));}
+
+  group('交通费用');
+  {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34,'hotel')};
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'',leg:'地铁',legCost:'2.5',legCur:'EUR',cost:'20',cur:'EUR'},{place:'b',time:'',leg:''}]}]);
+    eq(W.costSums(I.T.days).EUR,22.5,'交通费用算进合计');
+    eq(W.costByKind(I.T).transport.EUR,2.5,'交通费用归到交通');
+    const e=I.exportObj(I.T);eq(e.days[0].stops[0].legCost,'2.5','导出带上交通费用');
+    const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.days[0].stops[0].legCost,'2.5','导入保留交通费用');eq(r.t.days[0].stops[0].legCur,'EUR','和币种');
+    I.T=keep;}
+
   group('一天的路线');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
