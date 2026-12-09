@@ -473,12 +473,15 @@ async function run(W){
 
   group('设置');
   {const keepF=W.localStorage.getItem('itinmap.curFav'),keepT=W.localStorage.getItem('itinmap.theme');
-    W.openSettings();const el=doc.querySelector('.set-wrap');ok(el&&el.querySelector('[role=dialog]'),'设置面板打开');
+    eq([...doc.querySelectorAll('.htabs [data-tab]')].map(b=>b.dataset.tab),['gallery','import','settings'],'首页标签：行程、导入、设置');
+    W.setHomeTab('settings');const el=doc.querySelector('#paneSettings');ok(!el.hidden&&el.querySelector('.set-seg'),'设置页打开');
     el.querySelector('[data-sk=theme][data-sv=dark]').click();eq(W.localStorage.getItem('itinmap.theme'),'dark','外观改成深色并记住');eq(doc.documentElement.getAttribute('data-theme'),'dark','页面跟着变');
-    doc.querySelector('.set-wrap [data-sk=theme][data-sv=auto]').click();
-    W.localStorage.removeItem('itinmap.curFav');doc.querySelector('.set-wrap [data-fav=PLN]').click();doc.querySelector('.set-wrap [data-fav=USD]').click();
+    el.querySelector('[data-sk=theme][data-sv=auto]').click();
+    W.localStorage.removeItem('itinmap.curFav');el.querySelector('[data-fav=PLN]').click();el.querySelector('[data-fav=USD]').click();
     eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');
-    W.closeSettings();
+    ok(!el.innerHTML.includes('slack'),'设置里只有这台设备的选项');
+    {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);W.tripCurMenu(doc.body);const m=doc.querySelector('.menu');ok(m&&m.querySelector('[data-m=EUR]'),'行程币种在标题菜单里选');W.closeMenu();I.T=keep;}
+    W.setHomeTab('gallery');
     if(keepF==null)W.localStorage.removeItem('itinmap.curFav');else W.localStorage.setItem('itinmap.curFav',keepF);
     if(keepT==null)W.localStorage.removeItem('itinmap.theme');else W.localStorage.setItem('itinmap.theme',keepT);}
 

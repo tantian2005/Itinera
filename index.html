@@ -1461,29 +1461,15 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
   .day.editing .day-h .day-t{flex:1 1 calc(100% - 80px)}
   .day.editing .day-h .ibtn[data-mv-day="0"],.day.editing .day-h>.ibtn:first-of-type{margin-left:auto}
 }
-/* settings: a glass sheet from the bottom on phones, a card in the middle on larger screens */
-.set-wrap{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:16px}
-.set-scrim{position:absolute;inset:0;background:rgba(10,16,24,.28);opacity:0;transition:opacity var(--dur-2) var(--ease-out)}
-.set-panel{position:relative;width:min(440px,100%);max-height:min(720px,calc(100dvh - 32px));display:flex;flex-direction:column;border-radius:var(--r-3xl);
-  background:color-mix(in srgb,var(--panel) 92%,transparent);-webkit-backdrop-filter:var(--lg-mat);backdrop-filter:var(--lg-mat);box-shadow:0 0 0 1px var(--lg-hair),0 24px 60px -20px rgba(10,20,30,.45);
-  opacity:0;translate:0 14px;scale:.98;transition:opacity var(--dur-2) var(--ease-out),translate var(--dur-3) var(--ease-out),scale var(--dur-3) var(--ease-out)}
-.set-wrap.on .set-scrim{opacity:1}
-.set-wrap.on .set-panel{opacity:1;translate:0 0;scale:1}
-.set-panel:focus,.set-wrap .set-panel:focus-visible{outline:none}
-.set-sec{display:flex;align-items:center;gap:8px;margin:18px 0 0;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:color-mix(in srgb,var(--muted) 80%,transparent)}
-.set-sec span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.set-body>.set-sec:first-child{margin-top:4px;padding-top:0;border-top:0}
-.set-h{display:flex;align-items:center;gap:8px;padding:16px 14px 6px 22px}
-.set-h h2{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
-.set-x{all:unset;cursor:pointer;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.set-x:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 10%,transparent)}
-.set-x .ico{width:16px;height:16px}
-.set-body{overflow-y:auto;overscroll-behavior:contain;padding:4px 22px 14px}
+/* settings: a home tab; two plain cards of segmented choices */
+.p-settings{max-width:600px;margin-inline:auto;width:100%}
+.set-title{margin:6px 0 14px;font-size:28px;font-weight:700;letter-spacing:-.02em}
+.set-card{border-radius:var(--r-2xl);padding:4px 18px 18px;margin-bottom:14px;background:var(--panel);box-shadow:0 0 0 1px var(--lg-hair)}
 .set-l{display:flex;align-items:center;gap:8px;margin:16px 0 8px;font-size:13px;font-weight:600;color:var(--muted)}
 .set-l .ico{width:16px;height:16px;flex:none}
 .set-l>span:not(.v-cost){flex:1}
 .set-seg{display:flex;gap:2px;padding:3px;border-radius:var(--r-l);background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.set-seg button{flex:1 1 0;min-width:0;border:0;border-radius:var(--r-s);padding:8px 4px;font:600 14px/1.2 var(--font-ui);color:var(--muted);background:transparent;cursor:pointer;white-space:nowrap;transition:background-color var(--dur-1),color var(--dur-1),box-shadow var(--dur-1)}
+.set-seg button{flex:1 1 0;min-width:0;border:0;border-radius:var(--r-s);padding:9px 4px;font:600 14px/1.2 var(--font-ui);color:var(--muted);background:transparent;cursor:pointer;white-space:nowrap;transition:background-color var(--dur-1),color var(--dur-1),box-shadow var(--dur-1)}
 .set-seg button:hover{color:var(--ink)}
 .set-seg button[aria-checked="true"]{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(10,20,30,.14),0 0 0 .5px rgba(10,20,30,.06)}
 :root[data-theme="dark"] .set-seg button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 16%,var(--panel))}
@@ -1496,18 +1482,10 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 .set-curs button i{position:absolute;top:-5px;right:-4px;min-width:16px;height:16px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--font-ui);font-style:normal;text-align:center}
 .set-clear{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:2px 4px;border-radius:var(--r-xs)}
 .set-clear:hover{text-decoration:underline}
-.set-f{display:flex;justify-content:space-between;align-items:center;padding:10px 22px 16px;font-size:12px;color:var(--muted);border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}
+.set-f{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0;font-size:12px;color:var(--muted)}
 .set-f a{color:var(--muted)}
-.set-wrap :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:600px){
-  .set-wrap{place-items:end stretch;padding:0}
-  .set-panel{width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 40px);border-radius:var(--r-3xl) var(--r-3xl) 0 0;translate:0 100%;scale:1;padding-bottom:env(safe-area-inset-bottom)}
-  .set-wrap.on .set-panel{translate:0 0}
-  .set-h{padding-top:20px}
-  .set-h::before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
-}
-@media (prefers-reduced-motion:reduce){.set-scrim,.set-panel{transition:none}}
-@media (prefers-reduced-transparency:reduce){.set-panel{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--panel)}}
+.p-settings :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){.set-title{font-size:24px;margin-top:0}.set-card{padding:2px 14px 16px}}
 </style>
 </head>
 <body>
@@ -1521,10 +1499,11 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
         <span data-t="路书|Itinera"></span>
       </h1>
       <div class="htabs" role="tablist" data-tal="首页|Home"><i class="htl" aria-hidden="true"></i>
-        <button type="button" role="tab" id="tabImport" data-tab="import" aria-controls="paneImport" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg><span data-t="导入|Import"></span></button>
         <button type="button" role="tab" id="tabGallery" data-tab="gallery" aria-controls="paneGallery" aria-selected="true"><svg class="ico" viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg><span data-t="行程|Gallery"></span></button>
+        <button type="button" role="tab" id="tabImport" data-tab="import" aria-controls="paneImport" aria-selected="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5"/><path d="M4.5 15v3.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V15"/></svg><span data-t="导入|Import"></span></button>
+        <button type="button" role="tab" id="tabSettings" data-tab="settings" aria-controls="paneSettings" aria-selected="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg><span data-t="设置|Settings"></span></button>
       </div>
-      <span class="brand-ops"><button type="button" class="themebtn setbtn" data-settings data-tal="设置|Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34H9a1.7 1.7 0 0 0 1-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1z"/></svg></button></span>
+      
     </div>
     <section class="hpane p-import" id="paneImport" role="tabpanel" aria-labelledby="tabImport" hidden>
       <header class="hero">
@@ -1550,6 +1529,7 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
         </ol>
       </section>
     </section>
+    <section class="hpane p-settings" id="paneSettings" role="tabpanel" aria-labelledby="tabSettings" hidden></section>
     <section class="hpane p-gallery" id="paneGallery" role="tabpanel" aria-labelledby="tabGallery">
       <div class="hnote" id="homeNote" role="status" hidden></div>
       <section class="g-sec" aria-labelledby="saved-h">
@@ -2239,7 +2219,7 @@ function showHome(tab){
 }
 function setHomeTab(t){
   $$('.htabs [data-tab]').forEach(b=>{const on=b.dataset.tab===t;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;});
-  $('#paneImport').hidden=t!=='import';$('#paneGallery').hidden=t!=='gallery';tabLens();
+  $('#paneImport').hidden=t!=='import';$('#paneGallery').hidden=t!=='gallery';$('#paneSettings').hidden=t!=='settings';if(t==='settings')renderSettings();tabLens();
 }
 /* the lens sits under the chosen tab and slides there on a spring */
 function tabLens(x){const bar=$('.htabs'),l=bar&&bar.querySelector('.htl'),on=bar&&bar.querySelector('[aria-selected="true"]');if(!l)return;
@@ -2278,8 +2258,8 @@ $('.htabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');
   home.addEventListener('touchstart',e=>{const t=e.touches[0];sw=e.touches.length===1&&!e.target.closest('textarea,pre,input,.htabs')?{x:t.clientX,y:t.clientY,t:Date.now()}:null;},{passive:true});
   home.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,fast=Date.now()-sw.t<600;sw=null;
     if(!fast||Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;
-    const cur=$('#tabImport').getAttribute('aria-selected')==='true'?'import':'gallery',next=dx<0?'gallery':'import';
-    if(next!==cur){setHomeTab(next);scrollTo(0,0);}},{passive:true});}
+    const order=['gallery','import','settings'],cur=($('.htabs [aria-selected="true"]')||{dataset:{tab:'gallery'}}).dataset.tab,k=order.indexOf(cur)+(dx<0?1:-1);
+    if(k>=0&&k<order.length){setHomeTab(order[k]);scrollTo(0,0);}},{passive:true});}
 $('.htabs').addEventListener('keydown',e=>{if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;const bs=[...$$('.htabs [data-tab]')],i=bs.indexOf(document.activeElement),j=(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length;if(i<0)return;e.preventDefault();bs[j].focus();setHomeTab(bs[j].dataset.tab);});
 /* a sketch of the trip's route; a plain card when the trip has no placed stops yet */
 function sketchOf(t){try{if(t.days.some(d=>d.stops.some(s=>t.places[s.place])))return mapThumb(t);}catch(e){}return '<svg class="sk" viewBox="0 0 160 100" aria-hidden="true"><g stroke="var(--line)" stroke-width=".6" opacity=".7"><path d="M0 25H160M0 50H160M0 75H160M40 0V100M80 0V100M120 0V100"/></g></svg>';}
@@ -4312,8 +4292,8 @@ function tripMenu(e){
   const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
   openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
     (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
-    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button><hr><button type="button" role="menuitem" data-m="settings">${tr('设置','Settings')}</button>`,
-    m=>{if(m==='settings'){setTimeout(openSettings,0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button><button type="button" role="menuitem" data-m="cur">${tr(`行程币种：${T.cur||defCur()}`,`Trip currency: ${T.cur||defCur()}`)}</button>`,
+    m=>{if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -4942,72 +4922,46 @@ const SET_ICON={theme:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><
   map:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg>',
   x:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   clock:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'};
-let setEl=null,setBack=null;
-/* the open trip's own settings: its main currency and the buffer on each journey */
-function tripSettings(){
-  if(!T||$('#app').hidden||readOnly)return '';const c=T.cur||defCur(),sl=slackOf(T);
-  return `<div class="set-sec"><span>${esc(T.title||tr('当前行程','This trip'))}</span></div>
-  <div class="set-l">${SET_ICON.cur}<span>${tr('行程币种','Trip currency')}</span><span class="v-cost cur-to set-to"><select data-set-tcur aria-label="${tr('行程币种','Trip currency')}">${curOrder(c).map(x=>`<option ${x===c?'selected':''}>${x}</option>`).join('')}</select></span></div>
-  <div class="set-l">${SET_ICON.clock}<span>${tr('每段路留出（分钟）','Buffer per journey (min)')}</span></div>
-  ${setSeg('slack',String(sl),[0,5,10,15,20,30].map(m=>[String(m),String(m)]))}
-  <div class="set-sec"><span>${tr('这台设备','This device')}</span></div>`;}
-function setSeg(key,cur,items){return `<div class="set-seg" role="radiogroup">${items.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===cur}" data-sk="${key}" data-sv="${v}">${l}</button>`).join('')}</div>`;}
+/* the open trip's main currency, from its title menu */
+function tripCurMenu(anchor){const c=T.cur||defCur();
+  openMenu(anchor,`<div class="mh">${tr('行程币种','Trip currency')}</div>${curOrder(c).map(x=>`<button type="button" role="menuitemradio" aria-checked="${x===c}" data-m="${x}">${x}${x===c?ICON.done:''}</button>`).join('')}`,
+    v=>{if(v&&v!==T.cur)commit(()=>{T.cur=v;},tr(`行程币种改为 ${v}`,`Trip currency set to ${v}`));});
+  if(menuEl)menuEl.classList.add('gsel');}
+function setSeg(key,cur,items){return `<div class="set-seg" role="radiogroup">${items.map(([v,l])=>`<button type="button" role="radio" aria-checked="${v===cur}" tabindex="${v===cur?0:-1}" data-sk="${key}" data-sv="${v}">${l}</button>`).join('')}</div>`;}
 function settingsHTML(){
   const fav=curFav(),to=curTo();
-  return `<header class="set-h"><h2 id="setTitle">${tr('设置','Settings')}</h2><button type="button" class="set-x" data-set-close aria-label="${tr('关闭','Close')}">${SET_ICON.x}</button></header>
-  <div class="set-body">${tripSettings()}
+  return `<h2 class="set-title">${tr('设置','Settings')}</h2>
+  <div class="set-card">
   <div class="set-l">${SET_ICON.theme}<span>${tr('外观','Appearance')}</span></div>
   ${setSeg('theme',theme,[['auto',tr('跟随系统','System')],['light',tr('浅色','Light')],['dark',tr('深色','Dark')]])}
   <div class="set-l">${SET_ICON.lang}<span>${tr('语言','Language')}</span></div>
   ${setSeg('lang',lang,[['zh','中文'],['en','English']])}
   <div class="set-l">${SET_ICON.map}<span>${tr('底图','Base map')}</span></div>
   ${setSeg('base',baseMode,[['clear',tr('清晰','Clear')],['detail',tr('街道','Streets')],['sat',tr('卫星','Satellite')]])}
+  </div>
+  <div class="set-card">
   <div class="set-l">${SET_ICON.cur}<span>${tr('合计换算成','Show totals in')}</span><span class="v-cost cur-to set-to"><select data-set-to aria-label="${tr('合计换算成','Show totals in')}">${curOrder(to).map(c=>`<option ${c===to?'selected':''}>${c}</option>`).join('')}</select></span></div>
   <div class="set-l">${SET_ICON.star}<span>${tr('常用货币','Favourite currencies')}</span>${fav.length?`<button type="button" class="set-clear" data-fav-clear>${tr('清空','Clear')}</button>`:''}</div>
-  <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${[...fav,...CURS.filter(c=>!fav.includes(c))].map(c=>{const k=fav.indexOf(c);return `<button type="button" data-fav="${c}" aria-pressed="${k>=0}"${k>=0?` style="--n:'${k+1}'"`:''}>${c}${k>=0?`<i>${k+1}</i>`:''}</button>`;}).join('')}</div>
+  <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${[...fav,...CURS.filter(c=>!fav.includes(c))].map(c=>{const k=fav.indexOf(c);return `<button type="button" data-fav="${c}" aria-pressed="${k>=0}">${c}${k>=0?`<i>${k+1}</i>`:''}</button>`;}).join('')}</div>
   </div>
-  <footer class="set-f"><span>${tr('路书','Itinera')} ${VERSION}</span><a href="https://github.com/tantian2005/Itinera" target="_blank" rel="noopener">GitHub</a></footer>`;
+`;
 }
-function openSettings(){
-  closeMenu();if(setEl){setEl.querySelector('.set-x').focus();return;}
-  setBack=document.activeElement;
-  setEl=document.createElement('div');setEl.className='set-wrap';setEl.innerHTML=`<div class="set-scrim" data-set-close></div><section class="set-panel" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="setTitle">${settingsHTML()}</section>`;
-  document.body.append(setEl);requestAnimationFrame(()=>setEl&&setEl.classList.add('on'));
-  setEl.querySelector('.set-panel').focus({preventScroll:true});
-}
-function closeSettings(){if(!setEl)return;const el=setEl;setEl=null;el.classList.remove('on');
-  const done=()=>el.remove();if(matchMedia('(prefers-reduced-motion: reduce)').matches)done();else setTimeout(done,240);
-  if(setBack&&setBack.focus&&document.contains(setBack))setBack.focus();}
-function refreshSettings(){if(!setEl)return;const sc=setEl.querySelector('.set-body').scrollTop,f=document.activeElement,key=f&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.fav?`[data-fav="${f.dataset.fav}"]`:null);
-  setEl.querySelector('.set-panel').innerHTML=settingsHTML();setEl.querySelector('.set-body').scrollTop=sc;const n=key&&setEl.querySelector(key);if(n)n.focus();}
-document.addEventListener('click',e=>{
-  if(e.target.closest('[data-settings]')){openSettings();return;}
-  if(!setEl||!setEl.contains(e.target))return;
-  if(e.target.closest('[data-set-close]')){closeSettings();return;}
+function renderSettings(){const el=$('#paneSettings');if(!el||el.hidden)return;const f=document.activeElement,key=f&&el.contains(f)&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.fav?`[data-fav="${f.dataset.fav}"]`:null);
+  el.innerHTML=settingsHTML();const n=key&&el.querySelector(key);if(n)n.focus({preventScroll:true});}
+function openSettings(){showHome('settings');}
+$('#paneSettings').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.sk){const k=b.dataset.sk,v=b.dataset.sv;
     if(k==='theme'&&v!==theme){theme=v;try{localStorage.setItem('itinmap.theme',v);}catch(_){}applyTheme();}
     else if(k==='lang'&&v!==lang)setLang(v);
-    else if(k==='slack'&&T&&+v!==slackOf(T))commit(()=>{T.slack=+v;});
     else if(k==='base'&&v!==baseMode){baseMode=v;tileSrc=0;try{localStorage.setItem('itinmap.base',v);}catch(_){}setTiles();}
-    refreshSettings();return;}
-  if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}refreshSettings();if(T&&!$('#app').hidden)renderAll();return;}
-  if(b.hasAttribute('data-fav-clear')){try{localStorage.removeItem('itinmap.curFav');}catch(_){}refreshSettings();if(T&&!$('#app').hidden)renderAll();return;}
+    renderSettings();return;}
+  if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}renderSettings();return;}
+  if(b.hasAttribute('data-fav-clear')){try{localStorage.removeItem('itinmap.curFav');}catch(_){}renderSettings();return;}
 });
-document.addEventListener('change',e=>{if(setEl&&e.target.matches('[data-set-tcur]')&&T){const v=e.target.value;commit(()=>{T.cur=v;});refreshSettings();return;}
-  if(!setEl||!e.target.matches('[data-set-to]'))return;try{localStorage.setItem(FX_TO,e.target.value);}catch(_){}refreshSettings();if(T&&!$('#app').hidden)renderAll();});
-document.addEventListener('keydown',e=>{if(!setEl)return;
-  if(e.key==='Escape'&&!menuEl){e.preventDefault();closeSettings();return;}
-  if(e.key==='Tab'){const f=[...setEl.querySelectorAll('button,select,a')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
-    if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
-  if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.matches('.set-seg button')){const bs=[...e.target.parentNode.children],i=bs.indexOf(e.target),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];e.preventDefault();n.click();const m=setEl&&setEl.querySelector(`[data-sk="${n.dataset.sk}"][data-sv="${n.dataset.sv}"]`);if(m)m.focus();}
-});
-addEventListener('keydown',e=>{if(e.key===','&&(e.metaKey||e.ctrlKey)){e.preventDefault();openSettings();}});
-/* phones: pull the sheet down by its header to close it */
-document.addEventListener('touchstart',e=>{const h=setEl&&e.target.closest('.set-h');if(!h||e.target.closest('button'))return;const P=setEl.querySelector('.set-panel'),y0=e.touches[0].clientY;let dy=0;P.style.transition='none';
-  const mv=ev=>{dy=Math.max(0,ev.touches[0].clientY-y0);P.style.translate=`0 ${dy}px`;},
-    up=()=>{removeEventListener('touchmove',mv);removeEventListener('touchend',up);P.style.transition='';P.style.translate='';if(dy>90)closeSettings();};
-  addEventListener('touchmove',mv,{passive:true});addEventListener('touchend',up);},{passive:true});
+$('#paneSettings').addEventListener('change',e=>{if(!e.target.matches('[data-set-to]'))return;try{localStorage.setItem(FX_TO,e.target.value);}catch(_){}renderSettings();});
+$('#paneSettings').addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.matches('.set-seg button')){const bs=[...e.target.parentNode.children],i=bs.indexOf(e.target),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];e.preventDefault();n.click();}});
+document.addEventListener('langchange',()=>renderSettings());
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
