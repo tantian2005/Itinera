@@ -133,6 +133,7 @@ Publish the repository root on any static host. This project uses GitHub Pages f
 | `leg` | how to get to the next stop; separate several legs with `;` and start each with its times |
 | `mode` | main way to the next stop: `walk`, `bike`, `subway`, `bus`, `tram`, `train`, `car`, `boat` or `flight`; optional |
 | `note` | a note for this stop; optional |
+| `meals` | On a day: meals whose place is not decided yet, e.g. `{"meal":"lunch","time":"12:00","end":"13:00"}`; `meal` is `breakfast`, `lunch` or `dinner`. Not on the map; once a place is picked it becomes a stop |
 | `nameLocal`, `nameEn`, `nameZh`, `link` | name in the local language (or address), English name, Chinese name, and website; optional |
 
 ## Data sources
