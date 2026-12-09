@@ -683,6 +683,7 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
 .st-time.ed input+input,.st-time.ed .tpick+.tpick{font-size:13px;font-weight:500;color:var(--muted)}
 .tpick{position:relative;display:block;width:62px;text-align:right;font:600 15px/1.2 var(--font-sign);color:var(--c);font-variant-numeric:tabular-nums;padding:2px 3px;border-radius:5px}
 .tpick:focus-within{outline:1px solid var(--accent);background:var(--field)}
+.tpick.nil>span{opacity:.35;font-weight:500;letter-spacing:.04em}
 .st-time.ed .tpick input{all:unset;position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .st-time.ed input:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .st-time.ed input:focus{background:var(--field);outline:1px solid var(--accent)}
@@ -2865,7 +2866,7 @@ function parseTimeInput(v){
 }
 /* on phones the field shows 24-hour text and a hidden system time picker sits on top of it */
 const timeField=(k,v,label)=>TIME_TYPE==='time'
-  ?`<label class="tpick"><span>${v||'--:--'}</span><input type="time" data-sf="${k}" value="${v}" aria-label="${label}"></label>`
+  ?`<label class="tpick${v?'':' nil'}"><span>${v||'--:--'}</span><input type="time" data-sf="${k}" value="${v}" aria-label="${label}"></label>`
   :`<input type="text" inputmode="numeric" placeholder="--:--" data-sf="${k}" value="${v}" aria-label="${label}" title="${label}">`;
 function stopRowEdit(d,di,s,i){
   const p=T.places[s.place],nx=d.stops[i+1];
@@ -3060,7 +3061,7 @@ panel.addEventListener('change',e=>{
       if(n){renderAll();toast(tr(`已按顺序填好后面 ${n} 天的日期`,`Filled in the dates of the next ${n} day${n>1?'s':''}`),undo);}
       else if(k==='date'){const w=sec.querySelector('[data-df=weekday]');if(w&&w.value!==D.weekday)w.value=D.weekday;}
       return;}
-    if(el.dataset.sf){const i=+el.closest('[data-i]').dataset.i,k=el.dataset.sf,v=k==='time'||k==='end'?parseTimeInput(el.value):el.value.trim();if(k==='time'||k==='end'){el.value=v;const tp=el.closest('.tpick');if(tp)tp.firstElementChild.textContent=v||'--:--';}if((D.stops[i][k]||'')!==v)commit(()=>{D.stops[i][k]=v;},null,true);
+    if(el.dataset.sf){const i=+el.closest('[data-i]').dataset.i,k=el.dataset.sf,v=k==='time'||k==='end'?parseTimeInput(el.value):el.value.trim();if(k==='time'||k==='end'){el.value=v;const tp=el.closest('.tpick');if(tp){tp.firstElementChild.textContent=v||'--:--';tp.classList.toggle('nil',!v);}}if((D.stops[i][k]||'')!==v)commit(()=>{D.stops[i][k]=v;},null,true);
       if(k==='mode'||k==='leg'){const li=panel.querySelector(`[data-ed] li[data-i="${i}"] .md-pick svg`),info=legInfo(D,i);if(li)li.outerHTML=MODE_ICON[D.stops[i].mode||(info&&info.items[0]?info.items[0].mode:'route')];}
       if(k==='time'||k==='end'){const h=panel.querySelector('[data-ed] .day-t p');if(h)h.innerHTML=daySpan(D);}
       return;}
@@ -3069,7 +3070,7 @@ panel.addEventListener('change',e=>{
   if(!selected||!T.places[selected])return;
   const p=T.places[selected];
   if(el.dataset.vk){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],k=el.dataset.vk,v=parseTimeInput(el.value);if(!st)return;
-    el.value=v;const tp=el.closest('.tpick');if(tp)tp.firstElementChild.textContent=v||'--:--';
+    el.value=v;const tp=el.closest('.tpick');if(tp){tp.firstElementChild.textContent=v||'--:--';tp.classList.toggle('nil',!v);}
     if((st[k]||'')!==v)commit(()=>{st[k]=v;},null,true);return;}
   if(el.dataset.vf){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],k=el.dataset.vf;if(!st)return;
     let v=el.value.trim();if(k==='cost'){v=v.replace(/[,，\s]/g,'');if(v&&!(parseFloat(v)>=0)){el.value=st.cost??'';return;}v=v?String(parseFloat(v)):'';el.value=v;}
@@ -3168,7 +3169,7 @@ function gmapLinks(p){
   return [...(lang==='en'?[]:[['中文',u(zh||any,'zh-CN')]]),['English',u(en||any,'en')],[tr('当地','Local'),u(any,lh)]];
 }
 const visitTime=(k,v,di,i,label)=>{v=mins(v)!=null?v:'';const a=`data-vk="${k}" data-vd="${di}" data-vi="${i}" aria-label="${label}"`;
-  return TIME_TYPE==='time'?`<label class="tpick"><span>${v||'--:--'}</span><input type="time" ${a} value="${v}"></label>`:`<input type="text" inputmode="numeric" placeholder="--:--" ${a} title="${label}" value="${v}">`;};
+  return TIME_TYPE==='time'?`<label class="tpick${v?'':' nil'}"><span>${v||'--:--'}</span><input type="time" ${a} value="${v}"></label>`:`<input type="text" inputmode="numeric" placeholder="--:--" ${a} title="${label}" value="${v}">`;};
 const navTo=p=>inMainland(p.lat,p.lng)?`https://uri.amap.com/navigation?to=${p.lng},${p.lat},${encodeURIComponent(p.name)}&coordinate=wgs84&callnative=1`
   :(g=>`https://www.google.com/maps/dir/?api=1&destination=${g[0].toFixed(6)},${g[1].toFixed(6)}`)(wgs2gcj(p.lat,p.lng));
 const safeLink=u=>{u=str(u);if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'';}catch(e){return '';}};
