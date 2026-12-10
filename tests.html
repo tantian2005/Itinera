@@ -351,7 +351,12 @@ async function run(W){
     eq([cl[0],cl[4],cl[6]],[{hi:6,lo:1,rain:10},{hi:22,lo:1,rain:2},{hi:33,lo:1,rain:0}],'按月平均最高最低气温，每年下雨的天数');
     const best=W.bestMonths(cl);ok(best.includes(4)&&!best.includes(0)&&!best.includes(6)&&best.length<=5,'推荐月份：气温舒服、雨少的月份，最多五个',JSON.stringify(best));
     eq(W.bestMonths(Array(12).fill({hi:-5,lo:-15,rain:20})),[],'全年都不舒服时不推荐');
-    ok(W.tripCenter(t)&&Math.abs(W.tripCenter(t).lat-48.865)<1e-6,'行程中心取景点和住处的中位数');}
+    ok(W.tripCenter(t)&&Math.abs(W.tripCenter(t).lat-48.865)<1e-6,'行程中心取景点和住处的中位数');
+    {const I=W.__itinera,keep=I.T,c=W.tripCenter(t),k='itinmap.clim.'+c.key,had=W.localStorage.getItem(k);W.localStorage.setItem(k,JSON.stringify(cl));
+      const sum=()=>W.wxCardInner(c).match(/<b>(.*?)<\/b>/)[1];
+      try{I.T=t;ok(/最适合|Best /.test(sum()),'没有日期的行程提示最适合的月份',sum());
+        t.days[0].date='5.1';ok(!/最适合|Best /.test(sum()),'定了日期的行程不提示最适合的月份',sum());t.days[0].date='';}
+      finally{I.T=keep;if(had==null)W.localStorage.removeItem(k);else W.localStorage.setItem(k,had);}}}
 
   group('行程年份');
   {const D=date=>({date,weekday:'',title:'',notes:'',stops:[]});
