@@ -591,6 +591,17 @@ async function run(W){
     D4.stops.splice(2,0,{place:'r',time:'',leg:''});D4.stops.splice(2,0,D4.stops.splice(1,1)[0]);W.mealFit(D4,2);eq([D4.stops[2].meal,D4.stops[2].time],['lunch','12:00'],'拖到别处：时间还合适就保留');
     D4.stops.push(D4.stops.splice(2,1)[0]);W.mealFit(D4,3);eq(D4.stops[3].time,'','拖到不合适的位置：清掉时间');
     const o=W.optimizeOrder([{place:'h'},{place:'b'},{meal:'lunch'},{place:'a'},{place:'r'},{place:'h'}],ps);ok(!o||o[2].meal==='lunch','按距离优化顺序时饭留在原位');
+    /* eat at a stop before leaving it: an airport dinner during a layover */
+    {const ap={m:P('MUC',48.35,11.78,'transport'),s:P('SAW',40.9,29.31,'transport'),k:P('ASR',38.77,35.49,'transport')};
+      const D={date:'',title:'',stops:[{place:'m',time:'08:20',end:'11:20',leg:'PC1020',mode:'flight'},{meal:'dinner',time:'16:00',leg:''},{place:'s',time:'16:00',end:'20:25',leg:'VF3172',mode:'flight'},{place:'k',time:'21:50',leg:''}]};
+      I.T=trip(ap,[D]);eq(W.mealSlot(D.stops.filter(x=>!x.meal),'dinner','16:00',ap),2,'和到达同一时间的饭排在那一站后面');
+      eq(W.mealResort(D,1),2,'改了时间的饭挪到对应的位置');eq(D.stops.map(x=>x.meal||x.place),['m','s','dinner','k'],'晚饭在机场之后、航班之前');
+      W.derive();W.computeIssues();eq(I.issues.map(x=>x.msg),[],'停留时间里吃饭不算时间顺序错');
+      W.renderList();const sec=doc.querySelector('#panel section[data-sec="0"]'),lis=[...sec.querySelectorAll('li.stop')];
+      ok(lis[1].querySelector('.st-leg')==null&&/VF3172/.test(lis[2].querySelector('.st-leg')?.textContent||''),'机场下面先是晚饭，再是去下一站的航班');
+      D.stops[2].time='18:00';D.stops[2].end='19:00';D.stops.push({meal:'lunch',time:'',leg:''});
+      const R={stops:[{place:'a',time:'10:00',end:'13:00',leg:'',stay:180},{meal:'lunch',time:'11:30',end:'12:30',leg:''},{place:'b',time:'',leg:''}]};I.T=trip(ps,[R]);W.reflowAll();
+      ok(mn(R.stops[2].time)>=mn('13:00'),'停留中间吃饭，不会让下一站提前',R.stops[2].time);}
     I.T=keep;}
 
   group('官方攻略');
