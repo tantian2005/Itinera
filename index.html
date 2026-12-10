@@ -4054,9 +4054,11 @@ async function nomSearch(q,box,live=()=>true,bounded=false){
   const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&namedetails=1&accept-language=${NOM_LANG()}${vb}&q=${encodeURIComponent(q)}`;
   let pr=srCache.get(u);
   if(!pr){
+    /* now and then one request hangs: give it 3.5 s, then ask once more */
     const run=async()=>{if(!live())throw new Error('stale');const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));
-      if(!live())throw new Error('stale');lastNom=Date.now();return cachedJson(u,6000);};
-    pr=nomQ.then(run,run);nomQ=pr.catch(()=>{});
+      if(!live())throw new Error('stale');lastNom=Date.now();return cachedJson(u,3500);};
+    const again=e=>{if(!/timeout|abort/i.test(e.name+e.message)||!live())throw e;return run();};
+    pr=nomQ.then(run,run).catch(again);nomQ=pr.catch(()=>{});
   }
   return (await pr).map(x=>{const z=nomItem(x);nameCache.set(lang+z.ref,z);return {...z,lat:+x.lat,lng:+x.lon,kind:kindFromOsm(x.category,x.type)};}).filter(x=>x.name);
 }
@@ -4083,10 +4085,10 @@ function photonSearch(q,c,box,limit){
   return cachedJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}${bb}${photonLang()}`,2500)
     .then(j=>j.features.map(fromPhoton).filter(x=>x.name),e=>{if(/timeout|abort/i.test(e.name+e.message))photonSlow++;throw e;});
 }
-/* drop duplicates by OSM id or by being the same name within 80 m */
+/* drop duplicates by OSM id or by being the same name within 300 m (a building and its grounds) */
 function dedupe(list){
   const out=[];
-  for(const it of list)if(!out.some(o=>(it.ref&&o.ref===it.ref)||(km(o,it)<.08&&(o.name===it.name||o.local===it.name||it.local===o.name))))out.push(it);
+  for(const it of list)if(!out.some(o=>(it.ref&&o.ref===it.ref)||(km(o,it)<.3&&(o.name===it.name||o.local===it.name||it.local===o.name))))out.push(it);
   return out;
 }
 /* what the map shows first; when nothing is there, a box 5 and then 25 times as wide around it, then anywhere.
