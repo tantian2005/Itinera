@@ -1,4 +1,7 @@
-/* Offline start: network first (always fresh online), cached copy when offline. Map tiles and search are not cached. */
+/* Offline first: every start opens from the cache at once, whatever the network is doing, so a slow or flaky
+   connection never leaves a white screen. The page (index.html, manifest) is refreshed in the background; when it
+   changed, open pages are told so they can offer a reload. Files with fixed content (lib/, fonts/, icons/) come
+   straight from the cache. Map tiles and search are not cached. */
 var CACHE = 'itinera-v26';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'lib/leaflet-1.9.4.js', 'lib/leaflet-1.9.4.css', 'fonts/barlow-condensed-500.woff2', 'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2'];
@@ -10,22 +13,42 @@ self.addEventListener('activate', function (e) {
     return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
+/* the app has one page: every navigation is the cached './' (index.html as a fallback) */
+function cached(req, key, mine) {
+  return caches.match(key, { ignoreSearch: mine }).then(function (hit) {
+    return hit || (req.mode === 'navigate' ? caches.match('index.html') : undefined);
+  });
+}
 self.addEventListener('fetch', function (e) {
-  var u = new URL(e.request.url);
+  var req = e.request, u = new URL(req.url);
   /* own files (Leaflet and the fonts are served from this site); cdnjs is kept for pages cached by older versions */
   var mine = u.origin === location.origin, lib = u.hostname === 'cdnjs.cloudflare.com';
-  if (e.request.method !== 'GET' || !(mine || lib)) return;
-  e.respondWith(
-    fetch(e.request, mine ? { cache: 'no-cache' } : undefined).then(function (res) {
-      if (res && (res.ok || res.type === 'opaque')) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(e.request, { ignoreSearch: mine }).then(function (hit) {
-        return hit || (mine && e.request.mode === 'navigate' ? caches.match('index.html') : undefined);
+  if (req.method !== 'GET' || !(mine || lib)) return;
+  if (lib || /\/(lib|fonts|icons)\//.test(u.pathname)) {
+    e.respondWith(cached(req, req, mine).then(function (hit) {
+      return hit || fetch(req).then(function (res) {
+        if (res && (res.ok || res.type === 'opaque')) { var copy = res.clone(); e.waitUntil(caches.open(CACHE).then(function (c) { return c.put(req, copy); })); }
+        return res;
       });
-    })
-  );
+    }));
+    return;
+  }
+  /* the page: the cached copy right away, a fresh one fetched behind it for the next start */
+  var nav = req.mode === 'navigate', key = nav ? './' : req;
+  var net = fetch(req, { cache: 'no-cache' }).then(function (res) {
+    if (!res || !res.ok || res.redirected) return res;
+    var copy = res.clone();
+    return caches.open(CACHE).then(function (c) {
+      return c.match(key, { ignoreSearch: true }).then(function (old) {
+        return Promise.all([old ? old.text() : '', copy.clone().text()]).then(function (t) {
+          return c.put(key, copy).then(function () {
+            if (nav && old && t[0] !== t[1])
+              return self.clients.matchAll({ type: 'window' }).then(function (cs) { cs.forEach(function (w) { w.postMessage('itinera-update'); }); });
+          });
+        });
+      });
+    }).then(function () { return res; });
+  });
+  e.waitUntil(net.catch(function () {}));
+  e.respondWith(cached(req, key, mine).then(function (hit) { return hit || net; }));
 });
