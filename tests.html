@@ -742,6 +742,30 @@ async function run(W){
     const e=I.exportObj(I.T);ok(e.dest&&e.dest.box,'导出带上目的地');const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.dest,I.T.dest,'导入保留目的地');
     I.T=keep;}
 
+  group('导出 Word 和 Excel');
+  {const keep=I.T;const ps={a:P('机场',41,29,'transport'),b:P('城堡 <老城> & 桥',50.09,14.4),h:P('酒店',50.07,14.4,'hotel')};ps.b.desc='古堡';ps.b.link='https://x.cz';
+    I.T=trip(ps,[{date:'1.5',weekday:'周二',title:'布拉格',notes:'早起',passes:[{name:'PID 24h',cost:'140',cur:'CZK',days:1,modes:['bus']}],stops:[
+      {place:'a',time:'12:05',end:'12:30',mode:'bus',leg:'100 路公交；步行 5min',legCost:'30',legCur:'CZK'},
+      {place:'b',time:'13:00',end:'14:00',leg:'',cost:'450',cur:'CZK',ref:'R1'},{meal:'lunch',time:'14:00',end:'14:45',here:1,leg:''},
+      {place:'h',time:'15:00',leg:''}]}]);I.T.todo=[{text:'买票',done:true}];
+    eq(W.crc32(new TextEncoder().encode('123456789')),0xCBF43926,'CRC32');
+    const rows=W.officeRows(I.T);
+    eq(rows.map(r=>r.type),['note','pass','stop','stop','stop','stop'],'每天的备注、交通票和每一站各一行');
+    ok(rows[2].legs.length===2&&rows[2].legCost===''&&rows[2].legPass==='PID 24h','交通票覆盖的车费不重复记',JSON.stringify(rows[2]));
+    ok(/午饭|Lunch/.test(rows[4].name),'地点待定的饭');
+    const txt=async b=>new TextDecoder().decode(await b.arrayBuffer());
+    const bytes=async b=>new Uint8Array(await b.arrayBuffer());
+    const x=W.buildXlsx(I.T),xs=await txt(x),xb=await bytes(x);
+    ok(xb[0]===0x50&&xb[1]===0x4B&&xb[2]===3&&xb[3]===4,'xlsx 是 zip');
+    ok(xs.includes('xl/worksheets/sheet1.xml')&&xs.includes('xl/worksheets/sheet2.xml')&&xs.includes('<autoFilter'),'两张表，带筛选');
+    ok(xs.includes('城堡 &lt;老城&gt; &amp; 桥')&&!xs.includes('城堡 <老城>'),'特殊字符转义');
+    ok(/<v>450<\/v>/.test(xs)&&xs.includes('R1')&&xs.includes('https://x.cz'),'费用是数字，预订号和链接');
+    const d=W.buildDocx(I.T),ds=await txt(d);
+    ok(ds.includes('word/document.xml')&&ds.includes('<w:tbl>')&&ds.includes('布拉格'),'docx：标题和每天的表格');
+    ok(ds.includes('PID 24h')&&ds.includes('买票')&&ds.includes('古堡'),'docx：交通票、清单、介绍');
+    ok(/application\/vnd\.openxmlformats/.test(x.type)&&/wordprocessingml/.test(d.type),'文件类型');
+    I.T=keep;}
+
   group('新建行程的引导');
   {const keepStore=I.store;I.store={trips:[]};W.newBlank();
     ok(doc.querySelector('#panel .onb #onbDest'),'第一步：目的地和日期');
