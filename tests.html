@@ -677,6 +677,55 @@ async function run(W){
       seen.length=0;await W.searchPlaces('Wikidata only for non-Latin '+tag);ok(!seen.some(u=>/wikidata/.test(u)),'拉丁字母的搜索不问 Wikidata');
     }finally{W.fetch=keep;}}
 
+  group('反馈和状态');
+  {const keep=I.T,keepStore=I.store;
+    const t=trip({h:P('H',48.87,2.33,'hotel'),a:P('A',48.86,2.34),b:P('B',48.861,2.345)},[{date:'',title:'',stops:[{place:'h',time:'',end:'09:00',leg:''},{place:'a',time:'10:00',end:'',leg:''},{place:'b',time:'09:00',end:'',leg:''},{place:'h',time:'',leg:''}]}]);
+    I.store={trips:[{id:'t7',updated:1,trip:t}]};W.openTrip('t7');
+    const x=I.issues.find(x=>/早|earlier/.test(x.msg));ok(x&&x.si===2&&x.sh,'检查结果记下是哪一站，并有一句短的',JSON.stringify(x));
+    ok(!doc.querySelector('#panel .warnbox'),'列表顶上不再插入检查卡片');
+    const pill=doc.querySelector('#issPill');ok(pill&&/\d/.test(pill.textContent),'标题旁有小胶囊和数量');
+    const row=doc.querySelector('#panel li.stop[data-di="0"][data-i="2"] .st-iss');ok(row&&row.textContent.includes(x.sh),'问题标在那一站旁边');
+    pill.click();ok(I.issOpen&&doc.querySelector('#panel .warnbox'),'点胶囊展开全部');doc.querySelector('#issPill').click();ok(!doc.querySelector('#panel .warnbox'),'再点收起');
+    const fx=doc.querySelector('#panel .st-iss .si-dot.fix');if(fx){fx.click();ok(!I.issues.some(y=>y.k===x.k&&!y.ign)||I.issues.length<3,'点圆点直接修');W.undo();}
+    /* undo history */
+    W.commit(()=>{I.T.days[0].stops[1].note='n';});W.commit(()=>{I.T.days[0].stops[1].time='10:30';});W.commit(()=>{I.T.title='巴黎';},'已改名为巴黎');
+    const L=W.histList();ok(L[0].l==='改名为巴黎'&&/A/.test(L[1].l)&&/时间|time/i.test(L[1].l)&&/备注|note/i.test(L[2].l),'历史里每一步有说明',JSON.stringify(L.slice(0,3)));
+    W.undoTo(2);eq([I.T.title,I.T.days[0].stops[1].time,I.T.days[0].stops[1].note],['t','10:00','n'],'跳回两步之前');eq(I.redoStack.length,2,'跳过的两步可以重做');
+    W.redo();W.redo();eq([I.T.title,I.T.days[0].stops[1].time],['巴黎','10:30'],'重做回来');
+    ok(W.histList().length<=20,'最多 20 步');
+    ok(/添加一天|Add a day/.test(W.diffLabel({title:'a',dateRange:'',places:{},days:[{stops:[]}]},{title:'a',dateRange:'',places:{},days:[{stops:[]},{stops:[]}]})),'看不出说明时从改动推出');
+    /* saving */
+    const set=W.Storage.prototype.setItem;W.Storage.prototype.setItem=function(k,v){if(k==='itinmap.test')throw new Error('quota');return set.call(this,k,v);};
+    W.commit(()=>{I.T.title='y';});W.Storage.prototype.setItem=set;
+    ok(I.saveIssue==='fail'&&!doc.querySelector('#saveBar').hidden&&doc.querySelector('#saveBar [data-sb="backup"]'),'保存失败时顶部一直有提醒和导出备份');
+    W.commit(()=>{I.T.title='z';});ok(!I.saveIssue&&doc.querySelector('#saveBar').hidden,'能保存后提醒消失');
+    /* three states */
+    ok(W.skel(3).includes('skel')&&W.errNote('x','wx').includes('data-retry="wx"')&&W.offNote(Date.now()).includes('st-off'),'加载、离线、出错三种状态');
+    eq([I.catOf('restaurants'),I.catOf('Cafés'),I.catOf('景点')],['restaurant','cafe','attraction'],'快捷项的类别');
+    W.showHome();I.T=keep;I.store=keepStore;}
+
+  group('搜索更顺手');
+  {const keep=I.T;W.localStorage.removeItem('itinmap.recent');
+    W.recentAdd({name:'Louvre',lat:48.86,lng:2.33,kind:'sight'});W.recentAdd({name:'Orsay',lat:48.86,lng:2.32});W.recentAdd({name:'Louvre',lat:48.8601,lng:2.3301});
+    eq(W.recentGet().map(x=>x.name),['Louvre','Orsay'],'最近的地点，重复的提到最前');
+    I.T=trip({a:P('A',48.86,2.33)},[{date:'',title:'',stops:[]},{date:'',title:'',stops:[]}]);
+    W.addItemTo({name:'Orsay',lat:48.86,lng:2.3266,kind:'sight'},1);eq(I.T.days[1].stops.map(s=>I.T.places[s.place].name),['Orsay'],'结果直接加到某一天');
+    W.addItemTo({name:'A',lat:48.86,lng:2.33},0);eq([Object.keys(I.T.places).length,I.T.days[0].stops[0].place],[2,'a'],'已有的同名地点不重复添加');
+    I.T={...I.T,dest:{name:'巴黎',lat:48.85,lng:2.35,box:{w:2.22,e:2.47,n:48.9,s:48.81}}};I.map.setView([35.68,139.76],12,{animate:false});
+    eq(W.searchBox(),I.T.dest.box,'填了目的地、地图在别处时，搜索在目的地里找');
+    I.map.setView([48.86,2.34],13,{animate:false});ok(W.searchBox()!==I.T.dest.box,'地图就在目的地时按地图范围');
+    const e=I.exportObj(I.T);ok(e.dest&&e.dest.box,'导出带上目的地');const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.dest,I.T.dest,'导入保留目的地');
+    I.T=keep;}
+
+  group('新建行程的引导');
+  {const keepStore=I.store;I.store={trips:[]};W.newBlank();
+    ok(doc.querySelector('#panel .onb #onbDest'),'第一步：目的地和日期');
+    I.T.dest={name:'巴黎'};W.renderList();ok(/找第一个地点|first place/.test(doc.querySelector('#panel .onb').textContent),'填了目的地后第二步');
+    W.commit(()=>{I.T.places.a=P('A',48.86,2.33);});ok(/哪一天|on a day/.test(doc.querySelector('#panel .onb').textContent),'有了地点后第三步');
+    W.commit(()=>{I.T.days[0].stops.push({place:'a',time:'',leg:''});});ok(!doc.querySelector('#panel .onb'),'排进一天后收起');
+    W.commit(()=>{I.T.days[0].stops=[];});ok(!doc.querySelector('#panel .onb'),'做完以后不再出现');
+    W.showHome();I.store=keepStore;}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
