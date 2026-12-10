@@ -805,6 +805,24 @@ async function run(W){
     W.commit(()=>{I.T.days[0].stops=[];});ok(!doc.querySelector('#panel .onb'),'做完以后不再出现');
     W.showHome();I.store=keepStore;}
 
+  group('分享图片');
+  {const keep=I.T;
+    I.T=trip({ist:P('伊斯坦布尔酒店',41.007,28.894,'hotel'),hag:P('圣索菲亚',41.0086,28.9802),saw:P('SAW',40.894,29.312,'transport'),
+      prg:P('布拉格机场',50.1008,14.26,'transport'),ibis:P('布拉格酒店',50.0722,14.4006,'hotel'),ots:P('老城广场',50.0875,14.4213),cb:P('查理大桥',50.0865,14.4114),muc:P('慕尼黑机场',48.354,11.779,'transport')},
+      [{date:'1.1',stops:[{place:'muc',time:'08:00',leg:'',mode:'flight'},{place:'saw',time:'12:00',leg:''},{place:'ist',time:'14:00',leg:''},{place:'hag',time:'15:00',leg:''},{place:'ist',time:'18:00',leg:''}]},
+       {date:'1.2',stops:[{place:'ist',time:'07:00',leg:''},{place:'saw',time:'08:30',leg:'',mode:'flight'},{place:'prg',time:'12:00',leg:''},{place:'ibis',time:'13:00',leg:''},{meal:'lunch',time:'13:30',leg:''},{place:'ots',time:'14:00',leg:''},{place:'cb',time:'15:00',leg:''},{place:'ibis',time:'18:00',leg:''}]}]);
+    W.derive();
+    const pl=W.posterPlan([0,1]),v=pl.over,C=W.L.CRS.EPSG3857;
+    const inside=(p,v)=>{const q=C.latLngToPoint(W.L.latLng(p.lat,p.lng),0),x=(q.x-v.cx)*2**v.z+v.w/2,y=(q.y-v.cy)*2**v.z+v.h/2;return x>=0&&x<=v.w&&y>=0&&y<=v.h;};
+    ok(Object.values(I.T.places).every(p=>inside(p,v)),'整趟行程的地图框住每一站（含其他城市和机场）');
+    ok(pl.dayMaps[1]&&pl.dayMaps[1].pts.map(p=>p.name).includes('老城广场')&&!pl.dayMaps[1].pts.map(p=>p.name).includes('SAW'),'跨城的一天：近景地图是站点最多的城市');
+    ok(pl.dayMaps[1]&&pl.dayMaps[1].pts.every(p=>inside(p,pl.dayMaps[1].view)),'近景地图框住这座城市的每一站');
+    ok(pl.dayMaps[1].view.z>=v.z+1,'近景比全程地图放大');
+    eq(W.posterGroups([I.T.places.ist,I.T.places.hag,I.T.places.ots]).length,2,'相距 100 km 以上的地点分成两组');
+    const one=W.posterPlan([1]);ok(one.dayMaps[1]&&Object.values(I.T.places).filter(p=>p.name!=='慕尼黑机场'&&p.name!=='伊斯坦布尔酒店'&&p.name!=='圣索菲亚').every(p=>inside(p,one.over)),'只分享一天：小地图框住这一天全部的站');
+    {const cv=doc.createElement('canvas'),c=cv.getContext('2d');let e=null;try{Object.values(I.MODE_ICON).forEach(s=>W.drawIco(c,s,0,0,24,'#000'));}catch(x){e=x;}ok(!e,'交通图标能画到图片上',e&&e.message);}
+    I.T=keep;}
+
   group('官方攻略');
   for(const sm of I.SAMPLES)for(const L of ['zh','en']){
     const name=`${sm.id}（${L}）`;let r;
