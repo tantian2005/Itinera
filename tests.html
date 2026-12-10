@@ -647,6 +647,9 @@ async function run(W){
       try{await new Promise(r=>setTimeout(r,30));
         if(/photon/.test(u)){if(slowPh)throw Object.assign(new Error('timed out'),{name:'TimeoutError'});return new Response(JSON.stringify({features:[feat('远',5),feat('近',.3)]}));}
         if(/wbgetentities/.test(u))return new Response(JSON.stringify({entities:{Q28785:{labels:{'zh-cn':{value:'圣心堂'},en:{value:'Sacré-Cœur'}},descriptions:{'zh-cn':{value:'巴黎的天主教堂'}}}}}));
+        if(/zh\.wikipedia/.test(u)&&/%E8%8E%8E/.test(u))return new Response(JSON.stringify(/nearcoord/.test(u)?{}:{query:{pages:{1:{title:'莎士比亞書店',index:1,varianttitles:{'zh-cn':'莎士比亚书店'},langlinks:[{lang:'en','*':'Shakespeare and Company (bookstore)'}]}}}}));
+        if(/nominatim/.test(u)&&/Shakespeare/.test(u))return new Response(JSON.stringify(/bounded=1/.test(u)?[]:[nom('Shakespeare and Company',.01)]));
+        if(/%E8%8E%8E/.test(u))return new Response('[]');
         if(/zh\.wikipedia/.test(u))return new Response(JSON.stringify(/%E5%9C%A3%E5%BF%83/.test(u)?{query:{pages:{
           1:{title:'聖心聖殿 (巴黎)',index:1,varianttitles:{'zh-cn':'圣心圣殿 (巴黎)'},coordinates:[{lat:c.lat+.02,lon:c.lng}],description:'巴黎的天主教堂'},
           2:{title:'巴黎',index:2,varianttitles:{'zh-cn':'巴黎'},coordinates:[{lat:c.lat,lon:c.lng+.01}]}}}}:{}));
@@ -667,6 +670,8 @@ async function run(W){
       seen.length=0;const r3=await W.searchPlaces('圣心大教堂');
       eq(r3.items.map(x=>x.zh),['圣心圣殿'],'OSM 没有中文名的地方从中文维基找到，只留和搜索词相近的');
       ok(seen.some(u=>/zh\.wikipedia/.test(u)&&/nearcoord/.test(u)),'中文维基也先搜地图附近',seen.join(' '));
+      const r5=await W.searchPlaces('莎士比亚书店');
+      eq(r5.items.map(x=>[x.zh,x.local]),[['莎士比亚书店','Shakespeare and Company']],'维基条目没有坐标时用它的英文名在地图上找');
       seen.length=0;const r4=await W.searchPlaces('モンマルトル'+tag);
       eq(r4.items.map(x=>[x.zh,x.en]),[['圣心堂','Sacré-Cœur']],'日文等其他文字从 Wikidata 找，带中英文名');
       seen.length=0;await W.searchPlaces('Wikidata only for non-Latin '+tag);ok(!seen.some(u=>/wikidata/.test(u)),'拉丁字母的搜索不问 Wikidata');
