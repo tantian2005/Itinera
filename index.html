@@ -4849,7 +4849,7 @@ function monthRanges(ms){const r=[];ms.forEach(i=>{const l=r[r.length-1];if(l&&l
   return r.map(([a,b])=>a===b?monthName(a):lang==='en'?`${monthName(a)}–${monthName(b)}`:`${a+1}–${b+1} 月`).join(tr('、',', '));}
 const CLIM={};
 function climateOf(key){if(CLIM[key])return CLIM[key];try{const v=JSON.parse(localStorage.getItem('itinmap.clim.'+key)||'null');if(v&&v.length===12)return CLIM[key]=v;}catch(e){}return null;}
-let wxCardOpen=true;
+let wxCardOpen=false;
 function wxCard(){
   const c=tripCenter(T);if(!c)return '';
   return `<details class="todo wxcard" ${wxCardOpen?'open':''} data-wxcard>${wxCardInner(c)}</details>`;
@@ -4857,7 +4857,8 @@ function wxCard(){
 function wxCardInner(c){
   const now=new Date(),fc=WX[c.key]&&WX[c.key].data,cl=climateOf(c.key);
   const days=[];if(fc)for(let k=0;k<16;k++){const x=new Date(now.getFullYear(),now.getMonth(),now.getDate()+k),w=fc[ymd(x)];if(w)days.push({x,w});}
-  const best=cl?bestMonths(cl):[];
+  /* a trip with dates already has its season: no best-months hint then */
+  const best=cl&&!T.days.some(d=>dayDate(d))?bestMonths(cl):[];
   const sum=[tr('天气','Weather'),days.length?`${wxInfo(days[0].w.code)[0]} ${days[0].w.max}°/${days[0].w.min}°`:'',best.length?tr(`最适合 ${monthRanges(best)}`,`Best ${monthRanges(best)}`):''].filter(Boolean).join(' · ');
   const strip=days.length?`<div class="td-h">${tr('未来 16 天（行程中心附近）','Next 16 days, around the trip')}</div><div class="wx-days">${days.map(({x,w},k)=>`<div class="wx-d${x.getDay()%6===0?' we':''}" title="${esc(wxInfo(w.code)[1])}"><small>${k===0?tr('今天','Today'):`${x.getMonth()+1}.${x.getDate()}`}</small><small>${tr('周'+WD_ZH[x.getDay()],WD_EN[x.getDay()].slice(0,3))}</small><span class="ic">${wxInfo(w.code)[0]}</span><b>${w.max}°</b><small>${w.min}°</small><small class="pp">${w.pp!=null&&w.pp>=20?w.pp+'%':''}</small></div>`).join('')}</div>`:'';
   const mx=cl?Math.max(...cl.filter(Boolean).map(x=>x.hi)):0,mn=cl?Math.min(...cl.filter(Boolean).map(x=>x.lo)):0,span=Math.max(1,mx-mn);
