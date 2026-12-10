@@ -1418,6 +1418,9 @@ button.st-time:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pass span{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pass:hover{background:color-mix(in srgb,var(--c,var(--accent)) 15%,transparent)}
 .pass:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pass.add{color:var(--muted);background:none;border-style:dashed;border-color:var(--line);font-weight:500}
+.pass.add .ico{color:var(--muted);width:14px;height:14px}
+.editing .passes{margin-bottom:6px}
 @media (pointer:coarse){.pass::after{content:"";position:absolute;inset:-6px -2px}}
 .leg-fee.in-pass{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .leg-fee.in-pass .ico{width:14px;height:14px;color:var(--accent)}
@@ -3146,8 +3149,8 @@ const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}"
 function ignPill(di){const n=issues.filter(x=>x.ign&&x.di===di).length;
   return n?`<span><span role="button" tabindex="0" class="ign-pill" data-unign="${di}" title="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}" aria-label="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}">${ICON_EYE}${n}</span></span>`:'';}
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`
-    +passRow(di)+(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`+passRow(di)
+    +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}</div></section>`;
 }
 function modeOptions(sel){return `<option value="">${tr('自动识别','Auto')}</option>`+MODE_KEYS.map(k=>`<option value="${k}" ${sel===k?'selected':''}>${modeName(k)}</option>`).join('');}
@@ -3265,9 +3268,9 @@ function swapDays(days,a,b){const keep=['date','weekday','passes'],x=days[a],y=d
   for(const k of new Set([...Object.keys(x),...Object.keys(y)])){if(keep.includes(k))continue;const v=x[k];if(k in y)x[k]=y[k];else delete x[k];if(v!==undefined)y[k]=v;else delete y[k];}}
 function dayEdit(d,di){
   return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn(`data-mv-day="${di}" data-to="${di-1}" ${di?'':'disabled'}`,ICON.up,tr('和前一天对调','Swap with the day before'),'sm')}${ibtn(`data-mv-day="${di}" data-to="${di+1}" ${di<T.days.length-1?'':'disabled'}`,ICON.down,tr('和后一天对调','Swap with the day after'),'sm')}${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
-    +passRow(di)+`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
+    +passRow(di,true)+`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot"><div class="day-add ed-add">${DI.add}${addStopBox(di,true)}</div>${shiftBox(di)}${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-add-pass="${di}" aria-haspopup="dialog"`,DI.ticket,tr('添加交通票（一日票、多日票）','Add a transit pass (day or multi-day)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
+    +`<div class="ed-foot"><div class="day-add ed-add">${DI.add}${addStopBox(di,true)}</div>${shiftBox(di)}${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
 }
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
@@ -3300,8 +3303,6 @@ panel.addEventListener('click',e=>{
   const b=e.target.closest('[data-unign],button');if(!b||!panel.contains(b))return;
   if(b.dataset.unign!=null)e.stopPropagation();
   if(b.dataset.id){const li=b.closest('li.stop');openPlace(b.dataset.id,true,li?{di:+li.dataset.di,i:+li.dataset.i}:null);return;}
-  if(b.dataset.pass!=null){e.stopPropagation();const [a,j]=b.dataset.pass.split(':').map(Number);passEdit(b,a,j);return;}
-  if(b.dataset.addPass!=null){e.stopPropagation();addPass(+b.dataset.addPass);return;}
   if(b.dataset.tq!=null){e.stopPropagation();const li=b.closest('li.stop');if(li)timeQuick(b,+li.dataset.di,+li.dataset.i);return;}
   if(b.dataset.fix!=null){const x=issues[+b.dataset.fix];if(x&&x.fix)commit(x.fix.run,tr('已修改','Fixed'));return;}
   if(b.dataset.ign!=null){const x=issues[+b.dataset.ign];if(x&&x.k)commit(()=>{(T.ignore=T.ignore||[]).push(x.k);},tr('已忽略','Ignored'));return;}
@@ -3313,6 +3314,8 @@ panel.addEventListener('click',e=>{
     const txt=tr('请按下面几点修改刚才的行程 JSON，只输出修改后的完整 JSON：','Please fix the itinerary JSON you just made as follows, and output only the complete corrected JSON:')+'\n'+list.map((x,i)=>`${i+1}. ${x.ai||x.msg}`).join('\n');
     copyText(txt).then(ok=>toast(ok?tr('已复制，发给 AI 后导入新的 JSON','Copied. Send it to the AI, then import the new JSON'):tr('无法复制','Could not copy')));return;}
   if(b.dataset.day!=null){setDay(+b.dataset.day);return;}
+  if(b.dataset.addPass!=null){e.stopPropagation();addPass(+b.dataset.addPass);return;}
+  if(b.dataset.pass!=null){e.stopPropagation();const [a,j]=b.dataset.pass.split(':').map(Number);passEdit(b,a,j);return;}
   if(b.dataset.editDay!=null){editDay=+b.dataset.editDay;renderList();const s=panel.querySelector('[data-ed]');if(s)s.scrollIntoView({block:'nearest'});return;}
   if(b.hasAttribute('data-done')){editDay=null;renderList();return;}
   if(b.dataset.mvDay!=null){const a=+b.dataset.mvDay,t=+b.dataset.to;if(!T.days[a]||!T.days[t])return;
@@ -4360,9 +4363,9 @@ function openMenu(anchor,html,onPick,left){
   menuEl.onclick=ev=>{const b=ev.target.closest('button[data-m]');if(!b)return;closeMenu();onPick(b.dataset.m);};
 }
 /* the passes in force on a day, as small pills under its header: the price on the day it starts, 2/3 on the days after */
-function passRow(di){const ps=passesOn(T,di);if(!ps.length)return '';
+function passRow(di,ed){const ps=passesOn(T,di);if(!ps.length&&!ed)return '';
   return `<div class="passes">${ps.map(x=>{const n=passSpan(x.p),v=parseFloat(x.p.cost),price=!x.k&&v>0?money({[passCur(x.p)]:v}):'';
-    return `<button type="button" class="pass" data-pass="${x.a}:${x.j}" aria-haspopup="dialog" title="${tr('交通票','Transit pass')}">${DI.ticket}<b>${esc(passName(x.p))}</b>${n>1?`<span>${x.k+1}/${n}</span>`:''}${price?`<span>${esc(price)}</span>`:''}</button>`;}).join('')}</div>`;}
+    return `<button type="button" class="pass" data-pass="${x.a}:${x.j}" aria-haspopup="dialog" title="${tr('交通票','Transit pass')}">${DI.ticket}<b>${esc(passName(x.p))}</b>${n>1?`<span>${x.k+1}/${n}</span>`:''}${price?`<span>${esc(price)}</span>`:''}</button>`;}).join('')}${ed?`<button type="button" class="pass add" data-add-pass="${di}" aria-haspopup="dialog" title="${tr('一日票、多日票、周票','Day, multi-day or weekly pass')}">${DI.add}${tr('交通票','Transit pass')}</button>`:''}</div>`;}
 /* rides on the pass and what they would cost one by one, for the editor */
 function passRides(a,j){const p=T.days[a]&&T.days[a].passes&&T.days[a].passes[j];let n=0;const o={};if(!p)return {n,o};
   for(let di=a;di<Math.min(T.days.length,a+passSpan(p));di++){const d=T.days[di];d.stops.forEach((s,i)=>{const x=legPass(T,di,i);if(x&&x.p===p){n++;const w=parseFloat(s.legCost);if(w>0){const c=s.legCur||stopCur(s);o[c]=(o[c]||0)+w;}}});}
