@@ -2223,7 +2223,8 @@ function normPasses(v){if(v&&typeof v==='object'&&!Array.isArray(v))v=[v];if(!Ar
     if(nm)o.name=nm;if(c>0){o.cost=String(c);if(/^[A-Z]{3}$/.test(cur))o.cur=cur;}if(n>1)o.days=Math.min(31,n);if(ms.length)o.modes=[...new Set(ms)];
     return o;}).filter(Boolean);}
 function exportPasses(d,t){return d.passes.map(p=>{const o={};if(p.name)o.name=p.name;if(p.cost){o.cost=p.cost;o.cur=p.cur||t.cur||'';}if(passSpan(p)>1)o.days=passSpan(p);if(Array.isArray(p.modes)&&p.modes.length)o.modes=[...p.modes];return o;});}
-function exportObj(t){const o=exportCore(t);t.days.forEach((d,i)=>{if(Array.isArray(d.passes)&&d.passes.length&&o.days[i])o.days[i].passes=exportPasses(d,t);});return o;}
+function exportObj(t){const o=exportCore(t);t.days.forEach((d,i)=>{const od=o.days[i];if(!od)return;if(Array.isArray(d.passes)&&d.passes.length)od.passes=exportPasses(d,t);
+  d.stops.forEach((s,k)=>{if((s.pass===1||s.pass===0)&&od.stops[k])od.stops[k].pass=s.pass===1;});});return o;}
 function exportCore(t){
   const places={};
   for(const [id,p] of Object.entries(t.places)){
@@ -2232,7 +2233,7 @@ function exportCore(t){
     if(p.link)o.link=p.link;places[id]=o;
   }
   return {version:1,title:t.title,dateRange:t.dateRange,...(t.year?{year:t.year}:{}),...(t.cur?{currency:t.cur}:{}),...(t.slack!=null?{slack:t.slack}:{}),...(t.ignore&&t.ignore.length?{ignore:t.ignore}:{}),places,
-    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o={place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;if(s.pass===1)o.pass=true;if(s.pass===0)o.pass=false;return o;})})),
+    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o={place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;return o;})})),
     backups:[...t.backups],...(t.todo&&t.todo.length?{todo:t.todo.map(x=>({text:x.text,done:!!x.done}))}:{})};
 }
 
