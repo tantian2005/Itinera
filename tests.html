@@ -575,7 +575,7 @@ async function run(W){
     {const x1=W.exportObj(W.normalize(W.exportObj(I.T)).t);eq(W.exportObj(W.normalize(x1).t),x1,'导出再导入不变');ok(x1.days[0].stops[2].meal==='lunch'&&!('place' in x1.days[0].stops[2]),'导出的饭没有 place');}
     /* times: the meal's stay pushes the next arrival */
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'11:00',stay:60,leg:''},{meal:'lunch',time:'',stay:60,leg:''},{place:'b',time:'',leg:''}]}]);
-    W.reflowAll();const D1=I.T.days[0].stops;eq([D1[1].time,D1[1].end],['12:00','13:00'],'按交通排时间：饭接在上一站后面');ok(mn(D1[2].time)>mn('13:00'),'后面的站排在饭后',D1[2].time);
+    W.reflowAll();const D1=I.T.days[0].stops;ok(mn(D1[1].time)>mn('12:00')&&mn(D1[1].end)-mn(D1[1].time)===60,'按交通排时间：交通下面的饭在路上之后',D1[1].time);ok(mn(D1[2].time)>mn('13:00'),'后面的站排在饭后',D1[2].time);
     /* import */
     const r=W.normalize({places:{a:{name:'A',lat:1,lng:1},b:{name:'B',lat:1.01,lng:1.01}},days:[{stops:['a',{meal:'晚饭',time:'19:00-20:00',leg:'步行'},'b','附近吃午饭'],meals:[{type:'午餐',time:'12:00',note:'随便吃'}]}]});
     eq(r.E,[],'导入：饭不报错');
@@ -602,6 +602,29 @@ async function run(W){
       D.stops[2].time='18:00';D.stops[2].end='19:00';D.stops.push({meal:'lunch',time:'',leg:''});
       const R={stops:[{place:'a',time:'10:00',end:'13:00',leg:'',stay:180},{meal:'lunch',time:'11:30',end:'12:30',leg:''},{place:'b',time:'',leg:''}]};I.T=trip(ps,[R]);W.reflowAll();
       ok(mn(R.stops[2].time)>=mn('13:00'),'停留中间吃饭，不会让下一站提前',R.stops[2].time);}
+    /* a meal sits above a stop's transport (eaten there) or below it (eaten after the ride) */
+    {const ap={m:P('MUC',48.35,11.78,'transport'),s:P('SAW',40.9,29.31,'transport'),k:P('ASR',38.77,35.49,'transport')};
+      const mk=()=>({date:'',title:'',stops:[{place:'s',time:'16:00',end:'20:25',leg:'VF3172',mode:'flight'},{meal:'dinner',time:'18:00',end:'19:00',leg:''},{place:'k',time:'21:50',leg:''}]});
+      const D=mk();I.T=trip(ap,[D]);
+      eq(W.hereOK(D,1),false,'没标 here 的饭在交通下面');
+      W.renderList();let lis=[...doc.querySelectorAll('#panel section[data-sec="0"] li.stop')];
+      ok(/VF3172/.test(lis[0].querySelector('.st-leg')?.textContent||'')&&!lis[1].querySelector('.st-leg'),'交通下面：航班在机场这一行，饭在后面');
+      ok(W.travelMin(D,0)?.min!==0,'交通下面：机场到饭要算路上时间');
+      W.moveStop({di:0,i:1},0,1,true);const E=I.T.days[0];
+      eq([E.stops[1].here,W.hereOK(E,1)],[1,true],'拖到交通上面：在这一站吃');
+      W.renderList();lis=[...doc.querySelectorAll('#panel section[data-sec="0"] li.stop')];
+      ok(!lis[0].querySelector('.st-leg')&&/VF3172/.test(lis[1].querySelector('.st-leg')?.textContent||''),'交通上面：航班挪到饭下面');
+      eq([W.travelMin(E,0)?.min,W.travelMin(E,1)?.min!==0],[0,true],'交通上面：饭前不算路，饭后才出发');
+      {const tx=W.tripText(I.T,0),k=tx.search(/晚饭|Dinner/);ok(k>0&&k<tx.indexOf('VF3172'),'复制为文字：航班写在饭后面',tx);}
+      W.moveStop({di:0,i:1},0,1,false);eq('here' in I.T.days[0].stops[1],false,'拖回交通下面');
+      eq(W.moveStop({di:0,i:1},0,1,false),false,'没变就不动');
+      I.T.days[0].stops[1].here=1;const x=W.exportObj(I.T);eq(x.days[0].stops[1].here,1,'导出写 here');
+      eq(W.normalize(x).t.days[0].stops[1].here,1,'导入读 here');
+      const y=W.exportObj(I.T);delete y.days[0].stops[1].here;eq(W.normalize(y).t.days[0].stops[1].here,1,'导入没写 here：停留时间里的饭算在这一站吃');
+      y.days[0].stops[1].time='21:00';y.days[0].stops[1].end='21:30';eq('here' in W.normalize(y).t.days[0].stops[1],false,'导入没写 here：停留之后的饭在交通下面');
+      const F={stops:[{place:'a',time:'11:00',stay:60,leg:''},{meal:'lunch',time:'',stay:60,leg:'',here:1},{place:'b',time:'',leg:''}]};I.T=trip(ps,[F]);W.reflowAll();
+      eq([F.stops[1].time,F.stops[1].end],['12:00','13:00'],'交通上面的饭接在这一站后面');ok(mn(F.stops[2].time)>mn('13:00'),'吃完再出发');
+      const G={stops:[{place:'a',time:'10:00',leg:''},{meal:'breakfast',time:'',leg:''},{meal:'lunch',time:'',leg:'',here:1},{place:'b',time:'',leg:''}]};eq(W.hereOK(G,2),false,'上面一顿在交通下面，这一顿也只能在下面');}
     I.T=keep;}
 
   group('官方攻略');

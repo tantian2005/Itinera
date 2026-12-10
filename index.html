@@ -1391,6 +1391,7 @@ html{background:var(--bg)}.home{background:var(--bg)}
 .grip{transition:scale .35s var(--ease-out),color .2s,background .2s,opacity .2s}
 .grip.pressing{scale:1.22;opacity:1;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
 .dnd-on [data-drag="stop"]{transition:transform .22s var(--ease-out)}
+.dnd-on [data-drag="stop"]>.st-leg{transition:transform .22s var(--ease-out)}
 .dnd-on [data-drag="stop"].dnd-lift,.dnd-lift{position:relative;z-index:60;transition:scale .18s,box-shadow .18s;scale:1.02;border-radius:var(--r-xl);
   background:var(--panel);box-shadow:0 14px 34px -10px rgba(0,0,0,.35),0 0 0 1px var(--lg-hair,var(--line));cursor:grabbing}
 .dnd-lift .grip{opacity:1;color:var(--accent)}
@@ -2263,7 +2264,7 @@ function normalize(raw){
     const mealFrom=x=>{if(typeof x==='string')x={meal:x};if(!x||typeof x!=='object')return null;
       const [t0,t1]=splitTime(pick(x,A.time)),m=normMeal(pick(x,['meal','type','kind','name','餐','类型']),t0);if(!m)return null;
       const end=normTime(pick(x,A.end))||t1,note=str(pick(x,A.snote)),cost=parseFloat(String(pick(x,A.scost)??'').replace(/[^\d.]/g,'')),cur=str(pick(x,A.scur)).toUpperCase();
-      return {meal:m,time:t0,...(end?{end}:{}),leg:str(pick(x,A.leg)),...(note?{note}:{}),...(cost>0?{cost:String(cost)}:{}),...(cost>0&&/^[A-Z]{3}$/.test(cur)?{cur}:{}),...(+x.stay>0&&+x.stay<=1440?{stay:Math.round(+x.stay)}:{}),...(x.ta?{ta:1}:{}),...(x.ea?{ea:1}:{})};};
+      return {meal:m,time:t0,...(x.here===undefined?{_auto:1}:x.here&&x.here!=='false'?{here:1}:{}),...(end?{end}:{}),leg:str(pick(x,A.leg)),...(note?{note}:{}),...(cost>0?{cost:String(cost)}:{}),...(cost>0&&/^[A-Z]{3}$/.test(cur)?{cur}:{}),...(+x.stay>0&&+x.stay<=1440?{stay:Math.round(+x.stay)}:{}),...(x.ta?{ta:1}:{}),...(x.ea?{ea:1}:{})};};
     const stops=(Array.isArray(ss)?ss:[]).map((s,j)=>{
       if(typeof s==='string')s={place:s};else if(Array.isArray(s))s={place:s[0],time:s[1],leg:s[2]};
       if(!s||typeof s!=='object')return null;
@@ -2289,6 +2290,7 @@ function normalize(raw){
     /* the way on from a meal belongs on the stop before it */
     stops.forEach((x,k)=>{if(!isMeal(x)||!x.leg)return;let j=k-1;while(j>=0&&isMeal(stops[j]))j--;const pv=stops[j];if(pv&&!pv.leg){pv.leg=x.leg;}x.leg='';});
     const nt=inferTimes(stops.filter(x=>!isMeal(x)));if(nt)inferred+=nt;
+    {const dd={stops};stops.forEach((x,k)=>{if(x._auto){delete x._auto;autoHere(dd,k);}});}
     t.days.push({date,weekday:typeof wd==='string'?wd.trim():'',title:str(pick(d,A.dtitle)),notes:str(pick(d,A.notes)),stops});
   });
   const bks=pick(o,A.backups),bl=tr('备选里','Backups: ');
@@ -2327,7 +2329,7 @@ function exportCore(t){
     if(p.link)o.link=p.link;places[id]=o;
   }
   return {version:1,title:t.title,dateRange:t.dateRange,...(t.year?{year:t.year}:{}),...(t.cur?{currency:t.cur}:{}),...(t.slack!=null?{slack:t.slack}:{}),...(t.ignore&&t.ignore.length?{ignore:t.ignore}:{}),places,
-    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o=isMeal(s)?{meal:s.meal,time:s.time}:{place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;return o;})})),
+    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o=isMeal(s)?{meal:s.meal,time:s.time,...(s.here?{here:1}:{})}:{place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;return o;})})),
     backups:[...t.backups],...(t.todo&&t.todo.length?{todo:t.todo.map(x=>({text:x.text,done:!!x.done}))}:{})};
 }
 
@@ -2950,7 +2952,7 @@ function stopRow(d,di,s,i){
   const time=s.time?`<b${clash}>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:s.end?`<small>${tr('出发','Leave')}</small><b>${esc(s.end)}</b>`:'';
   const stay=s.time&&s.end?dur(s.time,s.end):null;
   /* meals right after this stop come before the way on from it: eat here, then go */
-  const leg=isMeal(d.stops[i+1])?'':legView(d,i,di);
+  const leg=hereOK(d,i+1)?'':legView(d,i,di);
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${time||`<i class="tq-add">${ICON.clock}</i>`}</button><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span>${warn?`<span class="wb" title="${tr('可能放错了地点','Possibly the wrong place')}">!</span>`:''}</span>${sub?`<span class="st-sub${s.note?' has-note':''}"><span>${esc(sub)}</span></span>`:''}</button>${grip(p.name,i,d.stops.length)}</div>${leg}</li>`;
 }
 /* ---------- dates: a day's real date and weekday, closed days of a place ---------- */
@@ -3273,7 +3275,7 @@ function mealStopRow(d,di,s,i,ed){
   const time=ed?`<span class="st-time ed">${timeField('time',tv(s.time),tr('开始','From'))}${timeField('end',tv(s.end),tr('结束','To'))}</span>`
     :`<button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${s.time?`<b>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:`<i class="tq-add">${ICON.clock}</i>`}</button>`;
   const ops=ed?`<span class="st-ops">${grip(nm,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span>`:grip(nm,i,d.stops.length);
-  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${!ed&&prevReal(d,i)>=0&&!isMeal(d.stops[i+1])?legView(d,prevReal(d,i),di):''}</li>`;}
+  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${!ed&&hereOK(d,i)&&!hereOK(d,i+1)?legView(d,prevReal(d,i),di):''}</li>`;}
 const mealBtn=di=>ibtn(`data-meal-add="${di}" aria-haspopup="menu"`,DI.meal,tr('加一顿饭，地点待定','Add a meal, place to be decided'),'meal-add');
 function dayView(d,di){
   return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`+passRow(di)
@@ -3332,8 +3334,10 @@ const up5=m=>Math.ceil(m/5)*5,hm=m=>{m=((m%1440)+1440)%1440;return String(Math.f
 function travelMin(d,i){
   let s=d.stops[i];const nx=d.stops[i+1];if(!nx)return null;
   /* a meal is eaten near the stop before it; from the meal on, the way is the one written on that stop */
-  if(isMeal(nx))return {min:0};
-  if(isMeal(s)){i=prevReal(d,i);if(i<0)return {min:0};s=d.stops[i];}
+  /* eaten at the stop before leaving: no way to go yet. Eaten after the way on: the way is walked before it, not after */
+  if(isMeal(nx)&&hereOK(d,i+1))return {min:0};
+  if(isMeal(s)&&!hereOK(d,i))return {min:0};
+  if(isMeal(s)||isMeal(nx)){if(isMeal(s)){i=prevReal(d,i);if(i<0)return {min:0};s=d.stops[i];}if(nextReal(d,i)<0)return {min:0};}
   const info=legInfo(d,i);if(!info)return null;
   const rs=legParts(s.leg).map(x=>x.match(RANGE)).filter(Boolean);
   if(rs.length){const a=mins(normTime(rs[0][1])),b=mins(normTime(rs[rs.length-1][2]));if(a!=null&&b!=null)return {min:((b-a)%1440+1440)%1440,fixed:normTime(rs[rs.length-1][2]),from:normTime(rs[0][1])};}
@@ -3357,6 +3361,13 @@ function fmtStay(m){m=+m;if(!(m>0))return '';const h=Math.floor(m/60),r=m%60;ret
 const MEALS=['breakfast','lunch','dinner'],MEAL_DEF={breakfast:['08:00','09:00'],lunch:['12:00','13:00'],dinner:['18:30','19:30']};
 const mealName=m=>({breakfast:tr('早饭','Breakfast'),lunch:tr('午饭','Lunch'),dinner:tr('晚饭','Dinner')})[m]||tr('吃饭','Meal');
 const isMeal=s=>!!(s&&s.meal&&!s.place),MEAL_WORD=/早饭|早餐|午饭|午餐|中饭|中餐|晚饭|晚餐|夜宵|breakfast|brunch|lunch|dinner|supper/i;
+/* a meal right after a stop is either eaten there before leaving (here: above that stop's transport)
+   or after the way on, near the next place (below the transport). here holds only straight after a stop or another such meal */
+function hereOK(d,i){const s=d.stops[i];return isMeal(s)&&!!s.here&&i>0&&(!isMeal(d.stops[i-1])||hereOK(d,i-1));}
+/* a meal whose time falls inside the stay of the stop before it is eaten there */
+function autoHere(d,i){const s=d.stops[i];if(!isMeal(s)||i<1)return;const h=d.stops[prevReal(d,i)],a=mins(s.time);
+  if(!h||a==null){delete s.here;return;}const t0=mins(h.time)??mins(h.end),t1=mins(h.end);
+  if(t0!=null&&t1!=null&&a>=t0&&a<t1&&!(isMeal(d.stops[i-1])&&!hereOK(d,i-1)))s.here=1;else delete s.here;}
 function nextReal(d,i){for(let j=i+1;j<d.stops.length;j++)if(!isMeal(d.stops[j]))return j;return -1;}
 function prevReal(d,i){for(let j=i-1;j>=0;j--)if(!isMeal(d.stops[j]))return j;return -1;}
 const realStops=d=>d.stops.filter(s=>!isMeal(s));
@@ -3385,7 +3396,7 @@ function mealSlot(S,meal,time,places){
 function addMeal(d,meal){
   const timed=d.stops.some(s=>mins(s.time)!=null||mins(s.end)!=null),[a,b]=MEAL_DEF[meal];
   const st=timed?{meal,time:a,end:b,leg:''}:{meal,time:'',leg:''},i=mealSlot(d.stops,meal,st.time,T.places);
-  d.stops.splice(i,0,st);if(T.days)freshStop={di:T.days.indexOf(d),i};return i;
+  d.stops.splice(i,0,st);autoHere(d,i);if(T.days)freshStop={di:T.days.indexOf(d),i};return i;
 }
 /* the meal becomes a normal stop at the place picked, where it is, with its times and note */
 function mealToStop(d,i,id){
@@ -3406,8 +3417,8 @@ function mealFit(d,i){const s=d.stops[i];if(!isMeal(s)||mins(s.time)==null)retur
    (at the same time as an arrival, after that arrival), before the next stop */
 function mealResort(d,i){const s=d.stops[i];if(!isMeal(s)||mins(s.time)==null)return i;
   let lo=null,hi=null;for(let j=i-1;j>=0&&lo==null;j--)lo=mins(d.stops[j].time)??mins(d.stops[j].end);for(let j=i+1;j<d.stops.length&&hi==null;j++)hi=mins(d.stops[j].time)??mins(d.stops[j].end);
-  const a=mins(s.time);if((lo==null||a>=lo)&&(hi==null||a<hi))return i;
-  d.stops.splice(i,1);const j=mealSlot(d.stops,s.meal,s.time,T.places);d.stops.splice(j,0,s);return j;}
+  const a=mins(s.time);if((lo==null||a>=lo)&&(hi==null||a<hi)){autoHere(d,i);return i;}
+  d.stops.splice(i,1);const j=mealSlot(d.stops,s.meal,s.time,T.places);d.stops.splice(j,0,s);autoHere(d,j);return j;}
 function reflowDay(d,slack){
   const S=d.stops;if(!S.some(s=>s.stay>0))return 0;
   const sl=slack??(T.slack??15);let n=0,out=null;
@@ -4325,10 +4336,10 @@ function dndStart(g,item,x,y,pid){
   document.body.classList.add('dnd-on');
   /* measure once, untransformed and in scroll coordinates: the rows then slide by transforms without feeding back into the hit test */
   const st=panel.scrollTop,lists=[...panel.querySelectorAll('ol[data-list]')].map(ol=>{const r=ol.getBoundingClientRect();
-    return {ol,di:+ol.dataset.list,top:r.top+st,bottom:r.bottom+st,rows:[...ol.children].filter(li=>li!==item).map(li=>{const b=li.getBoundingClientRect();return {li,mid:b.top+st+b.height/2,s:0};})};});
+    return {ol,di:+ol.dataset.list,top:r.top+st,bottom:r.bottom+st,rows:[...ol.children].filter(li=>li!==item).map(li=>{const b=li.getBoundingClientRect(),lg=li.querySelector(':scope>.st-leg'),lb=lg&&lg.getBoundingClientRect();return {li,lg,mid:b.top+st+b.height/2,bottom:b.bottom+st,legMid:lb?lb.top+st+lb.height/2:null,s:0};})};});
   item.classList.add('dnd-lift');
   const pl=src.place??T.days[src.di].stops[src.i].place,tag=document.createElement('div');tag.className='dnd-tag';tag.textContent=src.place!=null?(T.places[pl]||{}).name||'':stopName(T.days[src.di].stops[src.i]);document.body.append(tag);
-  dnd={src,item,tag,h:item.getBoundingClientRect().height,y0:y,st0:st,lists,target:null,x,y};
+  dnd={src,item,tag,h:item.getBoundingClientRect().height,y0:y,st0:st,lists,target:null,x,y,meal:src.place==null&&isMeal(T.days[src.di].stops[src.i])};
   try{g.setPointerCapture(pid);}catch(_){}
   dndMove(x,y);requestAnimationFrame(dndScroll);
 }
@@ -4362,7 +4373,13 @@ function dndMove(x,y){
   if(up){const w=dnd.tag.offsetWidth;dnd.tag.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';dnd.tag.style.top=(y+26)+'px';}
   const L=cv!=null?null:dnd.lists.find(l=>Y>=l.top-20&&Y<=l.bottom+20);
   let j=-1;if(L){j=L.rows.findIndex(r=>Y<r.mid);if(j<0)j=L.rows.length;}
-  dnd.target=cv!=null?{di:cv,j:-1}:L?{di:L.di,j}:null;
+  /* a meal dropped below a stop: above that stop's transport it is eaten there, below it after the way on */
+  let here=null,hr=null;
+  if(dnd.meal&&L&&j>0){const r=L.rows[j-1],S=T.days[L.di].stops,k=+r.li.dataset.i,rs=S[k];
+    if(rs&&(!isMeal(rs)||hereOK(T.days[L.di],k)))here=Y<(r.legMid??r.bottom);else here=false;if(here&&r.lg)hr=r;}
+  if(dnd.hr!==hr){if(dnd.hr)dnd.hr.lg.style.transform='';dnd.hr=hr;}
+  if(hr)hr.lg.style.transform=`translateY(${dnd.h}px)`;
+  dnd.target=cv!=null?{di:cv,j:-1}:L?{di:L.di,j,here}:null;
   /* rows after the lifted stop close its gap; rows from the drop point on open one */
   const s=dnd.src,h=dnd.h;
   for(const l of dnd.lists)l.rows.forEach((r,k)=>{const v=(s.place==null&&l.di===s.di&&k>=s.i?-h:0)+(l===L&&k>=j?h:0);
@@ -4379,6 +4396,7 @@ function dndScroll(){
 function dndEnd(drop){
   const d=dnd;dnd=null;d.tag.remove();
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,vis=d.item.getBoundingClientRect().top;
+  if(d.hr)d.hr.lg.style.transform='';
   const done=()=>{document.body.classList.remove('dnd-on');for(const l of d.lists)l.rows.forEach(r=>{r.li.style.transform='';});};
   document.querySelectorAll('#chips .chip.drop-on').forEach(c=>c.classList.remove('drop-on'));document.body.classList.remove('dnd-chips');
   const t=drop&&d.target;
@@ -4389,7 +4407,7 @@ function dndEnd(drop){
     done();d.item.classList.remove('dnd-lift');d.item.style.transform='';
     const c=document.querySelector(`#chips .chip[data-v="${t.di}"]`);if(c&&ok){c.classList.add('drop-done');setTimeout(()=>c.classList.remove('drop-done'),700);}
     return;}
-  const moved=t&&moveStop(d.src,t.di,t.j);
+  const moved=t&&moveStop(d.src,t.di,t.j,t.here);
   if(!moved){
     /* nothing changed: everything slides back */
     d.item.classList.remove('dnd-lift');d.item.classList.add('dnd-back');d.item.style.transform='';
@@ -4404,13 +4422,13 @@ function dndEnd(drop){
   n.style.transition='transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s,scale .26s';n.style.transform='';n.classList.remove('dnd-settle');
   setTimeout(()=>{n.style.transition='';},300);
 }
-function moveStop(s,di,j){
+function moveStop(s,di,j,here){
   const D=T.days[di];if(!D)return false;
   if(s.place!=null){const nm=T.places[s.place].name;
     commit(()=>{D.stops.splice(j,0,{place:s.place,time:'',leg:''});},tr(`已把「${nm}」加入 ${dayName(D,di)}`,`Added "${nm}" to ${dayName(D,di)}`));return true;}
-  if(s.di===di&&s.i===j)return false;
-  const nm=stopName(T.days[s.di].stops[s.i]);
-  commit(()=>{const [st]=T.days[s.di].stops.splice(s.i,1);D.stops.splice(j,0,st);if(isMeal(st))mealFit(D,j);},s.di!==di?tr(`已把「${nm}」移到 ${dayName(D,di)}`,`Moved "${nm}" to ${dayName(D,di)}`):tr(`已移动「${nm}」`,`Moved "${nm}"`));
+  const m0=T.days[s.di].stops[s.i];if(s.di===di&&s.i===j&&(!isMeal(m0)||here==null||!!m0.here===!!here))return false;
+  const nm=stopName(m0);
+  commit(()=>{const [st]=T.days[s.di].stops.splice(s.i,1);D.stops.splice(j,0,st);if(isMeal(st)){if(here)st.here=1;else if(here!=null)delete st.here;mealFit(D,j);}},s.di!==di?tr(`已把「${nm}」移到 ${dayName(D,di)}`,`Moved "${nm}" to ${dayName(D,di)}`):tr(`已移动「${nm}」`,`Moved "${nm}"`));
   return true;
 }
 /* keyboard: arrow keys on a handle move the stop up or down */
@@ -4418,7 +4436,15 @@ panel.addEventListener('keydown',e=>{
   const g=e.target.closest&&e.target.closest('.grip');if(!g||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
   const item=g.closest('[data-drag="stop"]');if(!item)return;
   e.preventDefault();
-  const di=+item.dataset.di,i=+item.dataset.i,j=i+(e.key==='ArrowUp'?-1:1);
+  const di=+item.dataset.di,i=+item.dataset.i,D=T.days[di],up=e.key==='ArrowUp';
+  /* a meal steps through both spots by each stop: above its transport (eaten there), then below it */
+  if(isMeal(D.stops[i])){const S=D.stops,can=k=>k>0&&(!isMeal(S[k-1])||hereOK(D,k-1)),h=hereOK(D,i);let j=i,hr;
+    if(up){if(!h&&can(i)){hr=true;}else{j=i-1;hr=false;}}else{if(h){hr=false;}else{j=i+1;hr=j<S.length&&!isMeal(S[j]);}}
+    if(j<0||j>=S.length)return;
+    if(moveStop({di,i},di,j,hr)){const n=panel.querySelector(`[data-drag="stop"][data-di="${di}"][data-i="${j}"] .grip`);if(n)n.focus();
+      const nm=stopName(D.stops[j]),pr=prevReal(D,j);say(pr<0?tr(`「${nm}」移到最前面`,`"${nm}" moved to the start`):hereOK(D,j)?tr(`「${nm}」在「${stopName(D.stops[pr])}」吃，出发前`,`"${nm}" at "${stopName(D.stops[pr])}", before leaving`):tr(`「${nm}」在去下一站之后`,`"${nm}" after the way on`));}
+    return;}
+  const j=i+(up?-1:1);
   if(j<0||j>=T.days[di].stops.length)return;
   if(moveStop({di,i},di,j)){const n=panel.querySelector(`[data-drag="stop"][data-di="${di}"][data-i="${j}"] .grip`);if(n)n.focus();
     const st=T.days[di].stops[j],nm=stopName(st),L=T.days[di].stops.length;say(tr(`「${nm}」移到第 ${j+1} 站，共 ${L} 站`,`"${nm}" moved to stop ${j+1} of ${L}`));}
@@ -5272,7 +5298,7 @@ function tripText(t,only){
     (d.passes||[]).forEach(p=>{const v=parseFloat(p.cost);L.push(tr('交通票：','Transit pass: ')+passName(p)+(passSpan(p)>1?tr(`（${passSpan(p)} 天）`,` (${passSpan(p)} days)`):'')+(v>0?'  '+money({[p.cur||t.cur||defCur()]:v}):''));});
     d.stops.forEach((s,i)=>{const tm=s.time&&s.end?`${s.time}–${s.end}`:s.time||(s.end?tr(`${s.end} 出发`,`leave ${s.end}`):'');
       L.push(`${tm?tm+'  ':''}${isMeal(s)?mealName(s.meal)+tr('（地点待定）',' (place TBD)'):P(s.place).name}${s.note?tr('（',' (')+s.note+tr('）',')'):''}${s.ref?tr(`  预订号 ${s.ref}`,`  ref ${s.ref}`):''}`);
-      if(s.leg&&nextReal(d,i)>=0)legParts(s.leg).forEach(x=>L.push('    ↓ '+x));});});
+      {const h=isMeal(s)?(hereOK(d,i)?d.stops[prevReal(d,i)]:null):s;if(h&&h.leg&&!hereOK(d,i+1)&&nextReal(d,i)>=0)legParts(h.leg).forEach(x=>L.push('    ↓ '+x));}});});
   return L.join('\n').replace(/^\n+/,'');
 }
 async function copyTripText(){
