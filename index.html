@@ -4107,20 +4107,34 @@ function pickNearest(list,c,rings,q){
 /* Nominatim understands kinds of places only in English: 面包店 → bakery. These search only near the map. */
 const CAT_ZH={'餐厅':'restaurant','饭店':'restaurant','餐馆':'restaurant','饭馆':'restaurant','中餐':'chinese restaurant','中餐馆':'chinese restaurant','日料':'japanese restaurant','咖啡馆':'cafe','咖啡店':'cafe','咖啡厅':'cafe','咖啡':'cafe','面包店':'bakery','面包房':'bakery','甜品店':'pastry shop','冰淇淋':'ice cream','酒吧':'bar','快餐':'fast food','超市':'supermarket','便利店':'convenience store','药店':'pharmacy','药房':'pharmacy','医院':'hospital','银行':'bank','取款机':'atm','书店':'bookshop','酒店':'hotel','宾馆':'hotel','旅馆':'hotel','青旅':'hostel','民宿':'guest house','厕所':'toilets','洗手间':'toilets','卫生间':'toilets','公园':'park','博物馆':'museum','美术馆':'art gallery','教堂':'church','寺庙':'temple','市场':'marketplace','菜市场':'marketplace','商场':'mall','购物中心':'mall','地铁站':'subway station','火车站':'train station','车站':'station','公交站':'bus stop','汽车站':'bus station','机场':'airport','码头':'ferry terminal','加油站':'fuel','停车场':'parking','充电站':'charging station','景点':'attraction','观景台':'viewpoint','电影院':'cinema','邮局':'post office','洗衣房':'laundry','游乐园':'theme park','动物园':'zoo','海滩':'beach','沙滩':'beach'};
 const catOf=q=>CAT_ZH[String(q).trim().replace(/(附近|周边|在哪|哪里)$/,'')];
+/* Wikidata knows the Chinese (and Japanese, Korean…) names and aliases of landmarks that OpenStreetMap has only in the
+   local language: 圣心大教堂 → Sacré-Cœur. One request finds them near the map (or anywhere), with coordinates. */
+function wikiSearch(q,c,radKm){
+  const L=lang==='en'?'en':'zh-cn',near=radKm?` nearcoord:${Math.round(Math.min(radKm,2000))}km,${c.lat.toFixed(4)},${c.lng.toFixed(4)}`:'';
+  return cachedJson(`https://www.wikidata.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates|entityterms&wbetlanguage=${L}&wbetterms=label|description`,4000)
+    .then(j=>Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index).filter(p=>p.coordinates&&p.coordinates[0]&&p.entityterms&&p.entityterms.label)
+      .map(p=>({name:p.entityterms.label[0],addr:(p.entityterms.description||[''])[0],lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wd:p.title})));
+}
 /* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches what the map shows, then around it
-   with nearer places favoured. Photon runs at the same time for half-typed names. Whatever arrives first is shown
-   (onPart) and the list fills in as the rest comes. */
+   with nearer places favoured. Photon runs at the same time for half-typed names, and Wikidata for names not in
+   Latin script. Whatever arrives first is shown (onPart) and the list fills in as the rest comes. */
 async function searchPlaces(q,live=()=>true,onPart){
   const v=visBox(),c=boxMid(v),rings=SEARCH_GROW.map(f=>growBox(v,f)).filter(Boolean),wide=rings[rings.length-1]||null;
-  const cat=catOf(q),nq=cat||q;
-  const got={n1:null,n2:null,ph:null},all=()=>[...(got.n1||[]),...(got.n2||[]),...(got.ph||[])];
+  const cat=catOf(q),nq=cat||q,nonLatin=/[^\u0000-ɏḀ-ỿ\s\d\p{P}\p{S}]/u.test(q);
+  const got={n1:null,n2:null,ph:null,wd:null};
+  /* a Wikidata place that OpenStreetMap also found (within 150 m) is left out: the map's own entry has more detail */
+  const all=()=>{const osm=[...(got.n1||[]),...(got.n2||[]),...(got.ph||[])];return [...osm,...(got.wd||[]).filter(w=>!osm.some(o=>km(o,w)<.15))];};
   const emit=()=>{const l=all();if(l.length&&onPart&&live())onPart({items:pickNearest(l,c,rings,q),c});};
   const pP=photonSlow>=2||cat?Promise.resolve():photonSearch(q,c,null,15).then(r=>{got.ph=r;emit();},()=>{got.ph=[];});
+  const pW=!nonLatin||cat?Promise.resolve():(async()=>{
+    const rad=wide?km(c,{lat:wide.n,lng:wide.e}):0;
+    let r=await wikiSearch(q,c,rad);if(!r.length&&rad)r=await wikiSearch(q,c,0);
+    got.wd=r;emit();})().catch(()=>{got.wd=[];});
   const pN=(async()=>{
     if(rings.length){got.n1=await nomSearch(nq,rings[0],live,true);emit();}
     if(cat&&!wide)return;
     got.n2=await nomSearch(nq,wide,live,!!cat);emit();})();
-  const [n]=await Promise.allSettled([pN,pP]);
+  const [n]=await Promise.allSettled([pN,pP,pW]);
   if(n.status==='rejected'&&!all().length){if(n.reason&&n.reason.message==='stale')return {items:[],c};throw n.reason;}
   return {items:pickNearest(all(),c,rings,q),c};
 }
