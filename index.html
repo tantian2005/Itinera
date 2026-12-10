@@ -1691,7 +1691,7 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
     {"place":"hotel","time":"","end":"08:30","mode":"subway","leg":"08:30–08:50 地铁 7 号线"},
     {"place":"louvre","time":"09:00","end":"12:00","mode":"walk","leg":"步行","note":"从金字塔入口进，先看蒙娜丽莎","cost":22,"cur":"EUR","ref":"LV-8K2Q"},
     {"place":"cafe","time":"","end":"","stay":60,"mode":"subway","leg":"地铁 4 号线","legCost":2.5,"legCur":"EUR"},
-    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
+    {"place":"gare_nord","time":"","end":"14:31","mode":"hsr","leg":"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
     {"place":"st_pancras","time":"15:57","end":"","leg":""}]}],
  "backups":[],
  "todo":["买欧洲之星车票","下载 RATP 地铁 App"]}
@@ -1713,9 +1713,9 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
    攻略只写了在某处待多久（"玩 2 小时""停留 45 分钟"），就把分钟数写进这一站的 stay（如 "stay":120），不要自己算 end；App 会按到达时间加停留算出离开时间，并接着推后面的站。
    过午夜或跨时区的夜车、航班，时间都按当地时间写：出发那站写当地出发时间，到达那天的第一站写当地到达时间。
 10. leg 写在出发的那一站，说明怎么去下一站。多段交通用"；"分开。只有攻略给了时间的那段才以时间段开头，例如"08:05–09:13 Thameslink 到 Brighton；09:21–10:21 12X 巴士到 Seven Sisters"；没给时间就只写交通，例如"地铁 4 号线"。火车、航班、轮渡有车次或航班号时，写上车次或航班号和时刻表上的出发、到达时间，例如"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯"、"07:50–10:55 MU5101 上海虹桥→北京首都"：App 把 leg 里的时间段当作固定班次，下一站的到达时间就用它。同一段交通只写一次。
-11. mode 写去下一站的主要交通方式，只能是 walk、bike、subway、bus、tram、train、car、boat、flight 之一。
+11. mode 写去下一站的主要交通方式，只能是 walk、bike、subway、bus、tram、train、hsr、car、boat、flight 之一。train 是市郊和普通火车（RER、S-Bahn、地区火车），hsr 是高铁、动车和城际快车（TGV、ICE、欧洲之星、新干线等）。
 12. 费用和预订写在这一站：cost 是数字（不带币种符号），cur 是币种代码，ref 是预订号、确认号或票号。门票写在景点那一站，住宿写在入住那一站。车票、机票、船票、打车和租车这类途中的费用写在出发那一站的 legCost（数字）和 legCur（币种代码），车票、航班的订单号写在这一站的 ref。费用用攻略里写的币种，不同国家各用当地币种，不要自己换算：App 会把合计换算成用户选的币种。攻略没写就省略。
-   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和市郊火车。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。App 默认把这几天里 modes 内、直线 40 km 以内的段算进票（巴黎 RER 去凡尔赛算，TGV 去里昂不算）；攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false，反过来远一点但能用票的段写 "pass":true。
+   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和火车（train，不含高铁）。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。高铁（hsr）从不算进交通票。攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false；modes 以外但能用票的段写 "pass":true。
    连住几晚的住处：每天开头和结尾都用同一个 hotel 的 id，desc 写"住 N 晚"，整段住宿的总价只写一次，写在入住那天到达住处的那一站。
 13. 交通安排都写进 leg，不要写进 notes。notes 只写起床、早饭、提醒等不在具体地点的事；没写具体店名的吃饭也写进 notes。
    在某一站要做的事、要注意的事写进这一站的 note；同一个地方在不同时间去，可以写不同的 note。
@@ -1757,7 +1757,7 @@ Follow this two-day example:
     {"place":"hotel","time":"","end":"08:30","mode":"subway","leg":"08:30–08:50 Metro line 7"},
     {"place":"louvre","time":"09:00","end":"12:00","mode":"walk","leg":"walk","note":"Enter by the Pyramid; Mona Lisa first","cost":22,"cur":"EUR","ref":"LV-8K2Q"},
     {"place":"cafe","time":"","end":"","stay":60,"mode":"subway","leg":"Metro line 4","legCost":2.5,"legCur":"EUR"},
-    {"place":"gare_nord","time":"","end":"14:31","mode":"train","leg":"14:31–15:57 Eurostar 9031 to London St Pancras","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
+    {"place":"gare_nord","time":"","end":"14:31","mode":"hsr","leg":"14:31–15:57 Eurostar 9031 to London St Pancras","legCost":89,"legCur":"EUR","ref":"EUR-7Q3K"},
     {"place":"st_pancras","time":"15:57","end":"","leg":""}]}],
  "backups":[],
  "todo":["Buy Eurostar tickets","Get the RATP metro app"]}
@@ -1779,9 +1779,9 @@ Requirements:
    If the guide only says how long to spend somewhere ("2 hours here", "45 minutes"), put the minutes in that stop's stay (such as "stay":120) and do not work out end yourself: the app adds the stay to the arrival time and moves the following stops along.
    For night trains and flights that pass midnight or change time zone, use local times: the local departure on the stop you leave from, and the local arrival on the first stop of the day you arrive.
 10. leg belongs to the stop you leave from and describes how to get to the next stop. Separate several legs with ";". Start a leg with its time period only when the guide gives the time, for example "08:05–09:13 Thameslink to Brighton; 09:21–10:21 bus 12X to Seven Sisters"; otherwise write just the transport, such as "Metro line 4". For a train, flight or ferry with a number, write the number and the timetabled departure and arrival, for example "14:31–15:57 Eurostar 9031 to London St Pancras" or "07:50–10:55 BA 304 London Heathrow → Paris CDG": the app treats a time period in leg as a fixed timetable and uses it for the arrival at the next stop. Write each leg only once.
-11. mode is the main way to the next stop: one of walk, bike, subway, bus, tram, train, car, boat, flight.
+11. mode is the main way to the next stop: one of walk, bike, subway, bus, tram, train, hsr, car, boat, flight. train is a suburban or regional train (RER, S-Bahn, regional services); hsr is a high-speed or intercity train (TGV, ICE, Eurostar, Shinkansen and the like).
 12. Costs and bookings go on the stop: cost is a number (no currency sign), cur the currency code, and ref the booking, confirmation or ticket number. Tickets go on the sight's stop and a hotel on the stop where you check in. Fares on the way (train, flight, ferry, taxi, car hire) go in legCost (a number) and legCur (currency code) on the stop you leave from, with the train or flight booking number in that stop's ref. Keep each price in the currency the guide gives, each country in its own currency, and do not convert: the app converts the totals into the currency the user picks. Leave them out if the guide does not give them.
-   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and local trains. Rides on those days that the pass covers need no legCost: the app does not count them twice. By default the app puts a ride on the pass when its modes are in modes and it stays within 40 km in a straight line (the RER to Versailles is on a Paris pass, a TGV to Lyon is not); when the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from, and "pass":true for a longer ride the pass does cover.
+   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and train (not hsr). Rides on those days that the pass covers need no legCost: the app does not count them twice. High-speed trains (hsr) are never on a pass. When the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from; write "pass":true for a ride outside modes that the pass does cover.
    A stay of several nights: use the same hotel id at the start and end of each day, write "N nights" in desc, and write the price of the whole stay only once, on the stop where you arrive on the check-in day.
 13. All transport goes into leg, never into notes. notes is only for things without a place, such as wake-up time, breakfast and reminders; meals without a named restaurant also go there.
    What to do or remember at a stop goes into that stop's note; the same place visited at different times can have different notes.
@@ -2734,7 +2734,8 @@ const MODES=[
   ['tram',/有轨电车|路面电车|电车|\btram|streetcar|trolley|light rail|straßenbahn|\bLRT\b/i],
   ['bike',/骑行|骑车|自行车|单车|\bbike|bicycle|cycling|\bcycle\b/i],
   ['bus',/巴士|公交|大巴|\bbus|coach|^\s*(\d{1,2}[:：]\d{2}\s*[-–—~]\s*\d{1,2}[:：]\d{2}\s*)?\d{1,3}[A-Z]?\s|\d+路/i],
-  ['train',/火车|列车|铁路|高铁|动车|新干线|特急|\bJR\b|rail|train|thameslink|express|快线|\bline\b|线/i],
+  ['hsr',/高铁|动车|城际|新干线|欧洲之星|\bTGV\b|\bICE\b|eurostar|thalys|frecciarossa|shinkansen|high[- ]speed|intercity train|\bIC[E]?\s?\d{2,4}\b|\b[GD]\d{2,4}\b/i],
+  ['train',/火车|列车|铁路|特急|市郊|\bRER\b|s-bahn|\bTER\b|regional|\bJR\b|rail|train|thameslink|express|快线|\bline\b|线/i],
   ['car',/打车|出租|自驾|开车|包车|taxi|uber|\bdrive|\bcar\b/i],
   ['walk',/步行|走路|徒步|walk|on foot|hike/i],
 ];
@@ -2744,6 +2745,7 @@ const MODE_ICON={
   subway:'<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="14" rx="4"/><path d="M6 11h12M9 21l1.5-3.5M15 21l-1.5-3.5"/><path d="M9.5 14h.01M14.5 14h.01"/></svg>',
   bus:'<svg class="ico" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="2.5"/><path d="M5 10h14M8 20v-3M16 20v-3M8.5 13.5h.01M15.5 13.5h.01"/></svg>',
   train:'<svg class="ico" viewBox="0 0 24 24"><path d="M7 3h10a2 2 0 0 1 2 2v9a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2z"/><path d="M5 10h14M12 3v7M8 21l2-4M16 21l-2-4"/></svg>',
+  hsr:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 16.5V9c0-3 3-5.5 7-5.5s7 2.5 7 5.5v7.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 16.5z"/><path d="M5 11.5h14M9 3.9 10.5 8h3L15 3.9M8 21l2-3M16 21l-2-3M8.5 14.5h.01M15.5 14.5h.01"/></svg>',
   car:'<svg class="ico" viewBox="0 0 24 24"><path d="M5 16v-4l2-5h10l2 5v4z"/><path d="M5 16v2.5M19 16v2.5M5 12h14M8.5 14h.01M15.5 14h.01"/></svg>',
   walk:'<svg class="ico" viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2-6-2.5-2.5 1.2-5 3.3 3 3 1M9.7 9.5 7 13M14 15l2 6"/></svg>',
   route:'<svg class="ico" viewBox="0 0 24 24"><path d="M12 4v16M7 15l5 5 5-5"/></svg>',
@@ -2752,8 +2754,8 @@ const MODE_ICON={
 };
 /* "vehicle": what the speed says when the plan names no means of transport; drawn as a car */
 MODE_ICON.motor=MODE_ICON.car;
-const MODE_KEYS=['walk','bike','subway','bus','tram','train','car','boat','flight'];
-const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),car:tr('汽车','Car'),motor:tr('机动车','Vehicle'),boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
+const MODE_KEYS=['walk','bike','subway','bus','tram','train','hsr','car','boat','flight'];
+const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),hsr:tr('高铁','High-speed'),car:tr('汽车','Car'),motor:tr('机动车','Vehicle'),boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
 function kwMode(text){
   /* the word that comes first wins: "walk to the bus stop" is a walk */
   let best=null,at=Infinity;
@@ -2763,13 +2765,14 @@ function kwMode(text){
 function normMode(v){
   const s=str(v).toLowerCase();if(!s)return '';
   if(MODE_KEYS.includes(s))return s;
-  const al={bicycle:'bike',bicycling:'bike',cycling:'bike',cycle:'bike',streetcar:'tram',trolley:'tram',lrt:'tram',vehicle:'motor',metro:'subway',tube:'subway',underground:'subway',rail:'train',plane:'flight',air:'flight',fly:'flight',ferry:'boat',ship:'boat',taxi:'car',drive:'car',driving:'car',foot:'walk',walking:'walk',coach:'bus'};
+  const al={bicycle:'bike',bicycling:'bike',cycling:'bike',cycle:'bike',streetcar:'tram',trolley:'tram',lrt:'tram',vehicle:'motor',metro:'subway',tube:'subway',underground:'subway',rail:'train',hst:'hsr',highspeed:'hsr','high-speed':'hsr',intercity:'hsr',tgv:'hsr',ice:'hsr',shinkansen:'hsr',高铁:'hsr',动车:'hsr',plane:'flight',air:'flight',fly:'flight',ferry:'boat',ship:'boat',taxi:'car',drive:'car',driving:'car',foot:'walk',walking:'walk',coach:'bus'};
   return al[s]||kwMode(s)||'';
 }
 const dur=(a,b)=>{const x=mins(a),y=mins(b);if(x==null||y==null)return null;let d=y-x;if(d<0)d+=1440;return d;};
 /* A mode picked by hand wins. Otherwise words in the text decide; otherwise the speed (or the distance) over the
    straight line tells walking, a vehicle or a flight; the vehicle can then be set by hand. */
 function chooseMode(x,o){
+  if(o.forced==='train'&&kwMode(x)==='hsr')return 'hsr';
   if(o.single&&o.forced)return o.forced;
   const k=kwMode(x);if(k)return k;
   if(o.forced)return o.forced;
@@ -2792,8 +2795,8 @@ function legEst(d,i,info){
   if(!nx||info.long||info.dk<.05||legParts(s.leg).some(x=>RANGE.test(x))||dur(s.end||s.time,nx.time)!=null)return '';
   let m=(info.items[0]||{}).mode||'route';if(m==='flight'||m==='boat')return '';
   if(m==='route')m=info.dk<1.5?'walk':'motor';
-  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,car:road,motor:road}[m];if(!v)return '';
-  let n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|tram/.test(m)?6:0);
+  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,hsr:200,car:road,motor:road}[m];if(!v)return '';
+  let n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|hsr|tram/.test(m)?6:0);
   n=n>30?Math.round(n/5)*5:Math.max(1,Math.round(n));
   return tr(`约 ${fmtDur(n)}`,`~${fmtDur(n)}`);
 }
@@ -2983,14 +2986,12 @@ function passesOn(t,di){const out=[];if(!t||!(di>=0))return out;
   for(let a=Math.max(0,di-30);a<=di;a++){const d=t.days[a];(d&&Array.isArray(d.passes)?d.passes:[]).forEach((p,j)=>{if(di-a<passSpan(p))out.push({p,a,j,k:di-a});});}return out;}
 /* the modes a ride uses: walking or cycling between them changes nothing */
 function rideModes(t,d,i){const s=d.stops[i],info=t===T?legInfo(d,i):null;
-  const m=info?info.items.map(x=>x.mode):legParts(s.leg).map(x=>kwMode(x)||s.mode||'').concat(s.leg?[]:[s.mode||'']);
+  const m=info?info.items.map(x=>x.mode):legParts(s.leg).map(x=>chooseMode(x,{forced:s.mode,single:false,dk:0,min:null})).concat(s.leg?[]:[s.mode||'']);
   return m.filter(x=>x&&x!=='walk'&&x!=='bike');}
 /* the pass that covers the ride from stop i of day di, or null.
-   Automatically: every vehicle of the ride is one the pass takes, and the ride stays local (at most PASS_KM in a straight line),
-   so the RER to Versailles is on a Paris pass and a TGV to Lyon is not. A ride marked by hand (s.pass 1 or 0) wins. */
-const PASS_KM=40;
-function legPassAuto(t,di,i){const d=t.days[di],s=d.stops[i],ps=passesOn(t,di);if(!ps.length)return null;
-  const p=t.places[s.place],q=t.places[d.stops[i+1].place];if(p&&q&&km(p,q)>PASS_KM)return null;
+   Automatically: every vehicle of the ride is one the pass takes. Trains (RER, S-Bahn, regional) can be on a pass;
+   high-speed and intercity trains (hsr) never are. A ride marked by hand (s.pass 1 or 0) wins. */
+function legPassAuto(t,di,i){const d=t.days[di],ps=passesOn(t,di);if(!ps.length)return null;
   const m=rideModes(t,d,i);if(!m.length||m.includes('flight'))return null;return ps.find(x=>{const ok=passModes(x.p);return m.every(y=>ok.includes(y));})||null;}
 function legPass(t,di,i){const d=t&&t.days[di];if(!d||!d.stops[i+1])return null;const s=d.stops[i];
   if(s.pass===0)return null;if(s.pass===1)return passesOn(t,di)[0]||null;return legPassAuto(t,di,i);}
@@ -3223,8 +3224,8 @@ function travelMin(d,i){
   if(info.long)return null;
   let m=(info.items[0]||{}).mode||'route';if(m==='flight'||m==='boat')return null;
   if(m==='route')m=info.dk<1.5?'walk':'motor';
-  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,car:road,motor:road}[m];if(!v)return null;
-  const n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|tram/.test(m)?6:0);
+  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,hsr:200,car:road,motor:road}[m];if(!v)return null;
+  const n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|hsr|tram/.test(m)?6:0);
   return {min:Math.max(1,Math.round(n))};
 }
 /* stay times: a stop with a stay (minutes) leaves that long after it arrives, and the stops after it follow by the transport.
@@ -4544,7 +4545,7 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
-const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',car:'🚗',motor:'🚗',boat:'⛴️',flight:'✈️',route:'↓'};
+const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',hsr:'🚄',car:'🚗',motor:'🚗',boat:'⛴️',flight:'✈️',route:'↓'};
 const pfont=(w,s)=>`${w} ${s}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif`;
 function loadImg(src){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 function tileUrl(z,x,y,overlay){

@@ -502,7 +502,10 @@ async function run(W){
       day([{place:'h',time:'',leg:'地铁',mode:'subway',legCost:'2.5',legCur:'EUR'},{place:'a',time:'',leg:''}])]);
     W.derive();
     ok(!!W.legPass(I.T,0,0)&&!!W.legPass(I.T,0,1),'当天的地铁、步行加公交都在票里');
-    ok(!!W.legPass(I.T,1,0),'第二天的电车也在票里');ok(!W.legPass(I.T,1,1),'欧洲之星太远，不在票里');
+    ok(!!W.legPass(I.T,1,0),'第二天的电车也在票里');ok(!W.legPass(I.T,1,1),'欧洲之星是高铁，不在票里');
+    eq(W.legInfo(I.T.days[1],1).items.map(x=>x.mode),['hsr'],'选了火车、写着 Eurostar 的段按高铁算');
+    eq(['TGV 6611 到里昂','G1234 上海虹桥→北京南','RER B','S-Bahn S8','5th Ave 步行'].map(W.kwMode),['hsr','hsr','train','train','walk'],'高铁和市郊火车分开认');
+    eq([W.normMode('高铁'),W.normMode('TGV'),W.normMode('high-speed')],['hsr','hsr','hsr'],'导入的 mode 认得高铁');
     ok(!W.legPass(I.T,2,0),'票过期后的地铁照常算钱');
     eq(W.costSums(I.T.days).EUR,31.6+89+2.5,'合计只算票价，不重复算票内车费');
     eq(W.costByKind(I.T).transport.EUR,31.6+89+2.5,'票价归到交通');
