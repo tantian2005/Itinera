@@ -1792,7 +1792,7 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
    公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和火车（train，不含高铁）。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。高铁（hsr）从不算进交通票。攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false；modes 以外但能用票的段写 "pass":true。
    连住几晚的住处：每天开头和结尾都用同一个 hotel 的 id，desc 写"住 N 晚"，整段住宿的总价只写一次，写在入住那天到达住处的那一站。
 13. 交通安排都写进 leg，不要写进 notes。notes 只写起床、提醒等不在具体地点的事。
-   攻略里要吃但没写具体店名的早饭、午饭、晚饭（例如"附近吃午饭""找地方吃晚饭""早餐自理"），在 stops 里按时间顺序写成没有 place 的一站，例如 {"meal":"lunch","time":"12:00","end":"13:00","note":"卢浮宫附近"}。meal 只能是 breakfast、lunch、dinner；攻略写了大概在哪（"附近""车站旁"）或吃什么，就写进 note；没写时间就省略 time 和 end。它不放进 places；去下一个地点的交通仍写在它前面那个地点的 leg 里。
+   攻略里要吃但没写具体店名的早饭、午饭、晚饭（例如"附近吃午饭""找地方吃晚饭""早餐自理"），在 stops 里按时间顺序写成没有 place 的一站，例如 {"meal":"lunch","time":"12:00","end":"13:00","note":"卢浮宫附近"}。meal 只能是 breakfast、lunch、dinner；攻略写了大概在哪（"附近""车站旁"）或吃什么，就写进 note；没写时间就省略 time 和 end。它不放进 places；去下一个地点的交通仍写在它前面那个地点的 leg 里。在某个地点吃（比如转机时在机场吃、在景点里吃），就把它写在那个地点后面，时间写在那个地点的停留时间之内。
    在某一站要做的事、要注意的事写进这一站的 note；同一个地方在不同时间去，可以写不同的 note。
 14. 备选地点的 kind 写 backup，并把 id 放进 backups。
 15. 出发前要办的事（签证、买票、订餐厅、换汇、保险等）写进 todo，每项一句话。没有就省略。
@@ -1861,7 +1861,7 @@ Requirements:
    Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and train (not hsr). Rides on those days that the pass covers need no legCost: the app does not count them twice. High-speed trains (hsr) are never on a pass. When the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from; write "pass":true for a ride outside modes that the pass does cover.
    A stay of several nights: use the same hotel id at the start and end of each day, write "N nights" in desc, and write the price of the whole stay only once, on the stop where you arrive on the check-in day.
 13. All transport goes into leg, never into notes. notes is only for things without a place, such as wake-up time and reminders.
-   A breakfast, lunch or dinner the guide plans without naming a restaurant ("lunch nearby", "find somewhere for dinner") is a stop without a place, in time order in stops, for example {"meal":"lunch","time":"12:00","end":"13:00","note":"Near the Louvre"}. meal is breakfast, lunch or dinner; where or what the guide suggests ("nearby", "by the station") goes into note; leave out time and end when the guide gives none. It never goes into places, and the way to the next place stays in the leg of the place before it.
+   A breakfast, lunch or dinner the guide plans without naming a restaurant ("lunch nearby", "find somewhere for dinner") is a stop without a place, in time order in stops, for example {"meal":"lunch","time":"12:00","end":"13:00","note":"Near the Louvre"}. meal is breakfast, lunch or dinner; where or what the guide suggests ("nearby", "by the station") goes into note; leave out time and end when the guide gives none. It never goes into places, and the way to the next place stays in the leg of the place before it. A meal eaten at a place (at the airport during a layover, inside a museum) comes right after that place, with a time inside its stay.
    What to do or remember at a stop goes into that stop's note; the same place visited at different times can have different notes.
 14. Backup places have kind backup and their ids go into backups.
 15. Things to do before the trip (visas, tickets, restaurant bookings, money, insurance) go into todo, one short line each. Leave it out if there are none.
@@ -2923,16 +2923,9 @@ const fmtDur=m=>{const h=Math.floor(m/60),mi=m%60;return tr(`${h?h+' 小时':''}
 const numbered=p=>!!p&&p.kind!=='hotel'&&p.kind!=='transport';
 function seqNum(d,id){if(!numbered(T.places[id]))return '';const ids=[];d.stops.forEach(x=>{if(numbered(T.places[x.place])&&!ids.includes(x.place))ids.push(x.place);});const k=ids.indexOf(id);return k<0?'':String(k+1);}
 const nodeNum=(d,s)=>seqNum(d,s.place);
-function stopRow(d,di,s,i){
-  if(isMeal(s))return mealStopRow(d,di,s,i,false);
-  const p=T.places[s.place],nx=d.stops[nextReal(d,i)],q=nx&&T.places[nx.place];
-  const warn=flags.has(di+':'+i)&&!(T.ignore||[]).includes(`far:${di}:${s.place}`);
-  const pc=p.kind==='hotel'?'hotel':p.kind==='transport'?'transport':p.approx?'approx':'';
-  const sub=s.note||p.desc||p.nameLocal||'';
-  const prev=d.stops[i-1],pt=prev&&(prev.end||prev.time),raw=mins(s.time)!=null&&mins(pt)!=null?mins(s.time)-mins(pt):null;
-  const clash=raw!=null&&raw<0&&raw>-360&&!(T.ignore||[]).includes(`time:${di}:${s.place}:order`)?` class="clash" title="${tr('到达时间早于上一站的离开时间','Arrives before the previous stop is left')}"`:'';
-  const time=s.time?`<b${clash}>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:s.end?`<small>${tr('出发','Leave')}</small><b>${esc(s.end)}</b>`:'';
-  const stay=s.time&&s.end?dur(s.time,s.end):null;
+/* the way on from stop i to the next place, as chips */
+function legView(d,i,di=T.days.indexOf(d)){
+  const s=d.stops[i],nx=d.stops[nextReal(d,i)];
   let leg='';
   if(nx){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
@@ -2944,6 +2937,20 @@ function stopRow(d,di,s,i){
     const chips2=fee&&chips?chips.replace(/<\/span><\/span>$/,'</span>'+fee+'</span>'):chips;
     leg=`<div class="st-leg${long?' long':''}"><span></span><span class="st-rail"></span>${chips2?`<div class="leg-list">${chips2}</div>`:'<span></span>'}${legGo(d,i,info)}</div>`;
   }
+  return leg;
+}
+function stopRow(d,di,s,i){
+  if(isMeal(s))return mealStopRow(d,di,s,i,false);
+  const p=T.places[s.place],nx=d.stops[nextReal(d,i)],q=nx&&T.places[nx.place];
+  const warn=flags.has(di+':'+i)&&!(T.ignore||[]).includes(`far:${di}:${s.place}`);
+  const pc=p.kind==='hotel'?'hotel':p.kind==='transport'?'transport':p.approx?'approx':'';
+  const sub=s.note||p.desc||p.nameLocal||'';
+  const prev=d.stops[prevReal(d,i)],pt=prev&&(prev.end||prev.time),raw=mins(s.time)!=null&&mins(pt)!=null?mins(s.time)-mins(pt):null;
+  const clash=raw!=null&&raw<0&&raw>-360&&!(T.ignore||[]).includes(`time:${di}:${s.place}:order`)?` class="clash" title="${tr('到达时间早于上一站的离开时间','Arrives before the previous stop is left')}"`:'';
+  const time=s.time?`<b${clash}>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:s.end?`<small>${tr('出发','Leave')}</small><b>${esc(s.end)}</b>`:'';
+  const stay=s.time&&s.end?dur(s.time,s.end):null;
+  /* meals right after this stop come before the way on from it: eat here, then go */
+  const leg=isMeal(d.stops[i+1])?'':legView(d,i,di);
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${time||`<i class="tq-add">${ICON.clock}</i>`}</button><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span>${warn?`<span class="wb" title="${tr('可能放错了地点','Possibly the wrong place')}">!</span>`:''}</span>${sub?`<span class="st-sub${s.note?' has-note':''}"><span>${esc(sub)}</span></span>`:''}</button>${grip(p.name,i,d.stops.length)}</div>${leg}</li>`;
 }
 /* ---------- dates: a day's real date and weekday, closed days of a place ---------- */
@@ -3196,8 +3203,10 @@ function sortByTime(stops){
 }
 /* stops whose times run backwards within a day; a jump past midnight (late evening to early morning) is allowed */
 function timeProblems(d){
-  const out=[];let clock=null,shown=null;
+  const out=[];let clock=null,shown=null,arr=null,arrShown=null;
   (d&&d.stops||[]).forEach((s,i)=>{let a=mins(s.time),e=mins(s.end);
+    if(isMeal(s)){if(a!=null&&arr!=null&&a<arr&&arr-a<1440-6*60)out.push({i,kind:'order',prev:arrShown});return;}
+    if(a!=null){arr=a;arrShown=s.time;}else if(e!=null){arr=e;arrShown=s.end;}
     if(a!=null&&clock!=null){while(a<clock&&clock-a>=1440-6*60&&a+1440-clock<=6*60)a+=1440;if(a<clock){out.push({i,kind:'order',prev:shown});a=null;}}
     if(e!=null){const base=a!=null?a:clock;if(base!=null){while(e<base&&e+1440-base<=12*60)e+=1440;if(e<base){if(a!=null)out.push({i,kind:'end'});e=null;}}}
     const t=e!=null?e:a;if(t!=null){clock=t;shown=e!=null?s.end:s.time;}});
@@ -3264,7 +3273,7 @@ function mealStopRow(d,di,s,i,ed){
   const time=ed?`<span class="st-time ed">${timeField('time',tv(s.time),tr('开始','From'))}${timeField('end',tv(s.end),tr('结束','To'))}</span>`
     :`<button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${s.time?`<b>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:`<i class="tq-add">${ICON.clock}</i>`}</button>`;
   const ops=ed?`<span class="st-ops">${grip(nm,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span>`:grip(nm,i,d.stops.length);
-  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div></li>`;}
+  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${!ed&&prevReal(d,i)>=0&&!isMeal(d.stops[i+1])?legView(d,prevReal(d,i),di):''}</li>`;}
 const mealBtn=di=>ibtn(`data-meal-add="${di}" aria-haspopup="menu"`,DI.meal,tr('加一顿饭，地点待定','Add a meal, place to be decided'),'meal-add');
 function dayView(d,di){
   return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`+passRow(di)
@@ -3391,8 +3400,14 @@ function mealToStop(d,i,id){
 }
 /* a meal dragged to a new spot keeps its times only when they still fit between the stops around it */
 function mealFit(d,i){const s=d.stops[i];if(!isMeal(s)||mins(s.time)==null)return;
-  let lo=null,hi=null;for(let j=i-1;j>=0&&lo==null;j--)lo=mins(d.stops[j].end)??mins(d.stops[j].time);for(let j=i+1;j<d.stops.length&&hi==null;j++)hi=mins(d.stops[j].time)??mins(d.stops[j].end);
+  let lo=null,hi=null;for(let j=i-1;j>=0&&lo==null;j--)lo=mins(d.stops[j].time)??mins(d.stops[j].end);for(let j=i+1;j<d.stops.length&&hi==null;j++)hi=mins(d.stops[j].time)??mins(d.stops[j].end);
   const a=mins(s.time),e=mins(s.end)??a;if((lo!=null&&a<lo)||(hi!=null&&e>hi)){s.time='';delete s.end;delete s.ta;delete s.ea;}}
+/* a meal whose time was changed moves to where that time belongs: after the stop it is eaten at or after
+   (at the same time as an arrival, after that arrival), before the next stop */
+function mealResort(d,i){const s=d.stops[i];if(!isMeal(s)||mins(s.time)==null)return i;
+  let lo=null,hi=null;for(let j=i-1;j>=0&&lo==null;j--)lo=mins(d.stops[j].time)??mins(d.stops[j].end);for(let j=i+1;j<d.stops.length&&hi==null;j++)hi=mins(d.stops[j].time)??mins(d.stops[j].end);
+  const a=mins(s.time);if((lo==null||a>=lo)&&(hi==null||a<hi))return i;
+  d.stops.splice(i,1);const j=mealSlot(d.stops,s.meal,s.time,T.places);d.stops.splice(j,0,s);return j;}
 function reflowDay(d,slack){
   const S=d.stops;if(!S.some(s=>s.stay>0))return 0;
   const sl=slack??(T.slack??15);let n=0,out=null;
@@ -3402,7 +3417,7 @@ function reflowDay(d,slack){
       if(tm){const v=tm.fixed||hm(up5(out+tm.min+(tm.min?sl:0)));if(s.time!==v){s.time=v;n++;}s.ta=1;}}
     const a=mins(s.time);
     if(a!=null&&(s.ea||!s.end)&&(s.stay>0||(i<S.length-1&&(s.ta||S[i+1].ta||!S[i+1].time)))){const v=hm(up5(a+(s.stay||STAY[isMeal(s)?'meal':p.kind]||60)));if(s.end!==v){s.end=v;n++;}s.ea=1;}
-    out=mins(s.end)??(i===0?a:null);
+    {const o=mins(s.end)??(i===0?a:null);out=isMeal(s)&&out!=null?(o!=null?Math.max(out,o):out):o;}
   });
   return n;
 }
@@ -3414,6 +3429,8 @@ function autoTimes(d,slack){
   for(let i=0;i<S.length-1;i++){
     const s=S[i],nx=S[i+1],p=T.places[s.place]||{};
     let out=mins(s.end);
+    /* a meal inside the stay of the stop before it: the way on starts when that stop is left */
+    if(isMeal(s)){const h=S[prevReal(d,i)],ho=h&&mins(h.end);if(ho!=null&&(out==null||out<ho))out=ho;}
     if(out==null&&mins(s.time)!=null){out=mins(s.time)+(STAY[p.kind]||60);if(i>0||!s.time){s.end=hm(up5(out));s.ea=1;n++;out=mins(s.end);}}
     if(out==null)continue;
     const tm=travelMin(d,i);if(!tm||nx.time)continue;
@@ -4626,7 +4643,7 @@ function mealCard(anchor,di,k){
     M.querySelectorAll('input[type=time]').forEach(y=>{const w=S[y.dataset.q];y.value=mins(w)!=null?w:'';});});
   M.addEventListener('change',ev=>{const el=ev.target,f=el.dataset.q;if(!f)return;const S=T.days[di]&&T.days[di].stops[k];if(!isMeal(S))return;
     if(f==='note'){const v=el.value.trim();commit(()=>{if(v)S.note=v;else delete S.note;},null);return;}
-    const t=parseTimeInput(el.value);commit(()=>{if(t)S[f]=t;else delete S[f];manualTime(S,f);},null);});
+    const t=parseTimeInput(el.value);let j=k;commit(()=>{if(t)S[f]=t;else delete S[f];manualTime(S,f);if(f==='time')j=mealResort(T.days[di],k);},null);if(j!==k)k=j;});
   M.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.q==='note'){ev.preventDefault();ev.target.blur();closeMenu();}});
 }
 function timeQuick(anchor,di,i){
