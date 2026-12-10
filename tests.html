@@ -645,7 +645,8 @@ async function run(W){
     W.fetch=async u=>{seen.push(u);open++;most=Math.max(most,open);
       try{await new Promise(r=>setTimeout(r,30));
         if(/photon/.test(u)){if(slowPh)throw Object.assign(new Error('timed out'),{name:'TimeoutError'});return new Response(JSON.stringify({features:[feat('远',5),feat('近',.3)]}));}
-        if(/wikidata/.test(u))return new Response(JSON.stringify(/%E5%9C%A3%E5%BF%83/.test(u)?{query:{pages:{1:{title:'Q28785',index:1,coordinates:[{lat:c.lat+.02,lon:c.lng}],entityterms:{label:['圣心堂'],description:['巴黎的天主教堂']}}}}}:{}));
+        if(/wbgetentities/.test(u))return new Response(JSON.stringify({entities:{Q28785:{labels:{'zh-cn':{value:'圣心堂'},en:{value:'Sacré-Cœur'}},descriptions:{'zh-cn':{value:'巴黎的天主教堂'}}}}}));
+        if(/wikidata/.test(u))return new Response(JSON.stringify(/%E5%9C%A3%E5%BF%83/.test(u)?{query:{pages:{1:{title:'Q28785',index:1,coordinates:[{lat:c.lat+.02,lon:c.lng}]}}}}:{}));
         if(/%E5%9C%A3%E5%BF%83/.test(u))return new Response('[]');
         const body=/bounded=1/.test(u)?(/inside/.test(u)?[nom('里',.001)]:[]):[nom('卢浮宫',.3)];
         return new Response(JSON.stringify(body));}finally{open--;}};
@@ -660,7 +661,7 @@ async function run(W){
       ok(seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内没有就扩大搜索',seen.join(' '));
       eq(r2.items.map(x=>x.name).slice(0,1),['卢浮宫'],'Photon 太慢也能用 Nominatim 的结果（中文名）');
       seen.length=0;const r3=await W.searchPlaces('圣心大教堂'+tag);
-      eq(r3.items.map(x=>x.name),['圣心堂'],'OSM 没有中文名的地方从 Wikidata 找到');
+      eq(r3.items.map(x=>[x.name,x.en]),[['圣心堂','Sacré-Cœur']],'OSM 没有中文名的地方从 Wikidata 找到');
       ok(seen.some(u=>/wikidata/.test(u)&&/nearcoord/.test(u)),'Wikidata 也先搜地图附近',seen.join(' '));
       seen.length=0;await W.searchPlaces('Wikidata only for non-Latin '+tag);ok(!seen.some(u=>/wikidata/.test(u)),'拉丁字母的搜索不问 Wikidata');
     }finally{W.fetch=keep;}}

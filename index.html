@@ -4109,11 +4109,17 @@ const CAT_ZH={'餐厅':'restaurant','饭店':'restaurant','餐馆':'restaurant',
 const catOf=q=>CAT_ZH[String(q).trim().replace(/(附近|周边|在哪|哪里)$/,'')];
 /* Wikidata knows the Chinese (and Japanese, Korean…) names and aliases of landmarks that OpenStreetMap has only in the
    local language: 圣心大教堂 → Sacré-Cœur. One request finds them near the map (or anywhere), with coordinates. */
-function wikiSearch(q,c,radKm){
-  const L=lang==='en'?'en':'zh-cn',near=radKm?` nearcoord:${Math.round(Math.min(radKm,2000))}km,${c.lat.toFixed(4)},${c.lng.toFixed(4)}`:'';
-  return cachedJson(`https://www.wikidata.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates|entityterms&wbetlanguage=${L}&wbetterms=label|description`,4000)
-    .then(j=>Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index).filter(p=>p.coordinates&&p.coordinates[0]&&p.entityterms&&p.entityterms.label)
-      .map(p=>({name:p.entityterms.label[0],addr:(p.entityterms.description||[''])[0],lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wd:p.title})));
+async function wikiSearch(q,c,radKm){
+  const near=radKm?` nearcoord:${Math.round(Math.min(radKm,2000))}km,${c.lat.toFixed(4)},${c.lng.toFixed(4)}`:'';
+  const j=await cachedJson(`https://www.wikidata.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates`,4000);
+  const pages=Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index).filter(p=>p.coordinates&&p.coordinates[0]);
+  if(!pages.length)return [];
+  /* names in simplified Chinese and English, falling back (and converting) from other Chinese variants */
+  const L=lang==='en'?'en':'zh-cn';
+  const e=(await cachedJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&ids=${pages.map(p=>p.title).join('|')}&props=labels|descriptions&languages=zh-cn|en&languagefallback=1`,4000)).entities||{};
+  const lb=(x,k)=>x&&x[k]&&x[k].value||'';
+  return pages.map(p=>{const x=e[p.title]||{},zh=lb(x.labels,'zh-cn'),en=lb(x.labels,'en');
+    return {name:lang==='en'?en||zh:zh||en,en,zh,addr:lb(x.descriptions,L),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wd:p.title};}).filter(x=>x.name);
 }
 /* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches what the map shows, then around it
    with nearer places favoured. Photon runs at the same time for half-typed names, and Wikidata for names not in
