@@ -1446,6 +1446,7 @@ button.st-time:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .ps-m:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
 @media (pointer:coarse){.ps-m{min-height:44px}.ps-name{font-size:16px;padding:11px 10px}}
 @media (max-width:820px){.ps-name{font-size:16px}}
+.tq-f[hidden]{display:none}
 .ps-rides{margin:0;font-size:12.5px;color:var(--muted)}
 .ps-foot{display:flex;gap:6px}
 .menu .ps-foot button{flex:1;justify-content:center;text-align:center}
@@ -1891,7 +1892,7 @@ li.stop.loc>.st-row,.bkw.loc{animation:locBg 1.6s var(--ease-out);border-radius:
 3. places 是地点表，id 用简短的英文。同一个地方只建一次，days 里用 id 引用。name 写中文名；nameLocal 写当地语言的名称，nameEn 写英文名称，和 name 一样或不知道就省略。link 写官网，没有就省略。
 4. kind 只能是 sight（景点、购物）、food（有具体店名的餐厅）、hotel（住处）、transport（车站、机场、码头）、backup（备选）。
 5. 每个地点都必须有 lat、lng，用十进制数字。攻略里一般没有坐标，请按你对这个地点的了解填写，尽量对准具体的建筑或入口；拿不准就填大概的位置并写 approx:true。不要留空，不要写 0、null 或文字。中国大陆的地点也用 WGS-84（GPS）坐标，不要用高德、百度等国内地图的 GCJ-02 或 BD-09 坐标。
-6. desc 只写地点本身的一句介绍。facts 是 [标签, 内容] 的列表，开放时间、闭馆日、要预约分别写成 ["开放","09:00–18:00"]、["闭馆","周二"]、["预约","需在官网预约"]，App 会用它们检查行程有没有排在闭馆日或开放时间外，并把要预约的地方列进待办。门票价格等其他信息也可以写进 facts。
+6. desc 只写地点本身的一句介绍。车站、机场、码头等交通地点，攻略里没有介绍就留空，不要自己编。facts 是 [标签, 内容] 的列表，开放时间、闭馆日、要预约分别写成 ["开放","09:00–18:00"]、["闭馆","周二"]、["预约","需在官网预约"]，App 会用它们检查行程有没有排在闭馆日或开放时间外，并把要预约的地方列进待办。门票价格等其他信息也可以写进 facts。
 7. 每天写 date（"5.1" 这样的 月.日）、weekday（"周六"）和一个简短的 title，例如"七姊妹崖徒步"。攻略只写了"第 1 天"而没有日期时，date 和 weekday 留空 ""。攻略有几天就写几天，不要合并、跳过或自己加天。
 8. 每天的 stops 按时间顺序，写出这一天实际去的每个地方：
    - 每天从出发的地方开始（通常是住处），到结束的地方为止（通常是住处，最后一天是离开的机场或车站）。
@@ -1904,7 +1905,7 @@ li.stop.loc>.st-row,.bkw.loc{animation:locBg 1.6s var(--ease-out);border-radius:
 10. leg 写在出发的那一站，说明怎么去下一站。多段交通用"；"分开。只有攻略给了时间的那段才以时间段开头，例如"08:05–09:13 Thameslink 到 Brighton；09:21–10:21 12X 巴士到 Seven Sisters"；没给时间就只写交通，例如"地铁 4 号线"。火车、航班、轮渡有车次或航班号时，写上车次或航班号和时刻表上的出发、到达时间，例如"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯"、"07:50–10:55 MU5101 上海虹桥→北京首都"：App 把 leg 里的时间段当作固定班次，下一站的到达时间就用它。同一段交通只写一次。
 11. mode 写去下一站的主要交通方式，只能是 walk、bike、subway、bus、tram、train、hsr、car、boat、flight 之一。train 是市郊和普通火车（RER、S-Bahn、地区火车），hsr 是高铁、动车和城际快车（TGV、ICE、欧洲之星、新干线等）。
 12. 费用和预订写在这一站：cost 是数字（不带币种符号），cur 是币种代码，ref 是预订号、确认号或票号。门票写在景点那一站，住宿写在入住那一站。车票、机票、船票、打车和租车这类途中的费用写在出发那一站的 legCost（数字）和 legCur（币种代码），车票、航班的订单号写在这一站的 ref。费用用攻略里写的币种，不同国家各用当地币种，不要自己换算：App 会把合计换算成用户选的币种。攻略没写就省略。
-   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和火车（train，不含高铁）。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。高铁（hsr）从不算进交通票。攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false；modes 以外但能用票的段写 "pass":true。
+   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（一日票省略）；按小时算的票（24、48、72 小时）不写 days，写 "hours":24，攻略写了从几点开始用就写 "start":"10:00"，没写就省略（App 从当天第一次能用票的乘车算起）。坐飞机离开后票就不再用于之后的交通。modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和火车（train，不含高铁）。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。高铁（hsr）从不算进交通票。攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false；modes 以外但能用票的段写 "pass":true。
    连住几晚的住处：每天开头和结尾都用同一个 hotel 的 id，desc 写"住 N 晚"，整段住宿的总价只写一次，写在入住那天到达住处的那一站。
 13. 交通安排都写进 leg，不要写进 notes。notes 只写起床、提醒等不在具体地点的事。
    攻略里要吃但没写具体店名的早饭、午饭、晚饭（例如"附近吃午饭""找地方吃晚饭""早餐自理"），在 stops 里按时间顺序写成没有 place 的一站，例如 {"meal":"lunch","time":"12:00","end":"13:00","note":"卢浮宫附近"}。meal 只能是 breakfast、lunch、dinner；攻略写了大概在哪（"附近""车站旁"）或吃什么，就写进 note；没写时间就省略 time 和 end。它不放进 places；去下一个地点的交通仍写在它前面那个地点的 leg 里。在某个地点吃（比如转机时在机场吃、在景点里吃），就把它写在那个地点后面，时间写在那个地点的停留时间之内。
@@ -1960,7 +1961,7 @@ Requirements:
 3. places is the list of places with short English ids. Create each place once and refer to it by id in days. name is the English name; nameLocal is the name in the local language and nameZh the Chinese name. Leave them out when they are the same as name or unknown. link is the official website; leave it out if there is none.
 4. kind must be sight (sights, shopping), food (a named restaurant or cafe), hotel (where you sleep), transport (stations, airports, piers) or backup (alternatives).
 5. Every place must have lat and lng as decimal numbers. Guides rarely give coordinates, so fill them in from what you know about the place, as close to the building or entrance as you can. If you are not sure, give an approximate position and set approx:true. Never leave them empty, and never write 0, null or text. Places in mainland China also use WGS-84 (GPS) coordinates, not the GCJ-02 or BD-09 coordinates of Chinese map services.
-6. desc is one line about the place itself. facts is a list of [label, value] pairs. Write opening hours, closed days and booking as ["Hours","09:00–18:00"], ["Closed","Tuesdays"] and ["Booking","Book online"]: the app uses them to warn when a visit falls on a closed day or outside the hours, and to list places to book. Ticket prices and other details can go in facts too.
+6. desc is one line about the place itself. For stations, airports, piers and other transport places, leave desc empty unless the guide describes them; don't make one up. facts is a list of [label, value] pairs. Write opening hours, closed days and booking as ["Hours","09:00–18:00"], ["Closed","Tuesdays"] and ["Booking","Book online"]: the app uses them to warn when a visit falls on a closed day or outside the hours, and to list places to book. Ticket prices and other details can go in facts too.
 7. Give every day a date (month.day, such as "5.1"), a weekday ("Sat") and a short title, such as "Seven Sisters hike". If the guide only says "Day 1" and gives no dates, leave date and weekday as "". Write as many days as the guide has: do not merge, skip or add days.
 8. Each day's stops are in time order and list every place actually visited that day:
    - Start where the day starts (usually the hotel) and end where it ends (usually the hotel; on the last day, the airport or station you leave from).
@@ -1973,7 +1974,7 @@ Requirements:
 10. leg belongs to the stop you leave from and describes how to get to the next stop. Separate several legs with ";". Start a leg with its time period only when the guide gives the time, for example "08:05–09:13 Thameslink to Brighton; 09:21–10:21 bus 12X to Seven Sisters"; otherwise write just the transport, such as "Metro line 4". For a train, flight or ferry with a number, write the number and the timetabled departure and arrival, for example "14:31–15:57 Eurostar 9031 to London St Pancras" or "07:50–10:55 BA 304 London Heathrow → Paris CDG": the app treats a time period in leg as a fixed timetable and uses it for the arrival at the next stop. Write each leg only once.
 11. mode is the main way to the next stop: one of walk, bike, subway, bus, tram, train, hsr, car, boat, flight. train is a suburban or regional train (RER, S-Bahn, regional services); hsr is a high-speed or intercity train (TGV, ICE, Eurostar, Shinkansen and the like).
 12. Costs and bookings go on the stop: cost is a number (no currency sign), cur the currency code, and ref the booking, confirmation or ticket number. Tickets go on the sight's stop and a hotel on the stop where you check in. Fares on the way (train, flight, ferry, taxi, car hire) go in legCost (a number) and legCur (currency code) on the stop you leave from, with the train or flight booking number in that stop's ref. Keep each price in the currency the guide gives, each country in its own currency, and do not convert: the app converts the totals into the currency the user picks. Leave them out if the guide does not give them.
-   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and train (not hsr). Rides on those days that the pass covers need no legCost: the app does not count them twice. High-speed trains (hsr) are never on a pass. When the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from; write "pass":true for a ride outside modes that the pass does cover.
+   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (leave it out for a day pass); a pass counted in hours (24, 48, 72 hours) has no days but "hours":24, plus "start":"10:00" when the guide says when it starts (without it the app starts it at the first ride it can take that day). Once a flight leaves, the pass no longer covers later rides. modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and train (not hsr). Rides on those days that the pass covers need no legCost: the app does not count them twice. High-speed trains (hsr) are never on a pass. When the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from; write "pass":true for a ride outside modes that the pass does cover.
    A stay of several nights: use the same hotel id at the start and end of each day, write "N nights" in desc, and write the price of the whole stay only once, on the stop where you arrive on the check-in day.
 13. All transport goes into leg, never into notes. notes is only for things without a place, such as wake-up time and reminders.
    A breakfast, lunch or dinner the guide plans without naming a restaurant ("lunch nearby", "find somewhere for dinner") is a stop without a place, in time order in stops, for example {"meal":"lunch","time":"12:00","end":"13:00","note":"Near the Louvre"}. meal is breakfast, lunch or dinner; where or what the guide suggests ("nearby", "by the station") goes into note; leave out time and end when the guide gives none. It never goes into places, and the way to the next place stays in the leg of the place before it. A meal eaten at a place (at the airport during a layover, inside a museum) comes right after that place, with a time inside its stay.
@@ -2439,11 +2440,12 @@ function normalize(raw){
 function normPasses(v){if(v&&typeof v==='object'&&!Array.isArray(v))v=[v];if(!Array.isArray(v))return [];
   return v.map(x=>{if(typeof x==='string')x={name:x};if(!x||typeof x!=='object')return null;
     const o={},nm=str(x.name??x.title),c=parseFloat(String(x.cost??x.price??'').replace(/[^\d.]/g,'')),cur=str(x.cur??x.currency).toUpperCase();
-    let n=Math.round(+(x.days??x.duration));if(!(n>0)){const h=+x.hours;n=h>0?Math.ceil(h/24):1;}
+    let n=Math.round(+(x.days??x.duration)),h=Math.round(+(x.hours??x.hrs));if(!(h>0)){const m=String(x.validity??x.duration??x.name??'').match(/(\d+)\s*(?:h\b|hours?|小时)/i);h=m?+m[1]:0;}if(!(h>0&&h<=744))h=0;if(!(n>0))n=1;
+    const st=normTime(x.start??x.from??'');
     const ms=(Array.isArray(x.modes)?x.modes:typeof x.modes==='string'?x.modes.split(/[,，\s]+/):[]).map(normMode).filter(m=>PASS_MODES.includes(m));
-    if(nm)o.name=nm;if(c>0){o.cost=String(c);if(/^[A-Z]{3}$/.test(cur))o.cur=cur;}if(n>1)o.days=Math.min(31,n);if(ms.length)o.modes=[...new Set(ms)];
+    if(nm)o.name=nm;if(c>0){o.cost=String(c);if(/^[A-Z]{3}$/.test(cur))o.cur=cur;}if(h){o.hours=h;if(mins(st)!=null)o.start=st;}else if(n>1)o.days=Math.min(31,n);if(ms.length)o.modes=[...new Set(ms)];
     return o;}).filter(Boolean);}
-function exportPasses(d,t){return d.passes.map(p=>{const o={};if(p.name)o.name=p.name;if(p.cost){o.cost=p.cost;o.cur=p.cur||t.cur||'';}if(passSpan(p)>1)o.days=passSpan(p);if(Array.isArray(p.modes)&&p.modes.length)o.modes=[...p.modes];return o;});}
+function exportPasses(d,t){return d.passes.map(p=>{const o={};if(p.name)o.name=p.name;if(p.cost){o.cost=p.cost;o.cur=p.cur||t.cur||'';}if(passHours(p)){o.hours=passHours(p);if(mins(p.start)!=null)o.start=p.start;}else if(passSpan(p)>1)o.days=passSpan(p);if(Array.isArray(p.modes)&&p.modes.length)o.modes=[...p.modes];return o;});}
 function exportObj(t){const o=exportCore(t);t.days.forEach((d,i)=>{const od=o.days[i];if(!od)return;if(Array.isArray(d.passes)&&d.passes.length)od.passes=exportPasses(d,t);
   d.stops.forEach((s,k)=>{if((s.pass===1||s.pass===0)&&od.stops[k])od.stops[k].pass=s.pass===1;});});return o;}
 function exportCore(t){
@@ -3082,10 +3084,11 @@ const MODE_ICON={
   bike:'<svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-7h5.5l3.5 7M9.5 9l3 7H5.5M13.5 5.5H16"/></svg>',
   tram:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 2.5h8M12 2.5V6"/><rect x="6" y="6" width="12" height="11" rx="2.5"/><path d="M6 11.5h12M9.5 14.5h.01M14.5 14.5h.01M9 21l1.5-4M15 21l-1.5-4"/></svg>',
 };
-/* "vehicle": what the speed says when the plan names no means of transport; drawn as a car */
-MODE_ICON.motor=MODE_ICON.car;
+/* worked out from the speed when the plan names no means of transport: could be a car, a bus or a train,
+   so it is drawn as a plain arrow to the next stop and gets no name */
+MODE_ICON.motor=MODE_ICON.route;
 const MODE_KEYS=['walk','bike','subway','bus','tram','train','hsr','car','boat','flight'];
-const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),hsr:tr('高铁','High-speed'),car:tr('汽车','Car'),motor:tr('机动车','Vehicle'),boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
+const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),hsr:tr('高铁','High-speed'),car:tr('汽车','Car'),motor:'',boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
 function kwMode(text){
   /* the word that comes first wins: "walk to the bus stop" is a walk */
   let best=null,at=Infinity;
@@ -3135,7 +3138,7 @@ const ICON_GO='<svg class="ico" viewBox="0 0 24 24"><path d="M5 19v-3a5 5 0 0 1 
 function legGo(d,i,info){
   const s=d.stops[i],nx=d.stops[nextReal(d,i)],p=nx&&T.places[s.place],q=nx&&T.places[nx.place];
   if(!p||!q||info.dk<.05||info.items.some(x=>x.mode==='flight'))return '';
-  const m=(info.items[0]||{}).mode||'route',g=m==='walk'||(m==='route'&&info.dk<1.5)?'walking':m==='bike'?'bicycling':m==='car'||m==='motor'?'driving':'transit';
+  const m=(info.items[0]||{}).mode||'route',g=m==='walk'||(m==='route'&&info.dk<1.5)?'walking':m==='bike'?'bicycling':m==='car'?'driving':'transit';
   let u;
   if(inMainland(p.lat,p.lng)&&inMainland(q.lat,q.lng))
     u=`https://uri.amap.com/navigation?from=${p.lng},${p.lat},${encodeURIComponent(p.name)}&to=${q.lng},${q.lat},${encodeURIComponent(q.name)}&mode=${{walking:'walk',bicycling:'ride',driving:'car',transit:'bus'}[g]}&coordinate=wgs84&callnative=1`;
@@ -3315,12 +3318,28 @@ async function loadFx(){if(fxBusy||(fxRates&&Date.now()-(fxRates._t||0)<12*3600e
    A ride on those days by one of its modes is on the pass: its own fare is not counted again. */
 const PASS_MODES=['subway','bus','tram','train','boat'],PASS_DEF=['subway','bus','tram','train'];
 const passModes=p=>{const m=Array.isArray(p&&p.modes)?p.modes.filter(x=>PASS_MODES.includes(x)):[];return m.length?m:PASS_DEF;};
-const passSpan=p=>Math.max(1,Math.min(31,Math.round(+(p&&p.days))||1));
-const passName=p=>p.name||(passSpan(p)>1?tr(`${passSpan(p)} 日票`,`${passSpan(p)}-day pass`):tr('一日票','Day pass'));
+/* a pass counted in hours (24, 48, 72 h) runs from its start time; without one, from the first ride it can take that day */
+const passHours=p=>{const h=Math.round(+(p&&p.hours));return h>0&&h<=24*31?h:0;};
+const passSpan=p=>passHours(p)?Math.max(1,Math.ceil(passHours(p)/24)):Math.max(1,Math.min(31,Math.round(+(p&&p.days))||1));
+const passName=p=>p.name||(passHours(p)?tr(`${passHours(p)} 小时票`,`${passHours(p)}-hour pass`):passSpan(p)>1?tr(`${passSpan(p)} 日票`,`${passSpan(p)}-day pass`):tr('一日票','Day pass'));
+/* when a ride leaves: the stop's leave time, else its arrival */
+const rideAt=s=>mins(s.end)??mins(s.time);
+/* minutes after midnight of day a when an hour pass starts, or null when nothing on that day says */
+function passStart(t,a,p){const v=mins(p.start);if(v!=null)return v;const d=t.days[a];if(!d)return null;const ok=passModes(p);
+  for(let i=0;i<d.stops.length;i++){const s=d.stops[i];if(isMeal(s)||nextReal(d,i)<0)continue;const m=rideModes(t,d,i);if(m.length&&m.every(y=>ok.includes(y))){const x=rideAt(s);if(x!=null)return x;}}return null;}
+/* how many days an hour pass reaches into: 24 h from 10:00 runs into the next morning */
+function passDaysAt(t,a,p){const h=passHours(p);if(!h)return passSpan(p);const st=passStart(t,a,p)??0;return Math.floor((st+h*60-1)/1440)+1;}
+/* the pass still holds for the ride from stop i of day di: inside its hours, and no flight since it was first used */
+function passLive(t,x,di,i){const p=x.p,h=passHours(p);
+  if(h){const st=passStart(t,x.a,p),at=rideAt(t.days[di].stops[i]);if(st!=null&&at!=null){const v=(di-x.a)*1440+at;if(v<st||v>=st+h*60)return false;}}
+  let used=false;const ok=passModes(p);
+  for(let k=x.a;k<=di;k++){const d=t.days[k];for(let j=0;j<(k===di?i:d.stops.length);j++){if(isMeal(d.stops[j])||nextReal(d,j)<0)continue;const m=rideModes(t,d,j);
+    if(m.includes('flight')){if(used)return false;continue;}if(m.length&&m.every(y=>ok.includes(y)))used=true;}}
+  return true;}
 const passCur=p=>p.cur||(T&&T.cur)||defCur();
 /* the passes in force on day di of trip t: {p, a (the day it starts), j (its place there), k (which of its days)} */
 function passesOn(t,di){const out=[];if(!t||!(di>=0))return out;
-  for(let a=Math.max(0,di-30);a<=di;a++){const d=t.days[a];(d&&Array.isArray(d.passes)?d.passes:[]).forEach((p,j)=>{if(di-a<passSpan(p))out.push({p,a,j,k:di-a});});}return out;}
+  for(let a=Math.max(0,di-30);a<=di;a++){const d=t.days[a];(d&&Array.isArray(d.passes)?d.passes:[]).forEach((p,j)=>{if(di-a<passDaysAt(t,a,p))out.push({p,a,j,k:di-a,n:passDaysAt(t,a,p)});});}return out;}
 /* the modes a ride uses: walking or cycling between them changes nothing */
 function rideModes(t,d,i){const s=d.stops[i],info=t===T?legInfo(d,i):null;
   const m=info?info.items.map(x=>x.mode):legParts(s.leg).map(x=>chooseMode(x,{forced:s.mode,single:false,dk:0,min:null})).concat(s.leg?[]:[s.mode||'']);
@@ -3329,9 +3348,9 @@ function rideModes(t,d,i){const s=d.stops[i],info=t===T?legInfo(d,i):null;
    Automatically: every vehicle of the ride is one the pass takes. Trains (RER, S-Bahn, regional) can be on a pass;
    high-speed and intercity trains (hsr) never are. A ride marked by hand (s.pass 1 or 0) wins. */
 function legPassAuto(t,di,i){const d=t.days[di],ps=passesOn(t,di);if(!ps.length)return null;
-  const m=rideModes(t,d,i);if(!m.length||m.includes('flight'))return null;return ps.find(x=>{const ok=passModes(x.p);return m.every(y=>ok.includes(y));})||null;}
+  const m=rideModes(t,d,i);if(!m.length||m.includes('flight'))return null;return ps.find(x=>{const ok=passModes(x.p);return m.every(y=>ok.includes(y))&&passLive(t,x,di,i);})||null;}
 function legPass(t,di,i){const d=t&&t.days[di];if(!d||!d.stops[i]||isMeal(d.stops[i])||nextReal(d,i)<0)return null;const s=d.stops[i];
-  if(s.pass===0)return null;if(s.pass===1)return passesOn(t,di)[0]||null;return legPassAuto(t,di,i);}
+  if(s.pass===0)return null;if(s.pass===1){const ps=passesOn(t,di);return ps.find(x=>passLive(t,x,di,i))||ps[0]||null;}return legPassAuto(t,di,i);}
 /* tap the ticket or coin beside a fare on a pass day: in the pass or not, against what the app worked out */
 function togglePass(di,i){const S=T.days[di]&&T.days[di].stops[i];if(!S)return;const on=!legPass(T,di,i);
   commit(()=>{delete S.pass;if(!!legPassAuto(T,di,i)!==on)S.pass=on?1:0;},on?tr('这段算进交通票','This ride is on the pass'):tr('这段单独买票','This ride is paid separately'));}
@@ -5076,21 +5095,27 @@ function openMenu(anchor,html,onPick,left,cls){
 }
 /* the passes in force on a day, as small pills under its header: the price on the day it starts, 2/3 on the days after */
 function passRow(di,ed){const ps=passesOn(T,di);if(!ps.length&&!ed)return '';
-  return `<div class="passes">${ps.map(x=>{const n=passSpan(x.p),v=parseFloat(x.p.cost),price=!x.k&&v>0?money({[passCur(x.p)]:v}):'';
+  return `<div class="passes">${ps.map(x=>{const n=x.n,v=parseFloat(x.p.cost),price=!x.k&&v>0?money({[passCur(x.p)]:v}):'';
     return `<button type="button" class="pass" data-pass="${x.a}:${x.j}" aria-haspopup="dialog" title="${tr('交通票','Transit pass')}">${DI.ticket}<b>${esc(passName(x.p))}</b>${n>1?`<span>${x.k+1}/${n}</span>`:''}${price?`<span>${esc(price)}</span>`:''}</button>`;}).join('')}${ed?`<button type="button" class="pass add" data-add-pass="${di}" aria-haspopup="dialog" title="${tr('一日票、多日票、周票','Day, multi-day or weekly pass')}">${DI.add}${tr('交通票','Transit pass')}</button>`:''}</div>`;}
 /* rides on the pass and what they would cost one by one, for the editor */
 function passRides(a,j){const p=T.days[a]&&T.days[a].passes&&T.days[a].passes[j];let n=0;const o={};if(!p)return {n,o};
-  for(let di=a;di<Math.min(T.days.length,a+passSpan(p));di++){const d=T.days[di];d.stops.forEach((s,i)=>{const x=legPass(T,di,i);if(x&&x.p===p){n++;const w=parseFloat(s.legCost);if(w>0){const c=s.legCur||stopCur(s);o[c]=(o[c]||0)+w;}}});}
+  for(let di=a;di<Math.min(T.days.length,a+passDaysAt(T,a,p));di++){const d=T.days[di];d.stops.forEach((s,i)=>{const x=legPass(T,di,i);if(x&&x.p===p){n++;const w=parseFloat(s.legCost);if(w>0){const c=s.legCur||stopCur(s);o[c]=(o[c]||0)+w;}}});}
   return {n,o};}
 function passEdit(anchor,a,j){
   const P=()=>T.days[a]&&T.days[a].passes&&T.days[a].passes[j],p=P();if(!p)return;
   if(readOnly){toast(tr('这是别人分享的行程，先存到我的行程再修改','This trip was shared with you. Save it to My trips to edit it.'),null,null,'off');return;}
-  const n=passSpan(p),ms=passModes(p),cur=passCur(p),loc=stopCur(T.days[a].stops[0]||{});
-  const rides=()=>{const r=passRides(a,j);return r.n?tr(`含 ${r.n} 段`,`${r.n} ride${r.n>1?'s':''}`)+(money(r.o)?tr(`，单买 ${money(r.o)}`,`, ${money(r.o)} one by one`):''):tr('这几天没有可用的交通','No rides it covers yet');};
+  const n=passSpan(p),hh=passHours(p),ms=passModes(p),cur=passCur(p),loc=stopCur(T.days[a].stops[0]||{});
+  const VAL=[...Array.from({length:14},(_,k)=>'d'+(k+1))];VAL.splice(1,0,'h24');VAL.splice(3,0,'h48');VAL.splice(5,0,'h72');
+  const vsel=hh?'h'+hh:'d'+n,vName=v=>v[0]==='h'?tr(`${v.slice(1)} 小时`,`${v.slice(1)} hours`):tr(`${v.slice(1)} 天`,`${v.slice(1)} day${v.slice(1)>1?'s':''}`);
+  if(!VAL.includes(vsel))VAL.push(vsel);
+  const fmtAt=v=>{const k=Math.floor(v/1440),m=v%1440,hm=`${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`,d=T.days[a+k];return k?`${d&&d.date?d.date:tr(`第${a+k+1}天`,`Day ${a+k+1}`)} ${hm}`:hm;};
+  const win=()=>{const S=P(),h=S&&passHours(S);if(!h)return '';const st=passStart(T,a,S);return st==null?'':`${fmtAt(st)}–${fmtAt(st+h*60)} · `;};
+  const rides=()=>{const r=passRides(a,j);return win()+(r.n?tr(`含 ${r.n} 段`,`${r.n} ride${r.n>1?'s':''}`)+(money(r.o)?tr(`，单买 ${money(r.o)}`,`, ${money(r.o)} one by one`):''):tr('这几天没有可用的交通','No rides it covers yet'));};
   openMenu(anchor,`<div class="mh">${tr('交通票','Transit pass')}</div><div class="tq-card ps-card">
-    <input class="ps-name" data-p="name" value="${esc(p.name||'')}" placeholder="${esc(passName({days:n}))}" aria-label="${tr('名称','Name')}" enterkeyhint="done">
+    <input class="ps-name" data-p="name" value="${esc(p.name||'')}" placeholder="${esc(passName(hh?{hours:hh}:{days:n}))}" aria-label="${tr('名称','Name')}" enterkeyhint="done">
     <label class="tq-f"><span>${tr('价格','Price')}</span><span class="ps-price"><input data-p="cost" inputmode="decimal" value="${esc(p.cost??'')}" placeholder="0" aria-label="${tr('价格','Price')}"><select data-p="cur" aria-label="${tr('币种','Currency')}">${curOpts(cur,loc||cur)}</select></span></label>
-    <label class="tq-f"><span>${tr('天数','Days')}</span><select data-p="days">${Array.from({length:14},(_,k)=>k+1).map(k=>`<option value="${k}" ${k===n?'selected':''}>${tr(`${k} 天`,`${k} day${k>1?'s':''}`)}</option>`).join('')}</select></label>
+    <label class="tq-f"><span>${tr('有效期','Valid for')}</span><select data-p="days">${VAL.map(v=>`<option value="${v}" ${v===vsel?'selected':''}>${vName(v)}</option>`).join('')}</select></label>
+    <label class="tq-f ps-start" ${hh?'':'hidden'}><span>${tr('开始','Starts')}</span><input type="time" data-p="start" value="${mins(p.start)!=null?p.start:''}" aria-label="${tr('开始时间，不填就从第一次乘车算','Start time; empty means from the first ride')}" title="${tr('不填就从第一次乘车算','Empty: from the first ride')}"></label>
     <div class="ps-modes" role="group" aria-label="${tr('可用于','Covers')}">${PASS_MODES.map(m=>`<label class="ps-m" title="${modeName(m)}"><input type="checkbox" data-p="mode" value="${m}" ${ms.includes(m)?'checked':''}>${MODE_ICON[m]}<span>${modeName(m)}</span></label>`).join('')}</div>
     <p class="ps-rides">${esc(rides())}</p></div>
     <div class="ps-foot"><button type="button" data-m="del" class="danger">${tr('删除','Delete')}</button><button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button></div>`,
@@ -5101,7 +5126,9 @@ function passEdit(anchor,a,j){
     if(k==='name'){const v=el.value.trim();if(v===(S.name||''))return;commit(()=>{if(v)S.name=v;else delete S.name;},null);}
     else if(k==='cost'){let v=el.value.replace(/[,，\s]/g,'');v=v&&parseFloat(v)>0?String(parseFloat(v)):'';if(v===(S.cost||''))return;el.value=v;commit(()=>{if(v){S.cost=v;if(!S.cur)S.cur=M.querySelector('[data-p=cur]').value;}else delete S.cost;},null);}
     else if(k==='cur')commit(()=>{S.cur=el.value;},null);
-    else if(k==='days'){const v=+el.value;commit(()=>{if(v>1)S.days=v;else delete S.days;},null);const nm=M.querySelector('.ps-name');if(nm)nm.placeholder=passName({days:v});}
+    else if(k==='days'){const v=el.value,num=+v.slice(1),isH=v[0]==='h';commit(()=>{delete S.days;delete S.hours;if(isH)S.hours=num;else{delete S.start;if(num>1)S.days=num;}},null);
+      const nm=M.querySelector('.ps-name');if(nm)nm.placeholder=passName(isH?{hours:num}:{days:num});const sf=M.querySelector('.ps-start');if(sf){sf.hidden=!isH;if(!isH)sf.querySelector('input').value='';}}
+    else if(k==='start'){const v=parseTimeInput(el.value);commit(()=>{if(v)S.start=v;else delete S.start;},null);}
     else if(k==='mode'){const on=[...M.querySelectorAll('[data-p=mode]:checked')].map(x=>x.value);if(!on.length){el.checked=true;return;}
       commit(()=>{if(on.length===PASS_DEF.length&&PASS_DEF.every(x=>on.includes(x)))delete S.modes;else S.modes=on;},null);}
     const r=M.querySelector('.ps-rides');if(r)r.textContent=rides();};
@@ -5277,7 +5304,7 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
-const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',hsr:'🚄',car:'🚗',motor:'🚗',boat:'⛴️',flight:'✈️',route:'↓'};
+const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',hsr:'🚄',car:'🚗',motor:'↓',boat:'⛴️',flight:'✈️',route:'↓'};
 const pfont=(w,s)=>`${w} ${s}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif`;
 function loadImg(src){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 function tileUrl(z,x,y,overlay){
@@ -5878,7 +5905,7 @@ document.addEventListener('langchange',()=>renderSettings());
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={isMeal,realStops,catOf,get undoStack(){return undoStack;},get redoStack(){return redoStack;},get issOpen(){return issOpen;},get saveIssue(){return saveIssue;},get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
+window.__itinera={isMeal,realStops,catOf,get undoStack(){return undoStack;},get redoStack(){return redoStack;},get issOpen(){return issOpen;},get saveIssue(){return saveIssue;},get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,MODE_ICON,MODE_EMOJI,modeName,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');applyTheme();openSharedLink();
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
