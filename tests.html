@@ -664,7 +664,7 @@ async function run(W){
       const r2=await W.searchPlaces('卢浮宫'+tag);
       ok(seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内没有就扩大搜索',seen.join(' '));
       eq(r2.items.map(x=>x.name).slice(0,1),['卢浮宫'],'Photon 太慢也能用 Nominatim 的结果（中文名）');
-      seen.length=0;const r3=await W.searchPlaces('圣心大教堂'+tag);
+      seen.length=0;const r3=await W.searchPlaces('圣心大教堂');
       eq(r3.items.map(x=>x.zh),['圣心圣殿'],'OSM 没有中文名的地方从中文维基找到，只留和搜索词相近的');
       ok(seen.some(u=>/zh\.wikipedia/.test(u)&&/nearcoord/.test(u)),'中文维基也先搜地图附近',seen.join(' '));
       seen.length=0;const r4=await W.searchPlaces('モンマルトル'+tag);
