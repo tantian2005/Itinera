@@ -4444,12 +4444,15 @@ const DND_HOLD=350;
 function dndStart(g,item,x,y,pid){
   const src=item.dataset.drag==='stop'?{di:+item.dataset.di,i:+item.dataset.i}:{place:item.dataset.place};
   document.body.classList.add('dnd-on');
+  /* a meal eaten at a stop shows that stop's transport under it; the transport stays with the stop while the meal is lifted */
+  const own=src.place==null&&item.querySelector(':scope>.st-leg'),host=own&&item.previousElementSibling;
+  if(host)host.append(own);
   /* measure once, untransformed and in scroll coordinates: the rows then slide by transforms without feeding back into the hit test */
   const st=panel.scrollTop,lists=[...panel.querySelectorAll('ol[data-list]')].map(ol=>{const r=ol.getBoundingClientRect();
     return {ol,di:+ol.dataset.list,top:r.top+st,bottom:r.bottom+st,rows:[...ol.children].filter(li=>li!==item).map(li=>{const b=li.getBoundingClientRect(),lg=li.querySelector(':scope>.st-leg'),lb=lg&&lg.getBoundingClientRect();return {li,lg,mid:b.top+st+b.height/2,bottom:b.bottom+st,legMid:lb?lb.top+st+lb.height/2:null,s:0};})};});
   item.classList.add('dnd-lift');
   const pl=src.place??T.days[src.di].stops[src.i].place,tag=document.createElement('div');tag.className='dnd-tag';tag.textContent=src.place!=null?(T.places[pl]||{}).name||'':stopName(T.days[src.di].stops[src.i]);document.body.append(tag);
-  dnd={src,item,tag,h:item.getBoundingClientRect().height,y0:y,st0:st,lists,target:null,x,y,meal:src.place==null&&isMeal(T.days[src.di].stops[src.i])};
+  dnd={src,item,tag,legBack:host?own:null,h:item.getBoundingClientRect().height,y0:y,st0:st,lists,target:null,x,y,meal:src.place==null&&isMeal(T.days[src.di].stops[src.i])};
   try{g.setPointerCapture(pid);}catch(_){}
   dndMove(x,y);requestAnimationFrame(dndScroll);
 }
@@ -4520,6 +4523,7 @@ function dndEnd(drop){
   const moved=t&&moveStop(d.src,t.di,t.j,t.here);
   if(!moved){
     /* nothing changed: everything slides back */
+    if(d.legBack)d.item.append(d.legBack);
     d.item.classList.remove('dnd-lift');d.item.classList.add('dnd-back');d.item.style.transform='';
     for(const l of d.lists)l.rows.forEach(r=>{r.li.style.transform='';});
     setTimeout(()=>{d.item.classList.remove('dnd-back');document.body.classList.remove('dnd-on');},reduce?0:260);return;}
