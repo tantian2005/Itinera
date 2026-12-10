@@ -530,7 +530,8 @@ async function run(W){
     W.togglePass(0,0);eq(I.T.days[0].stops[0].pass,0,'点车票图标改成单独买票');W.togglePass(0,0);ok(!('pass' in I.T.days[0].stops[0]),'再点一次回到自动');
     const e=I.exportObj(I.T);eq(e.days[0].passes,[{name:'Navigo',cost:'31.6',cur:'EUR',days:2}],'导出带上交通票');ok(!('passes' in e.days[1]),'没有票的那天导出里没有');
     const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.days[0].passes,I.T.days[0].passes,'导入保留交通票');
-    eq(W.normPasses([{name:'72h',price:'€30',currency:'eur',hours:72,modes:'metro,bus,ferry'}]),[{name:'72h',cost:'30',cur:'EUR',days:3,modes:['subway','bus','boat']}],'导入认得 hours、price 和别名');
+    eq(W.normPasses([{name:'72h',price:'€30',currency:'eur',hours:72,modes:'metro,bus,ferry'}]),[{name:'72h',cost:'30',cur:'EUR',hours:72,modes:['subway','bus','boat']}],'导入认得 hours、price 和别名');
+    eq(W.normPasses([{name:'Berlin 48h',start:'9.30'}]),[{name:'Berlin 48h',hours:48,start:'09:30'}],'名称里的 48h 和开始时间');
     ok(W.tripText(I.T).includes('Navigo'),'复制为文字时写出交通票');
     W.swapDays(I.T.days,0,2);ok(!!I.T.days[0].passes&&!I.T.days[2].passes,'对调两天时票跟着日期不动');W.swapDays(I.T.days,0,2);
     /* the editor */
@@ -543,6 +544,26 @@ async function run(W){
     ok(!doc.querySelector('#panel .pass.add'),'不编辑时没有添加按钮');doc.querySelector('#panel [data-edit-day="1"]').click();const ad=doc.querySelector('#panel .pass.add[data-add-pass="1"]');ok(!!ad,'编辑这一天时有添加交通票');if(ad){ad.click();ok(I.T.days[1].passes&&I.T.days[1].passes.length===1&&!!doc.querySelector('.menu.ps-menu'),'点添加后打开编辑卡片');W.closeMenu();}doc.querySelector('#panel [data-done]').click();
     I.T.days[1].passes&&delete I.T.days[1].passes;W.addPass(1);ok(I.T.days[1].passes&&I.T.days[1].passes.length===1,'在一天里添加交通票');W.closeMenu();
     const txt=doc.querySelector('#promptZh').textContent+doc.querySelector('#promptEn').textContent;ok(txt.includes('"passes"')&&txt.includes('modes'),'提示词讲到交通票');
+    I.T=keep;W.renderAll();}
+
+  group('按小时的通票和飞机');
+  {const keep=I.T;const ps={h:P('H',48.86,2.33,'hotel'),a:P('A',48.87,2.34),b:P('B',48.88,2.35),ap:P('AP',49.0,2.55,'transport'),x:P('X',41.3,2.08,'transport'),y:P('Y',41.39,2.17)};
+    const day=(st,extra)=>Object.assign({date:'',title:'',stops:st},extra||{});
+    I.T=trip(ps,[day([{place:'h',time:'',end:'10:00',leg:'地铁 1 号线',mode:'subway',legCost:'2',legCur:'EUR'},{place:'a',time:'10:20',end:'15:00',leg:'38 路公交',mode:'bus',legCost:'2',legCur:'EUR'},{place:'b',time:'15:30',end:'',leg:''}],{passes:[{hours:24}]}),
+      day([{place:'h',time:'',end:'09:00',leg:'地铁',mode:'subway',legCost:'2',legCur:'EUR'},{place:'a',time:'09:20',end:'11:00',leg:'地铁',mode:'subway',legCost:'2',legCur:'EUR'},{place:'b',time:'11:20',leg:''}])]);
+    W.derive();
+    eq(W.passStart(I.T,0,I.T.days[0].passes[0]),600,'没写开始时间时从第一次乘车（10:00）算');
+    ok(!!W.legPass(I.T,0,0)&&!!W.legPass(I.T,0,1),'第一天两段都在 24 小时里');
+    ok(!!W.legPass(I.T,1,0),'第二天 09:00 还在 24 小时里');ok(!W.legPass(I.T,1,1),'第二天 11:00 已过 24 小时');
+    eq(W.passesOn(I.T,1).map(x=>x.n),[2],'24 小时从 10:00 起跨到第二天');
+    I.T.days[0].passes[0].start='08:00';ok(!W.legPass(I.T,1,0),'从 08:00 起时第二天 09:00 已过期');delete I.T.days[0].passes[0].start;
+    W.renderList();{const pl=doc.querySelector('#panel .pass');ok(pl&&/24 小时票|24-hour pass/.test(pl.textContent),'默认名称写小时',pl&&pl.textContent);}
+    const e=I.exportObj(I.T);eq(e.days[0].passes,[{hours:24}],'导出 hours');
+    /* flight: once flown, the pass stops */
+    I.T=trip(ps,[day([{place:'h',time:'',end:'08:00',leg:'RER B',mode:'train',legCost:'11',legCur:'EUR'},{place:'ap',time:'09:00',end:'11:00',leg:'11:00–12:50 VY 8001 巴黎→巴塞罗那',mode:'flight'},{place:'x',time:'12:50',end:'13:30',leg:'地铁 L9',mode:'subway',legCost:'5',legCur:'EUR'},{place:'y',time:'14:00',leg:''}],{passes:[{name:'Paris day'}]})]);
+    W.derive();ok(!!W.legPass(I.T,0,0),'飞之前的 RER 在票里');ok(!W.legPass(I.T,0,2),'飞到别的城市后票失效');
+    I.T=trip(ps,[day([{place:'x',time:'',end:'08:00',leg:'08:00–09:50 VY 8000 巴塞罗那→巴黎',mode:'flight'},{place:'ap',time:'09:50',end:'10:20',leg:'RER B',mode:'train',legCost:'11',legCur:'EUR'},{place:'h',time:'11:00',leg:''}],{passes:[{name:'Paris day'}]})]);
+    W.derive();ok(!!W.legPass(I.T,0,1),'先飞到再开始用票不受影响');
     I.T=keep;W.renderAll();}
 
   group('一天的路线');
