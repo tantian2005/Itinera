@@ -1892,7 +1892,7 @@ li.stop.loc>.st-row,.bkw.loc{animation:locBg 1.6s var(--ease-out);border-radius:
 3. places 是地点表，id 用简短的英文。同一个地方只建一次，days 里用 id 引用。name 写中文名；nameLocal 写当地语言的名称，nameEn 写英文名称，和 name 一样或不知道就省略。link 写官网，没有就省略。
 4. kind 只能是 sight（景点、购物）、food（有具体店名的餐厅）、hotel（住处）、transport（车站、机场、码头）、backup（备选）。
 5. 每个地点都必须有 lat、lng，用十进制数字。攻略里一般没有坐标，请按你对这个地点的了解填写，尽量对准具体的建筑或入口；拿不准就填大概的位置并写 approx:true。不要留空，不要写 0、null 或文字。中国大陆的地点也用 WGS-84（GPS）坐标，不要用高德、百度等国内地图的 GCJ-02 或 BD-09 坐标。
-6. desc 只写地点本身的一句介绍。facts 是 [标签, 内容] 的列表，开放时间、闭馆日、要预约分别写成 ["开放","09:00–18:00"]、["闭馆","周二"]、["预约","需在官网预约"]，App 会用它们检查行程有没有排在闭馆日或开放时间外，并把要预约的地方列进待办。门票价格等其他信息也可以写进 facts。
+6. desc 只写地点本身的一句介绍。车站、机场、码头等交通地点，攻略里没有介绍就留空，不要自己编。facts 是 [标签, 内容] 的列表，开放时间、闭馆日、要预约分别写成 ["开放","09:00–18:00"]、["闭馆","周二"]、["预约","需在官网预约"]，App 会用它们检查行程有没有排在闭馆日或开放时间外，并把要预约的地方列进待办。门票价格等其他信息也可以写进 facts。
 7. 每天写 date（"5.1" 这样的 月.日）、weekday（"周六"）和一个简短的 title，例如"七姊妹崖徒步"。攻略只写了"第 1 天"而没有日期时，date 和 weekday 留空 ""。攻略有几天就写几天，不要合并、跳过或自己加天。
 8. 每天的 stops 按时间顺序，写出这一天实际去的每个地方：
    - 每天从出发的地方开始（通常是住处），到结束的地方为止（通常是住处，最后一天是离开的机场或车站）。
@@ -1961,7 +1961,7 @@ Requirements:
 3. places is the list of places with short English ids. Create each place once and refer to it by id in days. name is the English name; nameLocal is the name in the local language and nameZh the Chinese name. Leave them out when they are the same as name or unknown. link is the official website; leave it out if there is none.
 4. kind must be sight (sights, shopping), food (a named restaurant or cafe), hotel (where you sleep), transport (stations, airports, piers) or backup (alternatives).
 5. Every place must have lat and lng as decimal numbers. Guides rarely give coordinates, so fill them in from what you know about the place, as close to the building or entrance as you can. If you are not sure, give an approximate position and set approx:true. Never leave them empty, and never write 0, null or text. Places in mainland China also use WGS-84 (GPS) coordinates, not the GCJ-02 or BD-09 coordinates of Chinese map services.
-6. desc is one line about the place itself. facts is a list of [label, value] pairs. Write opening hours, closed days and booking as ["Hours","09:00–18:00"], ["Closed","Tuesdays"] and ["Booking","Book online"]: the app uses them to warn when a visit falls on a closed day or outside the hours, and to list places to book. Ticket prices and other details can go in facts too.
+6. desc is one line about the place itself. For stations, airports, piers and other transport places, leave desc empty unless the guide describes them; don't make one up. facts is a list of [label, value] pairs. Write opening hours, closed days and booking as ["Hours","09:00–18:00"], ["Closed","Tuesdays"] and ["Booking","Book online"]: the app uses them to warn when a visit falls on a closed day or outside the hours, and to list places to book. Ticket prices and other details can go in facts too.
 7. Give every day a date (month.day, such as "5.1"), a weekday ("Sat") and a short title, such as "Seven Sisters hike". If the guide only says "Day 1" and gives no dates, leave date and weekday as "". Write as many days as the guide has: do not merge, skip or add days.
 8. Each day's stops are in time order and list every place actually visited that day:
    - Start where the day starts (usually the hotel) and end where it ends (usually the hotel; on the last day, the airport or station you leave from).
@@ -3084,10 +3084,11 @@ const MODE_ICON={
   bike:'<svg class="ico" viewBox="0 0 24 24"><circle cx="5.5" cy="16" r="3.5"/><circle cx="18.5" cy="16" r="3.5"/><path d="M5.5 16l4-7h5.5l3.5 7M9.5 9l3 7H5.5M13.5 5.5H16"/></svg>',
   tram:'<svg class="ico" viewBox="0 0 24 24"><path d="M8 2.5h8M12 2.5V6"/><rect x="6" y="6" width="12" height="11" rx="2.5"/><path d="M6 11.5h12M9.5 14.5h.01M14.5 14.5h.01M9 21l1.5-4M15 21l-1.5-4"/></svg>',
 };
-/* "vehicle": what the speed says when the plan names no means of transport; drawn as a car */
-MODE_ICON.motor=MODE_ICON.car;
+/* worked out from the speed when the plan names no means of transport: could be a car, a bus or a train,
+   so it is drawn as a plain arrow to the next stop and gets no name */
+MODE_ICON.motor=MODE_ICON.route;
 const MODE_KEYS=['walk','bike','subway','bus','tram','train','hsr','car','boat','flight'];
-const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),hsr:tr('高铁','High-speed'),car:tr('汽车','Car'),motor:tr('机动车','Vehicle'),boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
+const modeName=m=>({walk:tr('步行','Walk'),bike:tr('骑行','Bike'),subway:tr('地铁','Metro'),bus:tr('公交','Bus'),tram:tr('电车','Tram'),train:tr('火车','Train'),hsr:tr('高铁','High-speed'),car:tr('汽车','Car'),motor:'',boat:tr('船','Boat'),flight:tr('飞机','Flight'),route:''})[m]||'';
 function kwMode(text){
   /* the word that comes first wins: "walk to the bus stop" is a walk */
   let best=null,at=Infinity;
@@ -3137,7 +3138,7 @@ const ICON_GO='<svg class="ico" viewBox="0 0 24 24"><path d="M5 19v-3a5 5 0 0 1 
 function legGo(d,i,info){
   const s=d.stops[i],nx=d.stops[nextReal(d,i)],p=nx&&T.places[s.place],q=nx&&T.places[nx.place];
   if(!p||!q||info.dk<.05||info.items.some(x=>x.mode==='flight'))return '';
-  const m=(info.items[0]||{}).mode||'route',g=m==='walk'||(m==='route'&&info.dk<1.5)?'walking':m==='bike'?'bicycling':m==='car'||m==='motor'?'driving':'transit';
+  const m=(info.items[0]||{}).mode||'route',g=m==='walk'||(m==='route'&&info.dk<1.5)?'walking':m==='bike'?'bicycling':m==='car'?'driving':'transit';
   let u;
   if(inMainland(p.lat,p.lng)&&inMainland(q.lat,q.lng))
     u=`https://uri.amap.com/navigation?from=${p.lng},${p.lat},${encodeURIComponent(p.name)}&to=${q.lng},${q.lat},${encodeURIComponent(q.name)}&mode=${{walking:'walk',bicycling:'ride',driving:'car',transit:'bus'}[g]}&coordinate=wgs84&callnative=1`;
@@ -5303,7 +5304,7 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
-const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',hsr:'🚄',car:'🚗',motor:'🚗',boat:'⛴️',flight:'✈️',route:'↓'};
+const MODE_EMOJI={walk:'🚶',bike:'🚲',subway:'🚇',bus:'🚌',tram:'🚋',train:'🚆',hsr:'🚄',car:'🚗',motor:'↓',boat:'⛴️',flight:'✈️',route:'↓'};
 const pfont=(w,s)=>`${w} ${s}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif`;
 function loadImg(src){return new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
 function tileUrl(z,x,y,overlay){
@@ -5904,7 +5905,7 @@ document.addEventListener('langchange',()=>renderSettings());
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={isMeal,realStops,catOf,get undoStack(){return undoStack;},get redoStack(){return redoStack;},get issOpen(){return issOpen;},get saveIssue(){return saveIssue;},get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
+window.__itinera={isMeal,realStops,catOf,get undoStack(){return undoStack;},get redoStack(){return redoStack;},get issOpen(){return issOpen;},get saveIssue(){return saveIssue;},get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,MODE_ICON,MODE_EMOJI,modeName,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');applyTheme();openSharedLink();
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
