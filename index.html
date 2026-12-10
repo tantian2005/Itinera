@@ -4101,7 +4101,7 @@ function pickNearest(list,c,rings,q){
   const n=normQ(q),exact=x=>n&&[x.name,x.local,x.en,x.zh].some(v=>normQ(v)===n)?0:1;
   const order=a=>a.sort((x,y)=>exact(x)-exact(y)||km(c,x)-km(c,y));
   for(const b of rings){const r=list.filter(x=>inSBox(x,b));
-    if(r.length){const far=list.filter(x=>!inSBox(x,b)).sort((x,y)=>km(c,x)-km(c,y)).slice(0,3);return [...order(r).slice(0,10-far.length),...far];}}
+    if(r.length){const far=order(list.filter(x=>!inSBox(x,b))).slice(0,3);return [...order(r).slice(0,10-far.length),...far];}}
   return [...list.filter(x=>km(c,x)<=500),...list.filter(x=>km(c,x)>500)].slice(0,10);
 }
 /* Nominatim understands kinds of places only in English: 面包店 → bakery. These search only near the map. */
