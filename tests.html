@@ -636,20 +636,26 @@ async function run(W){
     eq(W.growBox({w:-2,e:2,n:2,s:-2},5),{w:-10,e:10,n:10,s:-10},'放大 5 倍');
     eq(W.growBox({w:-10,e:10,n:10,s:-10},25),null,'太大就不再限定范围');
     I.map.setView([48.86,2.35],13);const v=W.visBox();ok(v.w<v.e&&v.s<v.n,'可见范围是有效的框',JSON.stringify(v));}
-  {const keep=W.fetch,seen=[];let open=0,most=0;
-    const feat=(name,lat,lng)=>({type:'Feature',geometry:{type:'Point',coordinates:[lng,lat]},properties:{name,osm_type:'N',osm_id:Math.round(lat*1e4+lng*1e3)}});
-    W.fetch=async u=>{seen.push(u);open++;most=Math.max(most,open);await new Promise(r=>setTimeout(r,30));open--;
-      const c=I.map.getCenter();
-      const body=/bbox=/.test(u)?{features:[]}:{features:[feat('远',c.lat+5,c.lng),feat('近',c.lat+.3,c.lng)]};
-      return new Response(JSON.stringify(/nominatim/.test(u)?[]:body),{status:200});};
-    try{const r=await W.searchPlaces('zz-search-test-'+Date.now());
-      eq(r.items.map(x=>x.name),['近','远'].filter(n=>r.items.some(x=>x.name===n)).sort((a,b)=>a==='近'?-1:1),'圈外结果按距离排，近的在前');
-      ok(r.items.length>=1&&r.items[0].name==='近','先给最近的',JSON.stringify(r.items.map(x=>x.name)));
-      ok(seen.some(u=>/bbox=/.test(u))&&seen.some(u=>!/bbox=/.test(u)&&/photon/.test(u)),'同时搜可见范围和更大范围',seen.join(' '));
-      eq(most,2,'两个请求同时发出，不是一个接一个');
-      ok(!seen.some(u=>/nominatim/.test(u)),'Photon 有结果时不等 Nominatim',seen.join(' '));
-      const n=seen.length;await W.searchPlaces(r.q||seen[0].match(/q=([^&]+)/)&&decodeURIComponent(seen[0].match(/q=([^&]+)/)[1]));
-      eq(seen.length,n,'同样的搜索第二次走缓存');
+  {const keep=W.fetch,seen=[];let open=0,most=0,slowPh=false;
+    const c=I.map.getCenter(),tag=Date.now();
+    const feat=(name,dlat)=>({type:'Feature',geometry:{type:'Point',coordinates:[c.lng,c.lat+dlat]},properties:{name,osm_type:'N',osm_id:Math.round(1e6+dlat*1e4)}});
+    const nom=(name,dlat)=>({osm_type:'node',osm_id:Math.round(2e6+dlat*1e4),lat:String(c.lat+dlat),lon:String(c.lng),name,display_name:name+', Paris, France',category:'tourism',type:'museum',namedetails:{name}});
+    W.fetch=async u=>{seen.push(u);open++;most=Math.max(most,open);
+      try{await new Promise(r=>setTimeout(r,30));
+        if(/photon/.test(u)){if(slowPh)throw Object.assign(new Error('timed out'),{name:'TimeoutError'});return new Response(JSON.stringify({features:[feat('远',5),feat('近',.3)]}));}
+        const body=/bounded=1/.test(u)?(/inside/.test(u)?[nom('里',.001)]:[]):[nom('卢浮宫',.3)];
+        return new Response(JSON.stringify(body));}finally{open--;}};
+    try{let parts=0;const r=await W.searchPlaces('inside'+tag,()=>true,()=>parts++);
+      eq(r.items.map(x=>x.name),['里'],'地图范围内有结果时只给范围内的');
+      ok(seen.some(u=>/nominatim/.test(u)&&/bounded=1/.test(u)),'先在可见范围里搜',seen.join(' '));
+      eq(most,2,'两个服务同时搜，不是一个接一个');
+      ok(parts>=1,'先到的结果先显示');
+      ok(!seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内有结果就不再扩大',seen.join(' '));
+      const n=seen.length;await W.searchPlaces('inside'+tag);eq(seen.length,n,'同样的搜索第二次走缓存');
+      seen.length=0;slowPh=true;
+      const r2=await W.searchPlaces('卢浮宫'+tag);
+      ok(seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内没有就扩大搜索',seen.join(' '));
+      eq(r2.items.map(x=>x.name),['卢浮宫'],'Photon 太慢也能用 Nominatim 的结果（中文名）');
     }finally{W.fetch=keep;}}
 
   group('官方攻略');

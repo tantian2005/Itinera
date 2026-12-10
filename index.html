@@ -4046,10 +4046,10 @@ function cachedJson(u,ms){
   return pr;
 }
 /* Nominatim allows one request a second, so requests wait their turn; one whose search is no longer wanted
-   (the user typed on) gives up its turn instead of holding up the newer one */
-async function nomSearch(q,box,live=()=>true){
+   (the user typed on) gives up its turn instead of holding up the newer one. bounded: only results inside box. */
+async function nomSearch(q,box,live=()=>true,bounded=false){
   let vb='';
-  if(box)vb=`&viewbox=${box.w.toFixed(3)},${box.n.toFixed(3)},${box.e.toFixed(3)},${box.s.toFixed(3)}`;
+  if(box)vb=`&viewbox=${box.w.toFixed(4)},${box.n.toFixed(4)},${box.e.toFixed(4)},${box.s.toFixed(4)}${bounded?'&bounded=1':''}`;
   else if(map.getZoom()>=5){const b=map.getBounds().pad(1.5);vb=`&viewbox=${b.getWest().toFixed(3)},${b.getNorth().toFixed(3)},${b.getEast().toFixed(3)},${b.getSouth().toFixed(3)}`;}
   const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&namedetails=1&accept-language=${NOM_LANG()}${vb}&q=${encodeURIComponent(q)}`;
   let pr=srCache.get(u);
@@ -4075,10 +4075,13 @@ function growBox(b,f){
   return {w:Math.max(-180,c.lng-hw),e:Math.min(180,c.lng+hw),n:Math.min(85,c.lat+hh),s:Math.max(-85,c.lat-hh)};
 }
 const inSBox=(x,b)=>x.lat<=b.n&&x.lat>=b.s&&x.lng>=b.w&&x.lng<=b.e;
+/* Photon finds half-typed names but knows only local and English names, and from some networks it takes many
+   seconds. It gets a short wait, and after two timeouts it is left out for the rest of the visit. */
+let photonSlow=0;
 function photonSearch(q,c,box,limit){
   const bb=box?`&bbox=${box.w.toFixed(3)},${box.s.toFixed(3)},${box.e.toFixed(3)},${box.n.toFixed(3)}`:'';
-  return cachedJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}${bb}${photonLang()}`,5000)
-    .then(j=>j.features.map(fromPhoton).filter(x=>x.name));
+  return cachedJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}${bb}${photonLang()}`,2500)
+    .then(j=>j.features.map(fromPhoton).filter(x=>x.name),e=>{if(/timeout|abort/i.test(e.name+e.message))photonSlow++;throw e;});
 }
 /* drop duplicates by OSM id or by being the same name within 80 m */
 function dedupe(list){
@@ -4094,22 +4097,21 @@ function pickNearest(list,c,rings){
   for(const b of rings){const r=list.filter(x=>inSBox(x,b));if(r.length)return r.sort((x,y)=>km(c,x)-km(c,y)).slice(0,10);}
   return [...list.filter(x=>km(c,x)<=500),...list.filter(x=>km(c,x)>500)].slice(0,10);
 }
-/* All requests start at once: Photon inside what the map shows, and Photon anywhere with nearby places favoured.
-   Queries not in Latin script (卢浮宫, 清水寺) also ask Nominatim, which knows Chinese and other names; Photon's
-   answer is shown while it comes (onPart). Latin queries ask Nominatim only when Photon finds nothing. */
+/* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches only what the map shows; when nothing
+   is there, it searches around it with nearer places favoured. Photon runs at the same time for half-typed names.
+   Whatever arrives first is shown (onPart) and the list fills in as the rest comes. */
 async function searchPlaces(q,live=()=>true,onPart){
   const v=visBox(),c=boxMid(v),rings=SEARCH_GROW.map(f=>growBox(v,f)).filter(Boolean),wide=rings[rings.length-1]||null;
-  const nonLatin=/[^\u0000-ɏḀ-ỿ\s\d\p{P}\p{S}]/u.test(q);
-  const nom=nonLatin?nomSearch(q,wide,live):null;if(nom)nom.catch(()=>{});
-  const ph=Promise.allSettled([rings.length?photonSearch(q,c,rings[0],8):Promise.resolve([]),photonSearch(q,c,null,15)]);
-  const [p1,p2]=await ph,phList=[...(p1.value||[]),...(p2.value||[])],phFail=p1.status==='rejected'&&p2.status==='rejected';
-  if(nom){
-    if(phList.length&&onPart&&live())onPart({items:pickNearest(phList,c,rings),c});
-    let b=[];try{b=await nom;}catch(e){if(!phList.length)throw e;}
-    return {items:pickNearest([...b,...phList],c,rings),c};
-  }
-  if(phList.length)return {items:pickNearest(phList,c,rings),c};
-  try{return {items:pickNearest(await nomSearch(q,wide,live),c,rings),c};}catch(e){if(phFail||e.message!=='stale')throw e;return {items:[],c};}
+  const got={nom:null,ph:null},all=()=>[...(got.nom||[]),...(got.ph||[])];
+  const emit=()=>{const l=all();if(l.length&&onPart&&live())onPart({items:pickNearest(l,c,rings),c});};
+  const pP=photonSlow>=2?Promise.resolve():photonSearch(q,c,null,15).then(r=>{got.ph=r;emit();},()=>{got.ph=[];});
+  const pN=(async()=>{
+    let r=rings.length?await nomSearch(q,rings[0],live,true):[];
+    if(!r.length&&!(got.ph||[]).some(x=>rings.length&&inSBox(x,rings[0])))r=await nomSearch(q,wide,live);
+    got.nom=r;emit();})();
+  const [n]=await Promise.allSettled([pN,pP]);
+  if(n.status==='rejected'&&!(got.ph||[]).length){if(n.reason&&n.reason.message==='stale')return {items:[],c};throw n.reason;}
+  return {items:pickNearest(all(),c,rings),c};
 }
 /* Mainland China: Chinese maps (and Google's China map) use GCJ-02, Baidu uses BD-09; the base map here is WGS-84 */
 const CN_IN=[[49.2204,79.4462,42.8899,96.33],[54.1415,109.6872,39.3742,135.0002],[42.8899,73.1246,29.5297,124.143255],[29.5297,82.9684,26.7186,97.0352],[29.5297,97.0253,20.414096,124.367395],[20.414096,107.975793,17.871542,111.744104]];
@@ -4353,7 +4355,8 @@ function newPlace(dayIdx){
   if(mob.matches)setSheet('peek');
   ms.q.focus();if(ms.q.value.trim())runSearch();else showTips();
 }
-ms.q.addEventListener('input',()=>{ms.x.hidden=!ms.q.value;if(pv)clearPreview();clearTimeout(ms.t);ms.t=setTimeout(runSearch,ms.q.value.trim().length>2?180:350);});
+ms.q.addEventListener('input',e=>{ms.x.hidden=!ms.q.value;if(pv)clearPreview();clearTimeout(ms.t);if(e.isComposing)return;ms.t=setTimeout(runSearch,ms.q.value.trim().length>2?180:350);});
+ms.q.addEventListener('compositionend',()=>{clearTimeout(ms.t);ms.t=setTimeout(runSearch,180);});
 ms.q.addEventListener('blur',()=>setTimeout(()=>{if(pendingMeal&&!pv&&!ms.q.value.trim()&&document.activeElement!==ms.q){pendingMeal=null;mealPh(null);}},400));
 ms.q.addEventListener('focus',()=>{if(mob.matches&&sheet!=='peek')setSheet('peek');if(pv)return;if(!ms.q.value.trim())showTips();else if(ms.res.hidden)runSearch();});
 ms.q.addEventListener('keydown',e=>{
