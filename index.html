@@ -4054,11 +4054,11 @@ async function nomSearch(q,box,live=()=>true,bounded=false){
   const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&namedetails=1&accept-language=${NOM_LANG()}${vb}&q=${encodeURIComponent(q)}`;
   let pr=srCache.get(u);
   if(!pr){
-    /* now and then one request hangs: give it 3.5 s, then ask once more */
-    const run=async()=>{if(!live())throw new Error('stale');const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));
-      if(!live())throw new Error('stale');lastNom=Date.now();return cachedJson(u,3500);};
-    const again=e=>{if(!/timeout|abort/i.test(e.name+e.message)||!live())throw e;return run();};
-    pr=nomQ.then(run,run).catch(again);nomQ=pr.catch(()=>{});
+    /* now and then one request hangs: give it 2.5 s, then ask once more with a little longer */
+    const run=async ms=>{if(!live())throw new Error('stale');const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));
+      if(!live())throw new Error('stale');lastNom=Date.now();return cachedJson(u,ms||2500);};
+    const again=e=>{if(!/timeout|abort/i.test(e.name+e.message)||!live())throw e;return run(4000);};
+    pr=nomQ.then(()=>run(),()=>run()).catch(again);nomQ=pr.catch(()=>{});
   }
   return (await pr).map(x=>{const z=nomItem(x);nameCache.set(lang+z.ref,z);return {...z,lat:+x.lat,lng:+x.lon,kind:kindFromOsm(x.category,x.type)};}).filter(x=>x.name);
 }
@@ -4122,8 +4122,8 @@ async function wikiSearch(q,c,radKm){
     return {name:lang==='en'?en||zh:zh||en,en,zh,addr:lb(x.descriptions,L),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wd:p.title};}).filter(x=>x.name);
 }
 /* Chinese Wikipedia knows what Chinese speakers call places, simplified or traditional, with its redirects as aliases:
-   橘园美术馆 → 橘園美術館 (Musée de l'Orangerie). Its search is loose, so beyond the first hit only titles that share
-   most of the query's characters are kept. */
+   橘园美术馆 → 橘園美術館 (Musée de l'Orangerie). Its search is loose, so only titles that share enough of the query's
+   characters are kept (the first hit: 2 in 5, as 圣心大教堂 → 圣心圣殿; the others: 3 in 5). */
 const zhS=v=>String(v||'').replace(/\s*[（(][^）)]*[）)]\s*$/,'').trim();
 const charShare=(q,t)=>{const a=[...new Set(String(q).replace(/\s/g,''))];return a.length?a.filter(ch=>t.includes(ch)).length/a.length:0;};
 async function zhwikiSearch(q,c,radKm){
@@ -4131,7 +4131,7 @@ async function zhwikiSearch(q,c,radKm){
   const j=await cachedJson(`https://zh.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates|description|info&inprop=varianttitles`,4000);
   const pages=Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index);
   return pages.map((p,i)=>{const t=zhS((p.varianttitles&&p.varianttitles['zh-cn'])||p.title);
-      return p.coordinates&&p.coordinates[0]&&(i===0||charShare(q,t)>=.6)?{name:t,zh:t,addr:p.description||'',lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wiki:p.title}:null;})
+      return p.coordinates&&p.coordinates[0]&&charShare(q,t)>=(i===0?.4:.6)?{name:t,zh:t,addr:p.description||'',lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wiki:p.title}:null;})
     .filter(Boolean);
 }
 /* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches what the map shows, then around it
