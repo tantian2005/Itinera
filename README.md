@@ -129,7 +129,7 @@ python -m http.server 8000
 | `leg` | 去下一站的交通。多段交通用「；」分开，每段以时间段开头 |
 | `mode` | 去下一站的主要交通方式：`walk`、`bike`、`subway`、`bus`、`tram`、`train`、`car`、`boat`、`flight`，可以省略 |
 | `note` | 这一站的备注，可以省略 |
-| `meals` | 写在每一天上：地点还没定的饭，如 `{"meal":"lunch","time":"12:00","end":"13:00"}`，`meal` 是 `breakfast`、`lunch` 或 `dinner`。不上地图，定了地点后变成一站 |
+| `meal` | 地点还没定的饭：写在 `stops` 里、没有 `place` 的一站，如 `{"meal":"lunch","time":"12:00","end":"13:00","note":"附近"}`，`meal` 是 `breakfast`、`lunch` 或 `dinner`。不上地图、不算距离，可以拖动，定了地点后变成普通一站 |
 | `nameLocal`、`nameEn`、`nameZh`、`link` | 当地语言名称（或地址）、英文名、中文名、官网，可以省略 |
 
 ## 数据来源
