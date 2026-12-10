@@ -4014,20 +4014,21 @@ function nomItem(x){
   return {ref,name:oneName(x.name||parts[0]),addr,local:oneName(nd.name),en:oneName(nd['name:en']),zh:oneName(nd['name:zh-Hans']||nd['name:zh-CN']||nd['name:zh'])};
 }
 const nameCache=new Map();
-async function zhNames(items){
+async function zhNames(items,live=()=>true){
+  const apply=()=>{let ch=false;items.forEach(it=>{const z=it.ref&&nameCache.get(lang+it.ref);if(!z)return;
+    for(const k of ['name','addr','local','en','zh'])if(z[k]&&z[k]!==it[k]){it[k]=z[k];ch=true;}});return ch;};
+  apply();
   const need=[...new Set(items.map(x=>x.ref).filter(r=>r&&!nameCache.has(lang+r)))].slice(0,40);
   if(need.length){
-    const run=async()=>{const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));lastNom=Date.now();
+    const run=async()=>{if(!live())throw new Error('stale');const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));
+      if(!live())throw new Error('stale');lastNom=Date.now();
       const r=await tfetch(`https://nominatim.openstreetmap.org/lookup?format=jsonv2&namedetails=1&accept-language=${NOM_LANG()}&osm_ids=${need.join(',')}`);
       if(!r.ok)throw new Error(r.status);return r.json();};
     const pr=nomQ.then(run,run);nomQ=pr.catch(()=>{});
     try{(await pr).forEach(x=>{const z=nomItem(x);nameCache.set(lang+z.ref,z);});}catch(e){return false;}
     need.forEach(r=>{if(!nameCache.has(lang+r))nameCache.set(lang+r,null);});
   }
-  let ch=false;
-  items.forEach(it=>{const z=it.ref&&nameCache.get(lang+it.ref);if(!z)return;
-    for(const k of ['name','addr','local','en','zh'])if(z[k]&&z[k]!==it[k]){it[k]=z[k];ch=true;}});
-  return ch;
+  return apply();
 }
 /* a request that gives up after a while, so a slow or blocked service falls back instead of hanging */
 const tfetch=(u,ms=8000)=>fetch(u,typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(ms)}:undefined);
@@ -4035,26 +4036,135 @@ const photonLang=()=>lang==='en'?'&lang=en':'';
 /* Photon knows names in the local language and English; Nominatim also knows Chinese and other names
    (卢浮宫, 清水寺, Kiyomizu-dera, 清水寺 in Japanese all find the same temple). Queries that are not in Latin
    script, and searches Photon cannot answer, also go to Nominatim; the results are merged. */
-async function nomSearch(q){
-  const run=async()=>{const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));lastNom=Date.now();
-    const b=map.getBounds().pad(1.5),vb=`&viewbox=${b.getWest().toFixed(3)},${b.getNorth().toFixed(3)},${b.getEast().toFixed(3)},${b.getSouth().toFixed(3)}`;
-    const r=await tfetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=8&namedetails=1&accept-language=${NOM_LANG()}${map.getZoom()>=5?vb:''}&q=${encodeURIComponent(q)}`);
-    if(!r.ok)throw new Error(r.status);return r.json();};
-  const pr=nomQ.then(run,run);nomQ=pr.catch(()=>{});
+/* searches already answered this session, by request URL: typing back or searching again is instant */
+const srCache=new Map();
+function cachedJson(u,ms){
+  if(srCache.has(u))return srCache.get(u);
+  const pr=tfetch(u,ms).then(r=>{if(!r.ok)throw new Error(r.status);return r.json();});
+  srCache.set(u,pr);pr.catch(()=>srCache.delete(u));
+  if(srCache.size>300)srCache.delete(srCache.keys().next().value);
+  return pr;
+}
+/* Nominatim allows one request a second, so requests wait their turn; one whose search is no longer wanted
+   (the user typed on) gives up its turn instead of holding up the newer one. bounded: only results inside box. */
+async function nomSearch(q,box,live=()=>true,bounded=false){
+  let vb='';
+  if(box)vb=`&viewbox=${box.w.toFixed(4)},${box.n.toFixed(4)},${box.e.toFixed(4)},${box.s.toFixed(4)}${bounded?'&bounded=1':''}`;
+  else if(map.getZoom()>=5){const b=map.getBounds().pad(1.5);vb=`&viewbox=${b.getWest().toFixed(3)},${b.getNorth().toFixed(3)},${b.getEast().toFixed(3)},${b.getSouth().toFixed(3)}`;}
+  const u=`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&namedetails=1&accept-language=${NOM_LANG()}${vb}&q=${encodeURIComponent(q)}`;
+  let pr=srCache.get(u);
+  if(!pr){
+    /* now and then one request hangs: give it 2.5 s, then ask once more with a little longer */
+    const run=async ms=>{if(!live())throw new Error('stale');const w=Math.max(0,1100-(Date.now()-lastNom));if(w)await new Promise(r=>setTimeout(r,w));
+      if(!live())throw new Error('stale');lastNom=Date.now();return cachedJson(u,ms||2500);};
+    const again=e=>{if(!/timeout|abort/i.test(e.name+e.message)||!live())throw e;return run(4000);};
+    pr=nomQ.then(()=>run(),()=>run()).catch(again);nomQ=pr.catch(()=>{});
+  }
   return (await pr).map(x=>{const z=nomItem(x);nameCache.set(lang+z.ref,z);return {...z,lat:+x.lat,lng:+x.lon,kind:kindFromOsm(x.category,x.type)};}).filter(x=>x.name);
 }
-async function searchPlaces(q){
-  const c=map.getCenter(),nonLatin=/[^\u0000-\u024f\u1e00-\u1eff\s\d\p{P}\p{S}]/u.test(q);
-  const ph=tfetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lat=${c.lat.toFixed(4)}&lon=${c.lng.toFixed(4)}${photonLang()}`)
-    .then(r=>{if(!r.ok)throw new Error(r.status);return r.json();}).then(j=>j.features.map(fromPhoton).filter(x=>x.name));
-  let a=[],b=[];
-  if(nonLatin){const [x,y]=await Promise.allSettled([ph,nomSearch(q)]);a=x.value||[];b=y.value||[];if(x.status==='rejected'&&y.status==='rejected')throw y.reason;}
-  else{try{a=await ph;}catch(e){a=[];}if(a.length<2){try{b=await nomSearch(q);}catch(e){if(!a.length)throw e;}}}
-  /* Nominatim first for non-Latin queries; drop duplicates by OSM id or by being the same name within 80 m */
+/* the part of the map the user can see: on a phone the bottom sheet covers its lower part */
+function visBox(){
+  const s=map.getSize(),bot=Math.max(Math.min(40,s.y),s.y-sheetOffset());
+  if(s.x<20||s.y<20){const c=map.getCenter();return {w:c.lng-.05,e:c.lng+.05,n:c.lat+.05,s:c.lat-.05};}
+  const a=map.containerPointToLatLng([0,0]),b=map.containerPointToLatLng([s.x,bot]),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  return {w:cl(a.lng,180),e:cl(b.lng,180),n:cl(a.lat,85),s:cl(b.lat,85)};
+}
+const boxMid=b=>({lat:(b.n+b.s)/2,lng:(b.w+b.e)/2});
+/* the same box f times as wide and tall around its middle; null once it would cover most of the world */
+function growBox(b,f){
+  const c=boxMid(b),hw=(b.e-b.w)/2*f,hh=(b.n-b.s)/2*f;
+  if(hw>=90||hh>=45)return null;
+  return {w:Math.max(-180,c.lng-hw),e:Math.min(180,c.lng+hw),n:Math.min(85,c.lat+hh),s:Math.max(-85,c.lat-hh)};
+}
+const inSBox=(x,b)=>x.lat<=b.n&&x.lat>=b.s&&x.lng>=b.w&&x.lng<=b.e;
+/* Photon finds half-typed names but knows only local and English names, and from some networks it takes many
+   seconds. It gets a short wait, and after two timeouts it is left out for the rest of the visit. */
+let photonSlow=0;
+function photonSearch(q,c,box,limit){
+  const bb=box?`&bbox=${box.w.toFixed(3)},${box.s.toFixed(3)},${box.e.toFixed(3)},${box.n.toFixed(3)}`:'';
+  return cachedJson(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=${limit}&lat=${c.lat.toFixed(3)}&lon=${c.lng.toFixed(3)}${bb}${photonLang()}`,2500)
+    .then(j=>j.features.map(fromPhoton).filter(x=>x.name),e=>{if(/timeout|abort/i.test(e.name+e.message))photonSlow++;throw e;});
+}
+/* drop duplicates by OSM id or by being the same name within 300 m (a building and its grounds) */
+function dedupe(list){
   const out=[];
-  for(const it of nonLatin?[...b,...a]:[...a,...b])
-    if(!out.some(o=>(it.ref&&o.ref===it.ref)||(km(o,it)<.08&&(o.name===it.name||o.local===it.name||it.local===o.name))))out.push(it);
-  return out.slice(0,10);
+  for(const it of list)if(!out.some(o=>(it.ref&&o.ref===it.ref)||(km(o,it)<.3&&(o.name===it.name||o.local===it.name||it.local===o.name))))out.push(it);
+  return out;
+}
+/* Search what the map shows first; when nothing is there, a box 5 and then 25 times as wide around it, then anywhere.
+   Inside a box: a name that is exactly the query first, then the nearest (from the middle of what the map shows).
+   A few farther matches follow the ones on the map, so the famous place of that name is never out of reach. */
+const SEARCH_GROW=[1,5,25];
+const normQ=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[\s'’\-.,]/g,'');
+function pickNearest(list,c,rings,q){
+  list=dedupe(list);
+  const n=normQ(q),exact=x=>n&&[x.name,x.local,x.en,x.zh].some(v=>normQ(v)===n)?0:1;
+  const order=a=>a.sort((x,y)=>exact(x)-exact(y)||km(c,x)-km(c,y));
+  for(const b of rings){const r=list.filter(x=>inSBox(x,b));
+    if(r.length){const far=order(list.filter(x=>!inSBox(x,b)&&(!exact(x)||[x.name,x.local,x.en,x.zh].some(v=>n&&normQ(v).includes(n))))).slice(0,3);return [...order(r).slice(0,10-far.length),...far];}}
+  return [...list.filter(x=>km(c,x)<=500),...list.filter(x=>km(c,x)>500)].slice(0,10);
+}
+/* Nominatim understands kinds of places only in English: 面包店 → bakery. These search only near the map. */
+const CAT_ZH={'餐厅':'restaurant','饭店':'restaurant','餐馆':'restaurant','饭馆':'restaurant','中餐':'chinese restaurant','中餐馆':'chinese restaurant','日料':'japanese restaurant','咖啡馆':'cafe','咖啡店':'cafe','咖啡厅':'cafe','咖啡':'cafe','面包店':'bakery','面包房':'bakery','甜品店':'pastry shop','冰淇淋':'ice cream','酒吧':'bar','快餐':'fast food','超市':'supermarket','便利店':'convenience store','药店':'pharmacy','药房':'pharmacy','医院':'hospital','银行':'bank','取款机':'atm','书店':'bookshop','酒店':'hotel','宾馆':'hotel','旅馆':'hotel','青旅':'hostel','民宿':'guest house','厕所':'toilets','洗手间':'toilets','卫生间':'toilets','公园':'park','博物馆':'museum','美术馆':'art gallery','教堂':'church','寺庙':'temple','市场':'marketplace','菜市场':'marketplace','商场':'mall','购物中心':'mall','地铁站':'subway station','火车站':'train station','车站':'station','公交站':'bus stop','汽车站':'bus station','机场':'airport','码头':'ferry terminal','加油站':'fuel','停车场':'parking','充电站':'charging station','景点':'attraction','观景台':'viewpoint','电影院':'cinema','邮局':'post office','洗衣房':'laundry','游乐园':'theme park','动物园':'zoo','海滩':'beach','沙滩':'beach'};
+const catOf=q=>CAT_ZH[String(q).trim().replace(/(附近|周边|在哪|哪里)$/,'')];
+/* Wikidata knows the Chinese (and Japanese, Korean…) names and aliases of landmarks that OpenStreetMap has only in the
+   local language: 圣心大教堂 → Sacré-Cœur. One request finds them near the map (or anywhere), with coordinates. */
+async function wikiSearch(q,c,radKm){
+  const near=radKm?` nearcoord:${Math.round(Math.min(radKm,2000))}km,${c.lat.toFixed(4)},${c.lng.toFixed(4)}`:'';
+  const j=await cachedJson(`https://www.wikidata.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=8&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates`,4000);
+  const pages=Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index).filter(p=>p.coordinates&&p.coordinates[0]);
+  if(!pages.length)return [];
+  /* names in simplified Chinese and English, falling back (and converting) from other Chinese variants */
+  const L=lang==='en'?'en':'zh-cn';
+  const e=(await cachedJson(`https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&ids=${pages.map(p=>p.title).join('|')}&props=labels|descriptions&languages=zh-cn|en&languagefallback=1`,4000)).entities||{};
+  const lb=(x,k)=>x&&x[k]&&x[k].value||'';
+  return pages.map(p=>{const x=e[p.title]||{},zh=lb(x.labels,'zh-cn'),en=lb(x.labels,'en');
+    return {name:lang==='en'?en||zh:zh||en,en,zh,addr:lb(x.descriptions,L),lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wd:p.title};}).filter(x=>x.name);
+}
+/* Chinese Wikipedia knows what Chinese speakers call places, simplified or traditional, with its redirects as aliases:
+   橘园美术馆 → 橘園美術館 (Musée de l'Orangerie). Its search is loose, so only titles that share enough of the query's
+   characters are kept (the first hit: 2 in 5, as 圣心大教堂 → 圣心圣殿; the others: 3 in 5). */
+const zhS=v=>String(v||'').replace(/\s*[（(][^）)]*[）)]\s*$/,'').trim();
+const charShare=(q,t)=>{const a=[...new Set(String(q).replace(/\s/g,''))];return a.length?a.filter(ch=>t.includes(ch)).length/a.length:0;};
+/* nearby articles with coordinates, plus articles anywhere; one without coordinates (莎士比亚书店) gives its English
+   title, which the map search then looks up */
+async function zhwikiSearch(q,c,radKm){
+  const U=near=>`https://zh.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrnamespace=0&gsrlimit=6&gsrsearch=${encodeURIComponent(q+near)}&prop=coordinates|description|info|langlinks&inprop=varianttitles&lllang=en`;
+  const pg=j=>Object.values((j.query&&j.query.pages)||{}).sort((x,y)=>x.index-y.index);
+  const [a,b]=await Promise.all([radKm?cachedJson(U(` nearcoord:${Math.round(Math.min(radKm,2000))}km,${c.lat.toFixed(4)},${c.lng.toFixed(4)}`),4000).then(pg,()=>[]):[],cachedJson(U(''),4000).then(pg)]);
+  const items=[],alt=[];
+  [...a,...b].forEach((p,i)=>{const t=zhS((p.varianttitles&&p.varianttitles['zh-cn'])||p.title),sh=charShare(q,t);
+    if(p.coordinates&&p.coordinates[0]){if(sh>=(p.index===1?.4:.6)&&!items.some(x=>x.wiki===p.title))items.push({name:t,zh:t,addr:p.description||'',lat:p.coordinates[0].lat,lng:p.coordinates[0].lon,kind:'sight',ref:'',wiki:p.title});}
+    else if(sh>=.6&&p.langlinks&&p.langlinks[0])alt.push({zh:t,en:zhS(p.langlinks[0]['*'])});});
+  return {items,alt:alt.slice(0,1)};
+}
+/* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches what the map shows, then around it
+   with nearer places favoured. Photon runs at the same time for half-typed names, and Chinese Wikipedia (Chinese)
+   or Wikidata (other non-Latin scripts) for names OpenStreetMap lacks. Whatever arrives first is shown (onPart) and the list fills in as the rest comes. */
+async function searchPlaces(q,live=()=>true,onPart){
+  const v=visBox(),c=boxMid(v),rings=SEARCH_GROW.map(f=>growBox(v,f)).filter(Boolean),wide=rings[rings.length-1]||null;
+  const cat=catOf(q),nq=cat||q,nonLatin=/[^\u0000-ɏḀ-ỿ\s\d\p{P}\p{S}]/u.test(q);
+  const got={n1:null,n2:null,ph:null,wd:null};
+  /* a Wikidata place that OpenStreetMap also found (within 150 m) is left out: the map's own entry has more detail */
+  const all=()=>{const osm=[...(got.n1||[]),...(got.n2||[]),...(got.ph||[])];return [...osm,...(got.wd||[]).filter(w=>!osm.some(o=>km(o,w)<.15))];};
+  const emit=()=>{const l=all();if(l.length&&onPart&&live())onPart({items:pickNearest(l,c,rings,q),c});};
+  const pP=photonSlow>=2||cat?Promise.resolve():photonSearch(q,c,null,15).then(r=>{got.ph=r;emit();},()=>{got.ph=[];});
+  const han=/\p{Script=Han}/u.test(q);
+  const pW=!nonLatin||cat?Promise.resolve():(async()=>{
+    const rad=wide?km(c,{lat:wide.n,lng:wide.e}):0;
+    if(!han){let r=await wikiSearch(q,c,rad);if(!r.length&&rad)r=await wikiSearch(q,c,0);got.wd=r;emit();return;}
+    const z=await zhwikiSearch(q,c,rad);got.wd=z.items;emit();
+    /* an article without a position: look its English name up on the map, and show it under the Chinese name */
+    for(const x of z.alt){const r=await nomSearch(x.en,wide,live);
+      if(r[0]){r[0]={...r[0],zh:x.zh,name:lang==='en'?r[0].name:x.zh,local:r[0].local||r[0].name};got.wd=[...got.wd,r[0]];emit();}}
+  })().catch(()=>{got.wd=got.wd||[];});
+  const pN=(async()=>{
+    if(rings.length){got.n1=await nomSearch(nq,rings[0],live,true);emit();}
+    if(cat&&!wide)return;
+    got.n2=await nomSearch(nq,wide,live,!!cat);emit();})();
+  const [n]=await Promise.allSettled([pN,pP,pW]);
+  if(n.status==='rejected'&&!all().length){if(n.reason&&n.reason.message==='stale')return {items:[],c};throw n.reason;}
+  return {items:pickNearest(all(),c,rings,q),c};
 }
 /* Mainland China: Chinese maps (and Google's China map) use GCJ-02, Baidu uses BD-09; the base map here is WGS-84 */
 const CN_IN=[[49.2204,79.4462,42.8899,96.33],[54.1415,109.6872,39.3742,135.0002],[42.8899,73.1246,29.5297,124.143255],[29.5297,82.9684,26.7186,97.0352],[29.5297,97.0253,20.414096,124.367395],[20.414096,107.975793,17.871542,111.744104]];
@@ -4154,20 +4264,19 @@ async function runSearch(){
   const q=g&&g.name?g.name:v,seq=++ms.seq,own=g?[]:ownMatches(q),ownH=ownHTML(own);
   if(!pv){showMsg(tr('正在搜索…','Searching…'),q);if(ownH)ms.res.insertAdjacentHTML('afterbegin',ownH);}
   try{
-    const c=map.getCenter(),found=await searchPlaces(q);
-    if(seq!==ms.seq||pv)return;
-    /* nearby results first, keeping the search engine's order inside each group */
-    const items=[...found.filter(x=>km(c,x)<=500),...found.filter(x=>km(c,x)>500)];
-    ms.items=items;ms.active=-1;ms.res.hidden=false;
-    const draw=()=>{ms.res.innerHTML=ownH+(items.length?items.map((it,i)=>{const k=KIND_MARK[it.kind];
-      return `<button type="button" class="ms-item${i===ms.active?' on':''}" data-i="${i}"><span class="ki" style="--c:${k[2]}">${it.kind==='hotel'?BED:tr(k[0],k[1])}</span><b>${esc(it.name)}</b><span class="km">${fmtKm(km(c,it))}</span>${it.addr||(it.local&&it.local!==it.name)?`<small>${esc([it.local&&it.local!==it.name?it.local:'',it.addr].filter(Boolean).join(' · '))}</small>`:''}</button>`;}).join('')
-      :own.length?'':`<div class="ms-msg">${inMainland(c.lat,c.lng)?tr('没有找到。国内的店名和小区可以在高德地图搜，再把链接粘贴到这里。','Nothing found. For places in mainland China, search in Amap and paste the link here.'):tr('没有找到','Nothing found')}</div>`)+resFoot(q);};
-    /* show Chinese names right away when they are cached, otherwise update the list when they arrive */
-    const pz=zhNames(items);
-    await Promise.race([pz,new Promise(r=>setTimeout(r,0))]);
-    if(seq!==ms.seq||pv)return;
-    draw();
-    pz.then(ch=>{if(ch&&seq===ms.seq&&!pv&&ms.items===items)draw();});
+    const live=()=>seq===ms.seq&&!pv;
+    const show=({items,c})=>{
+      if(!live())return;
+      ms.items=items;ms.active=-1;ms.res.hidden=false;
+      const draw=()=>{ms.res.innerHTML=ownH+(items.length?items.map((it,i)=>{const k=KIND_MARK[it.kind];
+        return `<button type="button" class="ms-item${i===ms.active?' on':''}" data-i="${i}"><span class="ki" style="--c:${k[2]}">${it.kind==='hotel'?BED:tr(k[0],k[1])}</span><b>${esc(it.name)}</b><span class="km">${fmtKm(km(c,it))}</span>${it.addr||(it.local&&it.local!==it.name)?`<small>${esc([it.local&&it.local!==it.name?it.local:'',it.addr].filter(Boolean).join(' · '))}</small>`:''}</button>`;}).join('')
+        :own.length?'':`<div class="ms-msg">${inMainland(c.lat,c.lng)?tr('没有找到。国内的店名和小区可以在高德地图搜，再把链接粘贴到这里。','Nothing found. For places in mainland China, search in Amap and paste the link here.'):tr('没有找到','Nothing found')}</div>`)+resFoot(q);};
+      /* names in the page language fill in when they arrive (cached ones are applied before the first draw) */
+      const pz=zhNames(items,live);
+      draw();
+      pz.then(ch=>{if(ch&&live()&&ms.items===items)draw();});
+    };
+    show(await searchPlaces(q,live,show));
   }catch(e){if(seq===ms.seq){showMsg(tr('搜索失败，请检查网络后再试。','Search failed. Check the connection and try again.'),q);if(ownH&&!pv)ms.res.insertAdjacentHTML('afterbegin',ownH);}}
 }
 /* places already in the trip come first in a search: by any of their names, then by their note text */
@@ -4299,7 +4408,8 @@ function newPlace(dayIdx){
   if(mob.matches)setSheet('peek');
   ms.q.focus();if(ms.q.value.trim())runSearch();else showTips();
 }
-ms.q.addEventListener('input',()=>{ms.x.hidden=!ms.q.value;if(pv)clearPreview();clearTimeout(ms.t);ms.t=setTimeout(runSearch,ms.q.value.trim().length>2?300:450);});
+ms.q.addEventListener('input',e=>{ms.x.hidden=!ms.q.value;if(pv)clearPreview();clearTimeout(ms.t);if(e.isComposing)return;ms.t=setTimeout(runSearch,ms.q.value.trim().length>2?180:350);});
+ms.q.addEventListener('compositionend',()=>{clearTimeout(ms.t);ms.t=setTimeout(runSearch,180);});
 ms.q.addEventListener('blur',()=>setTimeout(()=>{if(pendingMeal&&!pv&&!ms.q.value.trim()&&document.activeElement!==ms.q){pendingMeal=null;mealPh(null);}},400));
 ms.q.addEventListener('focus',()=>{if(mob.matches&&sheet!=='peek')setSheet('peek');if(pv)return;if(!ms.q.value.trim())showTips();else if(ms.res.hidden)runSearch();});
 ms.q.addEventListener('keydown',e=>{
@@ -5390,7 +5500,7 @@ document.addEventListener('langchange',()=>renderSettings());
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={isMeal,realStops,get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
+window.__itinera={isMeal,realStops,catOf,get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');applyTheme();openSharedLink();
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
