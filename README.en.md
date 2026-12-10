@@ -55,6 +55,7 @@ Some of these can be fixed with one click. For the rest, **Copy notes for the AI
 - The All view starts with **Weather**: the next 16 days around the trip, each month's average high, low and rainy days over the last three years, and the best months to go (highs around 18–26°, little rain).
 - The All view starts with **Before you go**: your own to-do items to tick off, plus every stop that needs booking (its details, description or note mention booking, reservations, timed tickets and so on) but has no booking ref yet; one tap goes to fill it in. When the trip has costs, **Costs** totals them by stay, transport, sights, food and day.
 - Each visit can hold a booking reference and a cost; days and the whole trip are totalled per currency, and a visit on a place's closing day is flagged.
+- Day, multi-day and weekly transit passes: add one with the ticket button while editing a day, with its price, how many days it covers and what it covers (metro, bus, tram, optionally train and boat). Fares of rides on the pass are struck through and the totals count only the pass.
 - The Share menu makes a share link, copies the trip as text (for a chat or a note), makes an image, exports to your calendar (.ics), or prints or saves a PDF; Backup is only for JSON.
 - A share link carries the whole trip, compressed, after the `#`, and never goes through a server. Whoever opens it gets the trip in their own My trips, once. Pasting the link into the import box works too.
 

@@ -494,6 +494,42 @@ async function run(W){
     const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.days[0].stops[0].legCost,'2.5','导入保留交通费用');eq(r.t.days[0].stops[0].legCur,'EUR','和币种');
     I.T=keep;}
 
+  group('交通票');
+  {const keep=I.T;const ps={h:P('H',48.86,2.33,'hotel'),a:P('A',48.87,2.34),b:P('B',48.88,2.35),g:P('G',48.88,2.355,'transport'),l:P('L',51.53,-0.12,'transport')};
+    const day=(st,extra)=>Object.assign({date:'',title:'',stops:st},extra||{});
+    I.T=trip(ps,[day([{place:'h',time:'',leg:'地铁 7 号线',mode:'subway',legCost:'2.5',legCur:'EUR'},{place:'a',time:'',leg:'步行；38 路公交',legCost:'2.5',legCur:'EUR'},{place:'b',time:'',leg:''}],{passes:[{name:'Navigo',cost:'31.6',cur:'EUR',days:2}]}),
+      day([{place:'h',time:'',leg:'有轨电车 T3',legCost:'2.5',legCur:'EUR'},{place:'g',time:'',leg:'14:31–15:57 Eurostar 9031',mode:'train',legCost:'89',legCur:'EUR'},{place:'l',time:'',leg:''}]),
+      day([{place:'h',time:'',leg:'地铁',mode:'subway',legCost:'2.5',legCur:'EUR'},{place:'a',time:'',leg:''}])]);
+    W.derive();
+    ok(!!W.legPass(I.T,0,0)&&!!W.legPass(I.T,0,1),'当天的地铁、步行加公交都在票里');
+    ok(!!W.legPass(I.T,1,0),'第二天的电车也在票里');ok(!W.legPass(I.T,1,1),'欧洲之星不在票里（默认不含火车）');
+    ok(!W.legPass(I.T,2,0),'票过期后的地铁照常算钱');
+    eq(W.costSums(I.T.days).EUR,31.6+89+2.5,'合计只算票价，不重复算票内车费');
+    eq(W.costByKind(I.T).transport.EUR,31.6+89+2.5,'票价归到交通');
+    eq(W.costSums([I.T.days[0]]).EUR,31.6,'票价算在开始的那一天');
+    eq(W.passesOn(I.T,1).map(x=>x.k),[1],'第二天是票的第 2 天');
+    I.T.days[0].passes[0].modes=['subway','bus','tram','train'];ok(!!W.legPass(I.T,1,1),'勾上火车后火车也算票内');delete I.T.days[0].passes[0].modes;
+    I.T.days[0].passes[0].days=3;ok(!!W.legPass(I.T,2,0),'改成 3 天后第三天也覆盖');I.T.days[0].passes[0].days=2;
+    W.renderList();
+    const pl=doc.querySelectorAll('#panel .pass');ok(pl.length===2,'第一、二天的标题下都有票',pl.length);
+    ok(pl[1]&&/2\/2/.test(pl[1].textContent),'后面的日子写 2/2',pl[1]&&pl[1].textContent);
+    ok(doc.querySelector('#panel li.stop .leg-fee.in-pass s'),'票内的车费划掉');
+    const e=I.exportObj(I.T);eq(e.days[0].passes,[{name:'Navigo',cost:'31.6',cur:'EUR',days:2}],'导出带上交通票');ok(!('passes' in e.days[1]),'没有票的那天导出里没有');
+    const r=W.normalize(JSON.parse(JSON.stringify(e)));eq(r.t.days[0].passes,I.T.days[0].passes,'导入保留交通票');
+    eq(W.normPasses([{name:'72h',price:'€30',currency:'eur',hours:72,modes:'metro,bus,ferry'}]),[{name:'72h',cost:'30',cur:'EUR',days:3,modes:['subway','bus','boat']}],'导入认得 hours、price 和别名');
+    ok(W.tripText(I.T).includes('Navigo'),'复制为文字时写出交通票');
+    W.swapDays(I.T.days,0,2);ok(!!I.T.days[0].passes&&!I.T.days[2].passes,'对调两天时票跟着日期不动');W.swapDays(I.T.days,0,2);
+    /* the editor */
+    W.passEdit(doc.querySelector('#panel .pass'),0,0);const m=doc.querySelector('.menu.ps-menu');ok(!!m,'点票打开编辑卡片');
+    if(m){ok(/3/.test(m.querySelector('.ps-rides').textContent),'卡片里写出票内几段',m.querySelector('.ps-rides').textContent);
+      const dsel=m.querySelector('[data-p=days]');dsel.value='1';dsel.dispatchEvent(new Event('change',{bubbles:true}));ok(!('days' in I.T.days[0].passes[0]),'改成 1 天');
+      const tr=m.querySelector('[data-p=mode][value=train]');tr.checked=true;tr.dispatchEvent(new Event('change',{bubbles:true}));eq(I.T.days[0].passes[0].modes,['subway','bus','tram','train'],'勾选可用的交通');
+      m.querySelector('[data-m=del]').click();ok(!I.T.days[0].passes,'删除交通票');}
+    W.closeMenu();
+    W.addPass(1);ok(I.T.days[1].passes&&I.T.days[1].passes.length===1,'在一天里添加交通票');W.closeMenu();
+    const txt=doc.querySelector('#promptZh').textContent+doc.querySelector('#promptEn').textContent;ok(txt.includes('"passes"')&&txt.includes('modes'),'提示词讲到交通票');
+    I.T=keep;W.renderAll();}
+
   group('一天的路线');
   {const keep=I.T;const ps={a:P('A',48.86,2.33),b:P('B',48.861,2.34),c:P('C',48.87,2.35)};
     I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:''},{place:'b',time:''},{place:'c',time:''}]},{date:'',title:'',stops:[{place:'a',time:''}]}]);
