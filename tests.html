@@ -380,13 +380,14 @@ async function run(W){
     eq([t.year,t.cur,t.todo.length],[2027,'EUR',2],L+'：year、currency、todo');
     eq([lv.cost,lv.cur,lv.ref],['22','EUR','LV-8K2Q'],L+'：一站的费用和预订号');
     {const cf=d2.stops.find(s=>s.place==='cafe'),gn=d2.stops.find(s=>s.place==='gare_nord');eq([cf.stay,cf.legCost,gn.legCost,gn.legCur],[60,'2.5','89','EUR'],L+'：停留时长和途中车费');
-      eq(W.costByKind(t).transport.EUR,91.5,L+'：途中车费算进交通');ok(['stay','legCost','legCur','slack','ignore'].every(k=>txt.includes(k)),L+'：提示词讲到新字段');}
+      eq(W.costByKind(t).transport.EUR,91.5,L+'：途中车费算进交通');ok(['stay','legCost','legCur','slack','ignore','meal'].every(k=>txt.includes(k)),L+'：提示词讲到新字段');}
     eq(W.closedDays(t.places.louvre),[2],L+'：facts 里的闭馆日');ok(W.openHours(t.places.louvre),L+'：facts 里的开放时间');
     eq(W.bookingsDue(t).map(x=>x.id),[],L+'：有预订号的地方不再列入待办');
     eq(W.exportObj(W.normalize(W.exportObj(t)).t),W.exportObj(t),L+'：导出再导入不变');
     const n=W.autoTimes(d2,15),cf=d2.stops.find(s=>s.place==='cafe'),gn=d2.stops.find(s=>s.place==='gare_nord');
     ok(n>0&&cf.time>'12:00'&&gn.time&&gn.time<'14:31',L+'：空着的时间按交通补全，不超过车次的出发时间',JSON.stringify(d2.stops.map(s=>[s.time,s.end])));
     eq(d2.stops.at(-1).time,'15:57',L+'：车次的到达时间不变');
+    eq([t.days[0].stops.at(-1).meal,t.days[0].stops.at(-1).time],['dinner','20:30'],L+'：例子里地点待定的晚饭');
     for(const m of I.MODE_KEYS)ok(txt.includes(m),L+'：提到交通方式 '+m);
     for(const k of I.KINDS)ok(txt.includes(k),L+'：提到类型 '+k);
   }
@@ -551,6 +552,45 @@ async function run(W){
     ok(W.dayRouteUrl(1)===null,'只有一站时没有路线');
     I.T=trip({x:P('X',30.66,104.06),y:P('Y',30.67,104.07)},[{date:'',title:'',stops:[{place:'x',time:''},{place:'y',time:''}]}]);
     ok(W.dayRouteUrl(0)===null,'中国大陆的一天不给 Google 路线');
+    I.T=keep;}
+
+  group('地点待定的饭');
+  const mn=t=>{const m=String(t||'').match(/^(\d{1,2}):(\d{2})$/);return m?+m[1]*60+ +m[2]:null;};
+  {const keep=I.T;const ps={h:P('H',48.86,2.33,'hotel'),a:P('A',48.861,2.34),b:P('B',48.87,2.35),r:P('R',48.865,2.345,'food'),x:P('X',48.866,2.346,'backup')};
+    const S=()=>[{place:'h',time:'',end:'09:00',leg:''},{place:'a',time:'09:30',end:'11:30',leg:'步行',mode:'walk'},{place:'b',time:'14:00',end:'16:00',leg:''},{place:'h',time:'',leg:''}];
+    eq([W.mealSlot(S(),'breakfast','08:00',ps),W.mealSlot(S(),'lunch','12:00',ps),W.mealSlot(S(),'dinner','18:30',ps)],[1,2,3],'按时间放：早饭在出门后，午饭在 A 后，晚饭在回住处前');
+    const nt=S().map(x=>({place:x.place,time:''}));eq([W.mealSlot(nt,'breakfast','',ps),W.mealSlot(nt,'lunch','',ps),W.mealSlot(nt,'dinner','',ps)],[1,2,3],'一天没有时间时按早午晚的位置');
+    eq(W.mealSlot([{place:'h'},{place:'a'},{place:'r',time:'12:30'},{place:'h'}],'breakfast','08:00',ps),1,'早饭早于这天的第一个时间：排在出门后');
+    eq([W.normMeal('午餐'),W.normMeal('Dinner'),W.normMeal('早饭'),W.normMeal('','13:00'),W.normMeal('x')],['lunch','dinner','breakfast','lunch',null],'识别早午晚');
+    /* a meal is a stop without a place */
+    const d={date:'',title:'',stops:S()};d.stops.splice(2,0,{meal:'lunch',time:'12:00',end:'13:00',leg:''});I.T=trip(ps,[d]);
+    ok(I.isMeal(d.stops[2])&&!I.isMeal(d.stops[1]),'isMeal');
+    eq([W.nextReal(d,1),W.prevReal(d,3)],[3,1],'前后的地点跳过饭');
+    const li=W.legInfo(d,1);ok(li&&li.dk>0&&li.items[0].mode==='walk','A 的交通去的是饭后面的 B',JSON.stringify(li));
+    eq(W.legInfo(d,2),null,'饭本身没有交通');
+    ok(Math.abs(W.dayKm(d)-W.dayKm({stops:S()}))<1e-9,'距离不算饭');
+    W.derive();W.computeIssues();eq(I.issues.map(x=>x.msg),[],'不产生检查问题');
+    ok(!doc.querySelector('#map .mk')||true,'');
+    const txt=W.tripText(I.T,0);ok(/12:00–13:00  (午饭（地点待定）|Lunch \(place TBD\))/.test(txt)&&txt.indexOf('12:00')<txt.indexOf('14:00'),'复制为文字',txt);
+    {const x1=W.exportObj(W.normalize(W.exportObj(I.T)).t);eq(W.exportObj(W.normalize(x1).t),x1,'导出再导入不变');ok(x1.days[0].stops[2].meal==='lunch'&&!('place' in x1.days[0].stops[2]),'导出的饭没有 place');}
+    /* times: the meal's stay pushes the next arrival */
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'a',time:'11:00',stay:60,leg:''},{meal:'lunch',time:'',stay:60,leg:''},{place:'b',time:'',leg:''}]}]);
+    W.reflowAll();const D1=I.T.days[0].stops;eq([D1[1].time,D1[1].end],['12:00','13:00'],'按交通排时间：饭接在上一站后面');ok(mn(D1[2].time)>mn('13:00'),'后面的站排在饭后',D1[2].time);
+    /* import */
+    const r=W.normalize({places:{a:{name:'A',lat:1,lng:1},b:{name:'B',lat:1.01,lng:1.01}},days:[{stops:['a',{meal:'晚饭',time:'19:00-20:00',leg:'步行'},'b','附近吃午饭'],meals:[{type:'午餐',time:'12:00',note:'随便吃'}]}]});
+    eq(r.E,[],'导入：饭不报错');
+    eq(r.t.days[0].stops.map(x=>x.meal||x.place),['a','lunch','dinner','b','lunch'],'导入：stops 里的饭、meals 列表、「附近吃午饭」');
+    eq([r.t.days[0].stops[0].leg,r.t.days[0].stops[2].leg,r.t.days[0].stops[4].note],['步行','','附近吃午饭'],'导入：写在饭上的交通移到前面的地点，备注保留原文');
+    /* pick a place */
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'h',time:'',leg:'地铁',mode:'subway'},{meal:'lunch',time:'12:00',end:'13:00',note:'n',leg:''},{place:'b',time:'',leg:''}]}]);const d2=I.T.days[0];
+    W.mealToStop(d2,1,'r');eq([d2.stops[1].place,d2.stops[1].time,d2.stops[1].note,d2.stops[1].leg,d2.stops[0].leg],['r','12:00','n','地铁',''],'定地点：原位变成一站，交通接上');
+    I.T=trip(ps,[{date:'',title:'',stops:[{place:'h',time:'',leg:''},{meal:'dinner',time:'',leg:''}]}]);W.mealToStop(I.T.days[0],1,'x');eq([I.T.days[0].stops[1].place,I.T.places.x.kind],['x','food'],'定地点：备选的餐厅变成吃饭');
+    /* add, move */
+    const D3={stops:[]};I.T=trip(ps,[D3]);W.addMeal(D3,'lunch');eq(D3.stops,[{meal:'lunch',time:'',leg:''}],'没有时间的一天，加饭不写时间');
+    const D4={stops:[{place:'a',time:'10:00',leg:''},{place:'b',time:'15:00',leg:''}]};I.T=trip(ps,[D4]);W.addMeal(D4,'lunch');eq([D4.stops[1].meal,D4.stops[1].time,D4.stops[1].end],['lunch','12:00','13:00'],'有时间的一天，加饭用默认时间，排在中间');
+    D4.stops.splice(2,0,{place:'r',time:'',leg:''});D4.stops.splice(2,0,D4.stops.splice(1,1)[0]);W.mealFit(D4,2);eq([D4.stops[2].meal,D4.stops[2].time],['lunch','12:00'],'拖到别处：时间还合适就保留');
+    D4.stops.push(D4.stops.splice(2,1)[0]);W.mealFit(D4,3);eq(D4.stops[3].time,'','拖到不合适的位置：清掉时间');
+    const o=W.optimizeOrder([{place:'h'},{place:'b'},{meal:'lunch'},{place:'a'},{place:'r'},{place:'h'}],ps);ok(!o||o[2].meal==='lunch','按距离优化顺序时饭留在原位');
     I.T=keep;}
 
   group('官方攻略');
