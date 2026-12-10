@@ -90,6 +90,10 @@ async function run(W){
   eq([cm('',{dk:3,min:60}),cm('',{dk:10,min:60}),cm('',{dk:1000,min:120})],['walk','motor','flight'],'写了时间：按速度');
   eq([cm('坐有轨电车'),cm('骑共享单车'),cm('JR 特急'),cm('地铁 2 号线'),cm('打车')],['tram','bike','train','subway','car'],'关键词');
   eq(cm('',{forced:'bus',dk:50}),'bus','手动选的方式优先');
+  eq([I.MODE_ICON.motor===I.MODE_ICON.route,I.modeName('motor'),I.MODE_EMOJI.motor],[true,'','↓'],'认不出交通工具：画箭头，不写机动车');
+  {const t=trip({a:P('A',1,1),b:P('B',1.3,1)},[{date:'',weekday:'',title:'',notes:'',stops:[{place:'a',time:'',leg:''},{place:'b',time:'',leg:''}]}]);
+    I.T=t;const info=W.legInfo(t.days[0],0);eq(info.items[0].mode,'motor','33 km 没写方式');ok(!/travelmode=driving/.test(W.legGo(t.days[0],0,info)),'导航不默认开车');}
+  ok(/交通地点.*留空/.test(doc.getElementById('promptZh').textContent)&&/transport places, leave desc empty/.test(doc.getElementById('promptEn').textContent),'提示词：交通地点没有介绍就留空');
 
   group('今天');
   {const n=new Date(),M=n.getMonth()+1,D=n.getDate(),Y=n.getFullYear(),day=s=>({date:s,weekday:'',title:'',notes:'',stops:[]});
