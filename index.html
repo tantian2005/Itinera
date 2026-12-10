@@ -3017,7 +3017,7 @@ const MODES=[
   ['flight',/\b[A-Z]{3}\s*[-–→>]\s*[A-Z]{3}\b/],
   ['boat',/船|轮渡|渡轮|ferry|boat|cruise/i],
   ['subway',/地铁|轻轨|metro|subway|underground|\btube\b|elizabeth line|central line|piccadilly|circle line/i],
-  ['tram',/有轨电车|路面电车|电车|\btram|streetcar|trolley|light rail|straßenbahn|\bLRT\b/i],
+  ['tram',/有轨电车|路面电车|电车|缆车|索道|funicular|cable car|lanovka|standseilbahn|\btram|streetcar|trolley|light rail|straßenbahn|\bLRT\b/i],
   ['bike',/骑行|骑车|自行车|单车|\bbike|bicycle|cycling|\bcycle\b/i],
   ['bus',/巴士|公交|大巴|\bbus|coach|^\s*(\d{1,2}[:：]\d{2}\s*[-–—~]\s*\d{1,2}[:：]\d{2}\s*)?\d{1,3}[A-Z]?\s|\d+路/i],
   ['hsr',/高铁|动车|城际|新干线|欧洲之星|\bTGV\b|\bICE\b|eurostar|thalys|frecciarossa|shinkansen|high[- ]speed|intercity train|\bIC[E]?\s?\d{2,4}\b|\b[GD]\d{2,4}\b/i],
@@ -3125,10 +3125,11 @@ function legView(d,i,di=T.days.indexOf(d)){
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
     const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('点按修改交通','Tap to edit the way there'))}"`;
-    const chips=info.items.map((it,k)=>`<span class="leg-chip${!k&&dist?' has-d':''}"${lm}>${MODE_ICON[it.mode]}${!k?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('');
     const lp=legPass(T,di,i),fv=parseFloat(s.legCost)>0?esc(money({[s.legCur||defCur()]:parseFloat(s.legCost)})):'';
     const fee=lp?` <em class="leg-fee in-pass" title="${esc(tr(`含在${passName(lp.p)}里`,`On the ${passName(lp.p)}`))}">${DI.ticket}${fv?`<s>${fv}</s>`:''}</em>`:fv?` <em class="leg-fee">${fv}</em>`:'';
-    const chips2=fee&&chips?chips.replace(/<\/span><\/span>$/,'</span>'+fee+'</span>'):chips;
+    /* the fare sits on the last chip; a ride on a pass shows its ticket on the last vehicle of the pass, not on the walk after it */
+    let at=info.items.length-1;if(lp){const ok=passModes(lp.p);for(let k=info.items.length-1;k>=0;k--)if(ok.includes(info.items[k].mode)){at=k;break;}}
+    const chips2=info.items.map((it,k)=>`<span class="leg-chip${!k&&dist?' has-d':''}"${lm}>${MODE_ICON[it.mode]}${!k?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span>${k===at?fee:''}</span>`).join('');
     leg=`<div class="st-leg${long?' long':''}"><span></span><span class="st-rail"></span>${chips2?`<div class="leg-list">${chips2}</div>`:'<span></span>'}${legGo(d,i,info)}</div>`;
   }
   return leg;
@@ -3261,7 +3262,11 @@ function fxSum(sums,to,rates){let t=0;for(const c in sums){const v=sums[c];if(!(
 function needFx(sums,to){return Object.keys(sums).some(c=>sums[c]>0&&c!==to);}
 function moneyTo(sums,to){const v=fxSum(sums,to,fxRates);return v==null?null:money({[to]:v>=10||to==='JPY'||to==='KRW'?Math.round(v):v});}
 /* one line for a total: as typed when it is all one currency, otherwise ≈ in the user's currency */
-function costHead(sums){const to=curTo();if(!needFx(sums,to))return money(sums);loadFx();const m=moneyTo(sums,to);return m?'≈ '+m:money(sums);}
+function costHead(sums){const to=curTo();if(!needFx(sums,to))return money(sums);loadFx();const m=moneyTo(sums,to);if(m)return '≈ '+m;
+  /* no rates yet (offline): the first two currencies as typed, the rest counted */
+  const ks=Object.keys(sums).filter(c=>sums[c]>0);if(ks.length<=2)return money(sums);
+  const top=ks.slice(0,2);
+  return money(Object.fromEntries(top.map(c=>[c,sums[c]])))+tr(` 等 ${ks.length} 种币种`,` + ${ks.length-2} more`);}
 async function loadFx(){if(fxBusy||(fxRates&&Date.now()-(fxRates._t||0)<12*3600e3))return;fxBusy=true;
   try{const j=await (await tfetch('https://open.er-api.com/v6/latest/USD')).json();
     if(j&&j.result==='success'&&j.rates){fxRates=j.rates;fxRates._t=Date.now();fxDate=(new Date((j.time_last_update_unix||0)*1000)).toISOString().slice(0,10);
@@ -5028,6 +5033,8 @@ function closeMenu(){if(menuEl){menuEl.remove();menuEl=null;}}
 const MENU_ICO={
   link:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
   text:'<path d="M5 6h14M5 10.5h14M5 15h9M5 19.5h6"/>',
+  docx:'<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M8.5 11l1.3 6 1.7-4.5 1.7 4.5 1.3-6"/>',
+  xlsx:'<path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4M9 11.5h6M9 15h6M9 18.5h6M12 11.5v7"/>',
   gday:'<path d="M9 4L3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/>',
   img:'<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/>',
   ics:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
@@ -5465,10 +5472,10 @@ function dayRouteUrl(di){
 /* Share: the image for friends, the trip into the calendar, or on paper */
 $('#shareBtn').setAttribute('aria-haspopup','menu');
 $('#shareBtn').onclick=e=>{e.stopPropagation();
-  openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
+  openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="docx">${tr('导出 Word（.docx）','Export to Word (.docx)')}</button><button type="button" role="menuitem" data-m="xlsx">${tr('导出 Excel（.xlsx）','Export to Excel (.xlsx)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
     /* phones: backup lives in this menu, which keeps the dock to six buttons */
     (mob.matches?`<hr><div class="mh">${tr('备份','Backup')}</div>`+backupItems():''),
-    m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else printTrip();});};
+    m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else if(m==='docx'||m==='xlsx')exportOffice(m);else printTrip();});};
 async function shareImage(){
   const btn=$('#shareBtn');btn.disabled=true;toast(tr('正在生成图片…','Making the image…'));
   try{
@@ -5828,6 +5835,110 @@ function tripText(t,only){
 async function copyTripText(){
   const day=typeof activeDay==='number'?activeDay:null,txt=tripText(T,day);
   toast(await copyText(txt)?(day==null?tr('已复制为文字','Copied as text'):tr(`${dayName(T.days[day],day)}已复制为文字`,`${dayName(T.days[day],day)} copied as text`)):tr('无法复制','Could not copy'));
+}
+
+/* ================= Word and Excel: a real .docx / .xlsx, zipped here (stored, no library, works offline) ================= */
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=-1;for(let i=0;i<b.length;i++)c=CRC_T[(c^b[i])&255]^(c>>>8);return (c^-1)>>>0;}
+/* files: [[path, text]] → a zip Blob without compression (Word and Excel open it as is) */
+function zipStore(files,type){
+  const enc=new TextEncoder(),out=[],cen=[],now=new Date();let off=0;
+  const tm=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1),dt=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  for(const [name,text] of files){const n=enc.encode(name),d=enc.encode(text),crc=crc32(d);
+    const h=new DataView(new ArrayBuffer(30));
+    [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,d.length,4],[22,d.length,4],[26,n.length,2]].forEach(([o,v,s])=>s===4?h.setUint32(o,v,true):h.setUint16(o,v,true));
+    const c=new DataView(new ArrayBuffer(46));
+    [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[12,tm,2],[14,dt,2],[16,crc,4],[20,d.length,4],[24,d.length,4],[28,n.length,2],[42,off,4]].forEach(([o,v,s])=>s===4?c.setUint32(o,v,true):c.setUint16(o,v,true));
+    out.push(h,n,d);cen.push(c,n);off+=30+n.length+d.length;}
+  const size=cen.reduce((a,x)=>a+x.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
+  return new Blob([...out,...cen,e],{type});
+}
+const xe=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F￾￿]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* the trip as rows, one per stop, in list order: what both files list */
+function officeRows(t){
+  const rows=[];
+  t.days.forEach((d,di)=>{
+    const day={di,date:d.date||tr(`第${di+1}天`,`Day ${di+1}`),wd:wdShow(d),title:d.title||''};
+    if(d.notes)rows.push({...day,type:'note',note:d.notes});
+    (d.passes||[]).forEach(p=>{const v=parseFloat(p.cost);rows.push({...day,type:'pass',name:tr('交通票：','Transit pass: ')+passName(p)+(passSpan(p)>1?tr(`（${passSpan(p)} 天）`,` (${passSpan(p)} days)`):''),kind:kindName('transport'),cost:v>0?v:'',cur:v>0?p.cur||t.cur||defCur():''});});
+    d.stops.forEach((s,i)=>{const meal=isMeal(s),p=meal?null:t.places[s.place]||{name:s.place};
+      const hi=meal?(hereOK(d,i)?prevReal(d,i):-1):i,h=hi>=0?d.stops[hi]:null,legs=h&&h.leg&&!hereOK(d,i+1)&&nextReal(d,i)>=0?legParts(h.leg):[];
+      const lc=legs.length?parseFloat(h.legCost)||0:0,lp=lc?legPass(t,di,hi):null,v=parseFloat(s.cost)||0;
+      rows.push({...day,type:'stop',time:s.time||'',end:s.end||'',
+        name:meal?mealName(s.meal)+tr('（地点待定）',' (place TBD)'):p.name,local:p&&p.nameLocal&&p.nameLocal!==p.name?p.nameLocal:'',
+        kind:kindName(meal?'food':p.kind)||'',note:s.note||(p&&p.desc)||'',ownNote:s.note||'',place:meal?'':s.place,legs,
+        cost:v>0?v:'',cur:v>0?s.cur||t.cur||defCur():'',legCost:lc>0&&!lp?lc:'',legCur:lc>0&&!lp?h.legCur||h.cur||t.cur||defCur():'',legPass:lp?passName(lp.p):'',
+        ref:s.ref||'',link:p&&p.link||'',lat:p&&p.lat!=null?p.lat:'',lng:p&&p.lng!=null?p.lng:''});});
+  });
+  return rows;
+}
+/* ---- Excel: sheet 1 the plan (one row per stop, date on every row so it filters), sheet 2 the places ---- */
+const xlCol=n=>{let s='';for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s;};
+function xlSheet(head,rows,widths){
+  const cell=(v,r,c,st)=>{const ref=xlCol(c)+(r+1);if(v===''||v==null)return st?`<c r="${ref}" s="${st}"/>`:'';
+    return typeof v==='number'?`<c r="${ref}"${st?` s="${st}"`:''}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${xe(v)}</t></is></c>`;};
+  const all=[head,...rows],last=xlCol(head.length-1)+all.length;
+  return {last,xml:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="A1:${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${widths.map((w,k)=>`<col min="${k+1}" max="${k+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${all.map((r,ri)=>`<row r="${ri+1}">${r.map((v,c)=>cell(v,ri,c,ri?2:1)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${last}"/></worksheet>`};
+}
+function buildXlsx(t){
+  const H=tr(['日期','星期','当天','开始','结束','地点','当地名称','类型','备注','交通（到下一站）','费用','币种','交通费','币种','预订号','链接','纬度','经度'],['Date','Weekday','Day','Start','End','Place','Local name','Type','Note','Getting to the next stop','Cost','Currency','Fare','Currency','Booking ref','Link','Latitude','Longitude']);
+  const plan=officeRows(t).map(r=>[r.date,r.wd,r.title,r.time||'',r.end||'',r.name||'',r.local||'',r.kind||'',r.note||'',(r.legs||[]).join('\n')+(r.legPass?tr(`（含在${r.legPass}里）`,` (on the ${r.legPass})`):''),r.cost??'',r.cur||'',r.legCost??'',r.legCur||'',r.ref||'',r.link||'',r.lat??'',r.lng??'']);
+  const PH=tr(['名称','当地名称','英文名','类型','介绍','信息','纬度','经度','链接'],['Name','Local name','English name','Type','About','Facts','Latitude','Longitude','Link']);
+  const places=Object.values(t.places).map(p=>[p.name||'',p.nameLocal&&p.nameLocal!==p.name?p.nameLocal:'',p.nameEn&&p.nameEn!==p.name?p.nameEn:'',kindName(p.kind)||'',p.desc||'',(p.facts||[]).map(f=>Array.isArray(f)?f.filter(Boolean).join('：'):String(f)).join('\n'),p.lat??'',p.lng??'',p.link||'']);
+  const names=tr(['行程','地点'],['Plan','Places']),s1=xlSheet(H,plan,[8,6,14,7,7,24,24,7,36,36,9,7,9,7,14,24,10,10]),s2=xlSheet(PH,places,[24,28,24,7,44,36,10,10,24]);
+  const abs=(n,l)=>`'${n}'!$A$1:$${l.replace(/\d+$/,'')}$${l.match(/\d+$/)[0]}`;
+  return zipStore([
+    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${names[0]}" sheetId="1" r:id="rId1"/><sheet name="${names[1]}" sheetId="2" r:id="rId2"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">${abs(names[0],s1.last)}</definedName><definedName name="_xlnm._FilterDatabase" localSheetId="1" hidden="1">${abs(names[1],s2.last)}</definedName></definedNames></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/><family val="2"/></font><font><b/><sz val="11"/><name val="Calibri"/><family val="2"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEEF1F4"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',s1.xml],['xl/worksheets/sheet2.xml',s2.xml]
+  ],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+/* ---- Word: title, then each day as a heading and a two-column table (time | place, note, ride) ---- */
+function buildDocx(t){
+  const R=(s,o={})=>s===''||s==null?'':String(s).split('\n').map((line,k)=>`<w:r><w:rPr>${o.b?'<w:b/>':''}${o.i?'<w:i/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}${o.sz?`<w:sz w:val="${o.sz}"/><w:szCs w:val="${o.sz}"/>`:''}</w:rPr>${k?'<w:br/>':''}<w:t xml:space="preserve">${xe(line)}</w:t></w:r>`).join('');
+  const P=(runs,st,ex='')=>`<w:p>${st||ex?`<w:pPr>${st?`<w:pStyle w:val="${st}"/>`:''}${ex}</w:pPr>`:''}${runs}</w:p>`;
+  const GRAY='6B7280',W1=1300,W2=8338;
+  const cell=(w,ps)=>`<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${ps||'<w:p/>'}</w:tc>`;
+  const rows=officeRows(t),body=[P(R(t.title),'Title')],seen=new Set();
+  const range=t.dateRange||autoRange(t.days),sub=[range,tr(`${t.days.length} 天`,`${t.days.length} days`)].filter(Boolean).join(' · ');
+  body.push(P(R(sub,{c:GRAY})));
+  t.days.forEach((d,di)=>{const rs=rows.filter(r=>r.di===di);
+    body.push(P(R([dayName(d,di),wdShow(d)].filter(Boolean).join(' '))+(d.title?R('  '+d.title,{c:GRAY}):''),'Heading1'));
+    rs.filter(r=>r.type==='note').forEach(r=>body.push(P(R(r.note))));
+    rs.filter(r=>r.type==='pass').forEach(r=>body.push(P(R(r.name)+(r.cost?R('  '+money({[r.cur]:r.cost}),{c:GRAY}):''))));
+    const st=rs.filter(r=>r.type==='stop');if(!st.length)return;
+    const tr_=st.map(r=>{const tm=r.time&&r.end?`${r.time}–${r.end}`:r.time||(r.end?tr(`${r.end} 出发`,`leave ${r.end}`):'');
+      const info=[r.cost?money({[r.cur]:r.cost}):'',r.ref?tr(`预订号 ${r.ref}`,`Ref ${r.ref}`):''].filter(Boolean).join(' · ');
+      /* a place's own description once, at its first visit; a stop's own note every time */
+      const note=r.ownNote||(r.place&&!seen.has(r.place)?r.note:'');if(r.place)seen.add(r.place);
+      let ps=P(R(r.name,{b:1})+(r.local?R('  '+r.local,{c:GRAY,sz:18}):''))+(note?P(R(note,{sz:20})):'')+(info?P(R(info,{c:GRAY,sz:18})):'');
+      if(r.legs.length){const fare=r.legCost?'  '+money({[r.legCur]:r.legCost}):r.legPass?tr(`  含在${r.legPass}里`,`  on the ${r.legPass}`):'';
+        ps+=P(R(r.legs.map(x=>'↓ '+x).join('\n')+fare,{c:GRAY,sz:18}),'','<w:spacing w:before="60"/>');}
+      return `<w:tr><w:trPr><w:cantSplit/></w:trPr>${cell(W1,P(R(tm,{b:1})))}${cell(W2,ps)}</w:tr>`;}).join('');
+    body.push(`<w:tbl><w:tblPr><w:tblW w:w="${W1+W2}" w:type="dxa"/><w:tblBorders><w:insideH w:val="single" w:sz="4" w:space="0" w:color="E5E7EB"/></w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W1}"/><w:gridCol w:w="${W2}"/></w:tblGrid>${tr_}</w:tbl>`);
+  });
+  const all=costSums(t.days);
+  if(Object.keys(all).some(c=>all[c]>0)){const bk=costByKind(t);body.push(P(R(tr('费用','Costs')),'Heading1'));
+    ['hotel','transport','sight','food'].filter(k=>bk[k]).forEach(k=>body.push(P(R(kindName(k)+'  ')+R(money(bk[k]),{b:1}))));
+    body.push(P(R(tr('合计  ','Total  '))+R(money(all),{b:1})));}
+  if((t.todo||[]).length){body.push(P(R(tr('行前清单','Before you go')),'Heading1'));t.todo.forEach(x=>body.push(P(R((x.done?'☑ ':'☐ ')+x.text))));}
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body.join('')}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei" w:cs="Calibri"/><w:sz w:val="21"/><w:szCs w:val="21"/><w:lang w:val="${lang==='en'?'en-GB':'zh-CN'}" w:eastAsia="zh-CN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="40" w:line="264" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:spacing w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/><w:szCs w:val="40"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr></w:style></w:styles>`;
+  return zipStore([
+    ['[Content_Types].xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>`],
+    ['_rels/.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`],
+    ['word/document.xml',doc],
+    ['word/_rels/document.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ['word/styles.xml',styles]
+  ],'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+function exportOffice(kind){
+  try{download(kind==='xlsx'?buildXlsx(T):buildDocx(T),fileBase()+'.'+kind);toast(tr('已下载','Downloaded'),null,null,'ok');}
+  catch(e){toast(tr('导出失败','Export failed'),null,null,'err');}
 }
 
 /* an element between the finger and the list that scrolls sideways itself (the 16-day weather) keeps the swipe */
