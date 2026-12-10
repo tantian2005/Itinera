@@ -2,7 +2,7 @@
    connection never leaves a white screen. The page (index.html, manifest) is refreshed in the background; when it
    changed, open pages are told so they can offer a reload. Files with fixed content (lib/, fonts/, icons/) come
    straight from the cache. Map tiles and search are not cached. */
-var CACHE = 'itinera-v29';
+var CACHE = 'itinera-v30';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/favicon-32.png', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png',
   'lib/leaflet-1.9.4.js', 'lib/leaflet-1.9.4.css', 'fonts/barlow-condensed-500.woff2', 'fonts/barlow-condensed-600.woff2', 'fonts/barlow-condensed-700.woff2'];
 self.addEventListener('install', function (e) {
