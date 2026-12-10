@@ -1425,6 +1425,10 @@ button.st-time:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .leg-fee.in-pass{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .leg-fee.in-pass .ico{width:14px;height:14px;color:var(--accent)}
 .leg-fee.in-pass s{opacity:.75}
+.pass-tg{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;margin:-4px 0 -4px -4px;border-radius:var(--r-pill);cursor:pointer;color:var(--muted)}
+.pass-tg.on{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.pass-tg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+@media (pointer:coarse){.pass-tg::after{content:"";position:absolute;inset:-9px}}
 .ps-menu{width:min(300px,calc(100vw - 16px))}
 .ps-card{gap:8px}
 .ps-name{font-size:15px;font-weight:600;font-family:inherit;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--r-m);padding:9px 10px;width:100%;box-sizing:border-box}
@@ -1711,7 +1715,7 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 10. leg 写在出发的那一站，说明怎么去下一站。多段交通用"；"分开。只有攻略给了时间的那段才以时间段开头，例如"08:05–09:13 Thameslink 到 Brighton；09:21–10:21 12X 巴士到 Seven Sisters"；没给时间就只写交通，例如"地铁 4 号线"。火车、航班、轮渡有车次或航班号时，写上车次或航班号和时刻表上的出发、到达时间，例如"14:31–15:57 Eurostar 9031 到伦敦圣潘克拉斯"、"07:50–10:55 MU5101 上海虹桥→北京首都"：App 把 leg 里的时间段当作固定班次，下一站的到达时间就用它。同一段交通只写一次。
 11. mode 写去下一站的主要交通方式，只能是 walk、bike、subway、bus、tram、train、car、boat、flight 之一。
 12. 费用和预订写在这一站：cost 是数字（不带币种符号），cur 是币种代码，ref 是预订号、确认号或票号。门票写在景点那一站，住宿写在入住那一站。车票、机票、船票、打车和租车这类途中的费用写在出发那一站的 legCost（数字）和 legCur（币种代码），车票、航班的订单号写在这一站的 ref。费用用攻略里写的币种，不同国家各用当地币种，不要自己换算：App 会把合计换算成用户选的币种。攻略没写就省略。
-   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交和电车。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。
+   公交地铁的一日票、多日票、周票、72 小时卡和按天封顶（如伦敦 Oyster 每日封顶）写在开始用的那一天的 passes 里，例如 "passes":[{"name":"Navigo 周票","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]。days 是覆盖的天数（72 小时卡写 3，一日票省略），modes 是能坐的交通方式，只能是 subway、bus、tram、train、boat，省略就是地铁、公交、电车和市郊火车。这几天里票能坐的那几段不用再写 legCost，App 不会重复计算。App 默认把这几天里 modes 内、直线 40 km 以内的段算进票（巴黎 RER 去凡尔赛算，TGV 去里昂不算）；攻略说某段不能用这张票（如机场线要另买票），就在出发那一站写 "pass":false，反过来远一点但能用票的段写 "pass":true。
    连住几晚的住处：每天开头和结尾都用同一个 hotel 的 id，desc 写"住 N 晚"，整段住宿的总价只写一次，写在入住那天到达住处的那一站。
 13. 交通安排都写进 leg，不要写进 notes。notes 只写起床、早饭、提醒等不在具体地点的事；没写具体店名的吃饭也写进 notes。
    在某一站要做的事、要注意的事写进这一站的 note；同一个地方在不同时间去，可以写不同的 note。
@@ -1777,7 +1781,7 @@ Requirements:
 10. leg belongs to the stop you leave from and describes how to get to the next stop. Separate several legs with ";". Start a leg with its time period only when the guide gives the time, for example "08:05–09:13 Thameslink to Brighton; 09:21–10:21 bus 12X to Seven Sisters"; otherwise write just the transport, such as "Metro line 4". For a train, flight or ferry with a number, write the number and the timetabled departure and arrival, for example "14:31–15:57 Eurostar 9031 to London St Pancras" or "07:50–10:55 BA 304 London Heathrow → Paris CDG": the app treats a time period in leg as a fixed timetable and uses it for the arrival at the next stop. Write each leg only once.
 11. mode is the main way to the next stop: one of walk, bike, subway, bus, tram, train, car, boat, flight.
 12. Costs and bookings go on the stop: cost is a number (no currency sign), cur the currency code, and ref the booking, confirmation or ticket number. Tickets go on the sight's stop and a hotel on the stop where you check in. Fares on the way (train, flight, ferry, taxi, car hire) go in legCost (a number) and legCur (currency code) on the stop you leave from, with the train or flight booking number in that stop's ref. Keep each price in the currency the guide gives, each country in its own currency, and do not convert: the app converts the totals into the currency the user picks. Leave them out if the guide does not give them.
-   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus and tram. Rides on those days that the pass covers need no legCost: the app does not count them twice.
+   Day passes, multi-day passes, weekly passes, 72-hour cards and daily fare caps for public transport (such as the London Oyster daily cap) go in "passes" on the day they start, for example "passes":[{"name":"Navigo weekly pass","cost":31.6,"cur":"EUR","days":5,"modes":["subway","bus","tram","train"]}]. days is how many days it covers (3 for a 72-hour card; leave it out for a day pass), modes what it can be used on, only subway, bus, tram, train or boat; without modes it covers metro, bus, tram and local trains. Rides on those days that the pass covers need no legCost: the app does not count them twice. By default the app puts a ride on the pass when its modes are in modes and it stays within 40 km in a straight line (the RER to Versailles is on a Paris pass, a TGV to Lyon is not); when the guide says a ride is not covered (an airport line needing its own ticket, say), write "pass":false on the stop it leaves from, and "pass":true for a longer ride the pass does cover.
    A stay of several nights: use the same hotel id at the start and end of each day, write "N nights" in desc, and write the price of the whole stay only once, on the stop where you arrive on the check-in day.
 13. All transport goes into leg, never into notes. notes is only for things without a place, such as wake-up time, breakfast and reminders; meals without a named restaurant also go there.
    What to do or remember at a stop goes into that stop's note; the same place visited at different times can have different notes.
@@ -2187,7 +2191,7 @@ function normalize(raw){
       const md=normMode(pick(s,A.mode));
       const lc=parseFloat(String(pick(s,['legCost','fare','legPrice','交通费用','车费'])??'').replace(/[^\d.]/g,'')),lcur=str(pick(s,['legCur','fareCur','legCurrency'])).toUpperCase();
       const note=str(pick(s,A.snote)),cost=parseFloat(String(pick(s,A.scost)??'').replace(/[^\d.]/g,'')),cur=str(pick(s,A.scur)).toUpperCase(),bref=str(pick(s,A.sref));
-      return {place:pid,time:t0,end:normTime(pick(s,A.end))||t1,leg:str(pick(s,A.leg)),...(md?{mode:md}:{}),...(note?{note}:{}),...(cost>0?{cost:String(cost)}:{}),...(cost>0&&/^[A-Z]{3}$/.test(cur)?{cur}:{}),...(bref?{ref:bref}:{}),...(lc>0?{legCost:String(lc)}:{}),...(lc>0&&/^[A-Z]{3}$/.test(lcur)?{legCur:lcur}:{}),...(+s.stay>0&&+s.stay<=1440?{stay:Math.round(+s.stay)}:{}),...(s.ta?{ta:1}:{}),...(s.ea?{ea:1}:{})};
+      return {place:pid,time:t0,end:normTime(pick(s,A.end))||t1,leg:str(pick(s,A.leg)),...(md?{mode:md}:{}),...(note?{note}:{}),...(cost>0?{cost:String(cost)}:{}),...(cost>0&&/^[A-Z]{3}$/.test(cur)?{cur}:{}),...(bref?{ref:bref}:{}),...(lc>0?{legCost:String(lc)}:{}),...(lc>0&&/^[A-Z]{3}$/.test(lcur)?{legCur:lcur}:{}),...(+s.stay>0&&+s.stay<=1440?{stay:Math.round(+s.stay)}:{}),...(s.ta?{ta:1}:{}),...(s.ea?{ea:1}:{}),...(s.pass===true||s.pass===1?{pass:1}:s.pass===false||s.pass===0?{pass:0}:{})};
     }).filter(Boolean);
     const wd=pick(d,A.weekday);
     const nt=inferTimes(stops);if(nt)inferred+=nt;
@@ -2228,7 +2232,7 @@ function exportCore(t){
     if(p.link)o.link=p.link;places[id]=o;
   }
   return {version:1,title:t.title,dateRange:t.dateRange,...(t.year?{year:t.year}:{}),...(t.cur?{currency:t.cur}:{}),...(t.slack!=null?{slack:t.slack}:{}),...(t.ignore&&t.ignore.length?{ignore:t.ignore}:{}),places,
-    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o={place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;return o;})})),
+    days:t.days.map(d=>({date:d.date,weekday:d.weekday,title:d.title,notes:d.notes,stops:d.stops.map(s=>{const o={place:s.place,time:s.time};if(s.end)o.end=s.end;if(s.mode)o.mode=s.mode;o.leg=s.leg;if(s.note)o.note=s.note;if(s.cost){o.cost=s.cost;o.cur=s.cur||t.cur||'';}if(s.ref)o.ref=s.ref;if(s.legCost){o.legCost=s.legCost;o.legCur=s.legCur||s.cur||t.cur||'';}if(s.stay)o.stay=s.stay;if(s.ta)o.ta=1;if(s.ea)o.ea=1;if(s.pass===1)o.pass=true;if(s.pass===0)o.pass=false;return o;})})),
     backups:[...t.backups],...(t.todo&&t.todo.length?{todo:t.todo.map(x=>({text:x.text,done:!!x.done}))}:{})};
 }
 
@@ -2968,7 +2972,7 @@ async function loadFx(){if(fxBusy||(fxRates&&Date.now()-(fxRates._t||0)<12*3600e
 /* ================= transit passes: day, multi-day and week tickets =================
    d.passes=[{name,cost,cur,days,modes}] sits on the day it starts and covers that day and the days after it.
    A ride on those days by one of its modes is on the pass: its own fare is not counted again. */
-const PASS_MODES=['subway','bus','tram','train','boat'],PASS_DEF=['subway','bus','tram'];
+const PASS_MODES=['subway','bus','tram','train','boat'],PASS_DEF=['subway','bus','tram','train'];
 const passModes=p=>{const m=Array.isArray(p&&p.modes)?p.modes.filter(x=>PASS_MODES.includes(x)):[];return m.length?m:PASS_DEF;};
 const passSpan=p=>Math.max(1,Math.min(31,Math.round(+(p&&p.days))||1));
 const passName=p=>p.name||(passSpan(p)>1?tr(`${passSpan(p)} 日票`,`${passSpan(p)}-day pass`):tr('一日票','Day pass'));
@@ -2980,9 +2984,18 @@ function passesOn(t,di){const out=[];if(!t||!(di>=0))return out;
 function rideModes(t,d,i){const s=d.stops[i],info=t===T?legInfo(d,i):null;
   const m=info?info.items.map(x=>x.mode):legParts(s.leg).map(x=>kwMode(x)||s.mode||'').concat(s.leg?[]:[s.mode||'']);
   return m.filter(x=>x&&x!=='walk'&&x!=='bike');}
-/* the pass that covers the ride from stop i of day di, or null */
-function legPass(t,di,i){const d=t&&t.days[di];if(!d||!d.stops[i+1])return null;const ps=passesOn(t,di);if(!ps.length)return null;
-  const m=rideModes(t,d,i);if(!m.length)return null;return ps.find(x=>{const ok=passModes(x.p);return m.every(y=>ok.includes(y));})||null;}
+/* the pass that covers the ride from stop i of day di, or null.
+   Automatically: every vehicle of the ride is one the pass takes, and the ride stays local (at most PASS_KM in a straight line),
+   so the RER to Versailles is on a Paris pass and a TGV to Lyon is not. A ride marked by hand (s.pass 1 or 0) wins. */
+const PASS_KM=40;
+function legPassAuto(t,di,i){const d=t.days[di],s=d.stops[i],ps=passesOn(t,di);if(!ps.length)return null;
+  const p=t.places[s.place],q=t.places[d.stops[i+1].place];if(p&&q&&km(p,q)>PASS_KM)return null;
+  const m=rideModes(t,d,i);if(!m.length||m.includes('flight'))return null;return ps.find(x=>{const ok=passModes(x.p);return m.every(y=>ok.includes(y));})||null;}
+function legPass(t,di,i){const d=t&&t.days[di];if(!d||!d.stops[i+1])return null;const s=d.stops[i];
+  if(s.pass===0)return null;if(s.pass===1)return passesOn(t,di)[0]||null;return legPassAuto(t,di,i);}
+/* tap the ticket or coin beside a fare on a pass day: in the pass or not, against what the app worked out */
+function togglePass(di,i){const S=T.days[di]&&T.days[di].stops[i];if(!S)return;const on=!legPass(T,di,i);
+  commit(()=>{delete S.pass;if(!!legPassAuto(T,di,i)!==on)S.pass=on?1:0;},on?tr('这段算进交通票','This ride is on the pass'):tr('这段单独买票','This ride is paid separately'));}
 function costSums(days){const o={};days.forEach(d=>{const di=T?T.days.indexOf(d):-1;
   (Array.isArray(d.passes)?d.passes:[]).forEach(p=>{const v=parseFloat(p.cost);if(v>0){const c=passCur(p);o[c]=(o[c]||0)+v;}});
   d.stops.forEach((s,i)=>{const v=parseFloat(s.cost);if(v>0){const c=s.cur||stopCur(s);o[c]=(o[c]||0)+v;}
@@ -3180,7 +3193,7 @@ function stopRowEdit(d,di,s,i){
   let leg='';
   if(nx){
     const info=legInfo(d,i),m=s.mode||(info&&info.items[0]?info.items[0].mode:'route');
-    leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea><span class="v-cost leg-fare">${legPass(T,di,i)?`<i title="${esc(tr('含在交通票里','On a transit pass'))}">${DI.ticket}</i>`:DI.coin}<input class="qi" data-sf="legCost" inputmode="decimal" value="${esc(s.legCost??'')}" placeholder="${tr('车费','Fare')}" aria-label="${tr('这段交通的费用','Fare for this journey')}">${s.legCost?`<select data-sf="legCur" aria-label="${tr('币种','Currency')}">${curOpts(s.legCur||stopCur(s),stopCur(s))}</select>`:''}</span></div></div></div>`;
+    leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea><span class="v-cost leg-fare">${passesOn(T,di).length&&rideModes(T,d,i).length?(on=>`<button type="button" class="pass-tg${on?' on':''}" data-pass-tg="${di}:${i}" aria-pressed="${on}" title="${esc(on?tr('含在交通票里，点按改成单独买票','On the pass; tap to pay separately'):tr('单独买票，点按算进交通票','Paid separately; tap to put it on the pass'))}" aria-label="${esc(tr('算进交通票','On the transit pass'))}">${on?DI.ticket:DI.coin}</button>`)(!!legPass(T,di,i)):DI.coin}<input class="qi" data-sf="legCost" inputmode="decimal" value="${esc(s.legCost??'')}" placeholder="${tr('车费','Fare')}" aria-label="${tr('这段交通的费用','Fare for this journey')}">${s.legCost?`<select data-sf="legCur" aria-label="${tr('币种','Currency')}">${curOpts(s.legCur||stopCur(s),stopCur(s))}</select>`:''}</span></div></div></div>`;
   }
   return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span></div><div class="st-leg st-nrow"><span></span><span class="${nx?'st-rail':''}"></span><div class="leg-list"><div class="note-row">${stayPick(s,di,i)}<textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div></div>${leg}</li>`;
 }
@@ -3315,6 +3328,7 @@ panel.addEventListener('click',e=>{
     copyText(txt).then(ok=>toast(ok?tr('已复制，发给 AI 后导入新的 JSON','Copied. Send it to the AI, then import the new JSON'):tr('无法复制','Could not copy')));return;}
   if(b.dataset.day!=null){setDay(+b.dataset.day);return;}
   if(b.dataset.addPass!=null){e.stopPropagation();addPass(+b.dataset.addPass);return;}
+  if(b.dataset.passTg!=null){e.stopPropagation();const [a,j]=b.dataset.passTg.split(':').map(Number);togglePass(a,j);return;}
   if(b.dataset.pass!=null){e.stopPropagation();const [a,j]=b.dataset.pass.split(':').map(Number);passEdit(b,a,j);return;}
   if(b.dataset.editDay!=null){editDay=+b.dataset.editDay;renderList();const s=panel.querySelector('[data-ed]');if(s)s.scrollIntoView({block:'nearest'});return;}
   if(b.hasAttribute('data-done')){editDay=null;renderList();return;}
