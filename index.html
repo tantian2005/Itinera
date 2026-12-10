@@ -337,8 +337,6 @@ body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!impor
 .v-t input[type=text]:hover{background:var(--panel)}
 .v-t input[type=text]:focus{background:var(--field);outline:1px solid var(--accent)}
 .v-t input[type=text]::placeholder{color:var(--muted);opacity:.6}
-.v-t .tpick{width:auto;min-width:44px;text-align:center;font-size:14px}
-.v-t .tpick input{all:unset;position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
 .v-move{margin-left:auto;max-width:44%;font-size:12.5px;padding:4px 6px;border-radius:var(--r-xs);border:1px solid var(--line);background:var(--panel);color:var(--muted)}
 .visit textarea.v-note{display:block;width:100%;font-size:13.5px;padding:6px 8px;border-radius:var(--r-xs);background:var(--panel)}
 .gm{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:var(--r-s);overflow:hidden}
@@ -410,27 +408,9 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 .found button{all:unset;cursor:pointer;padding:6px 8px;border-radius:var(--r-xs);border:1px solid var(--line);font-size:13px}
 .found button:hover{border-color:var(--accent)}
 .found small{color:var(--muted);font-size:12px}
-.day.editing{background:color-mix(in srgb,var(--c) 5%,var(--panel))}
 .ed-top{display:grid;grid-template-columns:90px 80px 1fr;gap:6px;margin-bottom:6px}
 .ed-top .fi.title{grid-column:1/-1;font-weight:700;font-size:15px}
-.erows{list-style:none;margin:8px 0 6px;padding:0}
-.erow{display:grid;grid-template-columns:auto 96px 1fr auto;gap:5px 6px;align-items:center;padding:7px 0;border-top:1px dashed var(--line)}
-.erow .leg-in{grid-column:2/-1;color:var(--muted)}
-.erows.stops{padding:0}
-.erows.stops::before{display:none}
-.erows.stops:empty{margin-left:0}
-.erow .ops{display:flex;gap:0}
-.ed-foot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
-.ed-foot .sp{flex:1}
-.ed-foot .fi.addstop[data-shift]{flex:1 1 92px;width:auto;min-width:0}
-.ed-foot .fi.addstop:not([data-shift]){flex:3 1 92px;min-width:0}
-.ed-foot{flex-wrap:nowrap;gap:6px}
-.ed-foot .sp{min-width:0}
-.ed-foot .ed-add{flex:1 1 auto;min-width:0;padding:0}
-.ed-foot .ed-add>.ico{left:13px;top:50%}
-.ed-foot .ed-add .fi.addstop{width:100%;padding-left:36px;text-overflow:ellipsis}
 .selbtn{position:relative;overflow:hidden}
-@media (max-width:420px){.ed-foot{flex-wrap:wrap;justify-content:flex-end}.ed-foot .ed-add{flex-basis:100%}}
 .selbtn select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;padding:0;margin:0;appearance:none}
 .selbtn:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 /* detail */
@@ -602,7 +582,7 @@ textarea.qi,textarea.fi{resize:none;overflow:hidden;line-height:1.5}
 /* drag to reorder in the side panel */
 .grip{all:unset;box-sizing:border-box;flex:none;width:24px;height:28px;display:grid;place-items:center;color:var(--muted);cursor:grab;opacity:0;touch-action:none;border-radius:var(--r-xs)}
 .grip svg{width:10px;height:16px;fill:currentColor}
-.st-row:hover .grip,.bkw:hover .grip,.erow .grip,.grip:focus-visible{opacity:.75}
+.st-row:hover .grip,.bkw:hover .grip,.grip:focus-visible{opacity:.75}
 .grip:hover{opacity:1;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .grip:focus-visible{outline:2px solid var(--accent)}
 @media (hover:none){.grip{opacity:.5}}
@@ -643,12 +623,6 @@ body.dnd-on,body.dnd-on *{cursor:grabbing!important;user-select:none!important}
 .menu button.danger{color:var(--danger)}
 .menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
 /* time and transport inputs in the day editor */
-.erow{grid-template-columns:auto minmax(0,1fr) auto!important;row-gap:6px!important}
-.erow .tm2,.erow .legrow{grid-column:2/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.erow .legrow{grid-template-columns:minmax(110px,.8fr) 1.6fr}
-.erow .tm2 label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);min-width:0}
-.erow .tm2 input{flex:1;min-width:0}
-.erow .leg-in{grid-column:auto!important}
 /* image preview */
 .poster{position:fixed;inset:0;z-index:5000;background:rgba(10,14,20,.72);display:flex;flex-direction:column;align-items:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
 .poster .pv-img{flex:1;min-height:0;overflow:auto;width:min(560px,100%);border-radius:var(--r-l);background:#fff}
@@ -677,43 +651,7 @@ button.ttl .ico{flex:none;color:var(--muted);width:20px;height:20px}
 .ibtn.sm{width:28px;height:28px;border:0}
 .ibtn.sm .ico{width:15px;height:15px}
 /* editing a day in place */
-.badge.ed{gap:1px}
-.badge.ed input{all:unset;box-sizing:border-box;width:100%;text-align:center;color:inherit;cursor:text;border-radius:4px}
-.badge.ed input:first-child{font:700 17px/1.1 var(--font-sign)}
-.badge.ed input:last-child{font:600 12px/1.1 var(--font-sign);opacity:.9}
-.badge.ed input:focus{background:rgba(255,255,255,.22)}
-.badge.ed input::placeholder{color:inherit;opacity:.6}
-.qi.dtitle{font-size:16px;font-weight:700;line-height:1.3;width:calc(100% + 14px);text-overflow:ellipsis}
-textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px;border-radius:var(--r-s);background:color-mix(in srgb,var(--c) 7%,transparent);font-size:13px}
-.day.editing .st-row,.day.editing .st-leg{grid-template-columns:62px 20px minmax(0,1fr) auto}
-.st-time.ed{gap:1px}
-.st-time.ed input{all:unset;box-sizing:border-box;width:62px;text-align:right;font:600 15px/1.2 var(--font-sign);color:var(--c);font-variant-numeric:tabular-nums;border-radius:var(--r-xs);padding:1px 3px;cursor:text}
-.st-time.ed input+input,.st-time.ed .tpick+.tpick{font-size:13px;font-weight:500;color:var(--muted)}
-.tpick{position:relative;display:block;width:62px;text-align:right;font:600 15px/1.2 var(--font-sign);color:var(--c);font-variant-numeric:tabular-nums;padding:2px 3px;border-radius:var(--r-xs)}
-.tpick:focus-within{outline:1px solid var(--accent);background:var(--field)}
-.tpick.nil>span{opacity:.35;font-weight:500;letter-spacing:.04em}
-.st-time.ed .tpick input{all:unset;position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}
-.st-time.ed input:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
-.st-time.ed input:focus{background:var(--field);outline:1px solid var(--accent)}
-.st-time.ed input::-webkit-calendar-picker-indicator{display:none}
-.st-ops{display:flex;align-items:center}
-.leg-edit{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;align-items:start;padding:3px 8px 3px 4px;border-radius:var(--r-s);background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.md-pick{position:relative;display:inline-flex;align-items:center;gap:1px;padding:4px 3px 4px 5px;border-radius:var(--r-xs);color:var(--c);cursor:pointer}
-.md-pick:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
-.md-pick:focus-within{outline:2px solid var(--accent)}
-.md-pick .ico{width:16px;height:16px}
-.md-pick::after{content:"";width:0;height:0;border:4px solid transparent;border-top-color:var(--muted);margin:4px 0 0 2px}
-.md-pick select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
-.leg-edit .qi{width:100%;margin:0;padding:3px 4px;font-size:13px;color:var(--ink)}
-.leg-edit .leg-fare{grid-column:2;justify-self:start;gap:4px;color:var(--muted)}
-.leg-edit .leg-fare .ico{width:15px;height:15px}
-.leg-edit .leg-fare .qi{width:64px;text-align:left;padding:1px 4px}
-.leg-edit .leg-fare .qi:placeholder-shown{width:44px}
-.leg-edit .leg-fare select{border:0;background:transparent;font-size:12.5px;color:var(--muted);padding:2px}
 .leg-fee{font-style:normal;margin-left:6px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
-.day.editing .ed-foot{margin-top:6px}
-.day.editing .day-t{flex:1}
-.day.editing .badge{flex-direction:column}
 .day-add{display:flex;padding:2px 0 4px 72px}
 .day-add .fi.addstop{max-width:none}
 .fi.addstop{width:auto;flex:1;max-width:280px;border-style:dashed;background:transparent;color:var(--muted)}
@@ -770,7 +708,7 @@ textarea.qi.notes-ed{display:block;width:100%;margin:10px 0 2px;padding:8px 11px
 /* ---------- touch: no page zoom, pressed feedback, bigger hit areas, no long-press menus ---------- */
 html{touch-action:pan-x pan-y}
 body{-webkit-tap-highlight-color:transparent}
-button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.grip,.md-pick,.leaflet-marker-icon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.grip,.leaflet-marker-icon{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .btn:active:not(:disabled),.chip:active,.ibtn:active,.xbtn:active,.info:active,.homefab:active,.cg button:active{transform:scale(.95)}
 .tbar button:active:not(:disabled),.ms-item:active,.trip:active,.menu button:active{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .sample:active{transform:scale(.98)}
@@ -778,7 +716,9 @@ button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.gri
 @media (pointer:coarse){
   button,a,label,input,textarea,select,[role="button"]{touch-action:manipulation}
   /* at least 44px to hit, even where the visible control is smaller */
-  .info,.ibtn,.xbtn,.grip,.md-pick,.st-time.ed .tpick{position:relative}
+  .info,.ibtn,.xbtn,.grip{position:relative}
+  /* time fields open the 24-hour picker: a taller hit area, no text caret */
+  input.t24{caret-color:transparent;cursor:pointer}
   .info::before,.ibtn::before,.xbtn::before,.grip::before{content:"";position:absolute;inset:-8px;border-radius:inherit}
   /* small icon buttons in the list and on cards get a 44px touch area too */
   .st-leg>.leg-go{position:relative}
@@ -787,7 +727,6 @@ button,a,label,select,.chip,.trip,.sample,.ms-item,.mk,.mkw,.tbar,.cg,.grab,.gri
   .info{width:24px;height:24px}
   .ibtn{width:38px;height:38px}
   .grip{opacity:.7}
-  .md-pick{padding:8px 5px 8px 7px}
   .tbar button{min-height:44px}
 }
 /* touch screens: no file dropping, and the map is zoomed with two fingers */
@@ -820,7 +759,7 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 @media print{
   @page{margin:14mm}
   html,body{background:#fff!important;color:#000!important}
-  #home,.mapwrap,.split,.tbar,.grab,.chips,.ed-foot,.day-add,.adds,.warnbox,.ibtn,.grip,.leg-go,.toast,.menu,.sect,.st-ops,.ttl svg{display:none!important}
+  #home,.mapwrap,.split,.tbar,.grab,.chips,.day-add,.adds,.warnbox,.ibtn,.grip,.leg-go,.toast,.menu,.sect,.ttl svg{display:none!important}
   body.in-app,html.iosapp body.in-app{position:static!important;height:auto!important;overflow:visible!important}
   .app{position:static!important;display:block!important;height:auto!important}
   .side,#side{position:static!important;width:auto!important;height:auto!important;box-shadow:none!important;border:0!important;transform:none!important}
@@ -1231,8 +1170,6 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
 .day+.day,.cards+.day,.warnbox+.day{border-top:8px solid color-mix(in srgb,var(--ink) 4%,var(--panel))}
 .day-h{padding:12px 0 8px}
 .day-h::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--panel),transparent);pointer-events:none}
-.day.editing .day-h::after{display:none}
-.day.editing .day-h .ibtn{width:34px;height:34px}
 .badge{width:48px;height:48px;border-radius:var(--r-l)}
 .day-t h2{font-size:16.5px}
 .day-h .ibtn,.day-h .ibtn:not(.sm):not(.pri){width:36px;height:36px;border:0;border-radius:50%;box-shadow:none;background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent)}
@@ -1272,7 +1209,7 @@ li.stop.past:hover,li.stop.past:focus-within{opacity:1}
 .day-add .fi.addstop{padding-left:40px}
 button.fi.addstop{appearance:none;cursor:pointer;text-align:left;font:inherit;font-weight:600;width:100%}
 /* an empty day shows no drop box until something is being dragged */
-.stops:empty,.erows.stops:empty{min-height:0;border:0;margin-top:4px;margin-bottom:0}
+.stops:empty{min-height:0;border:0;margin-top:4px;margin-bottom:0}
 .stops:empty::after{display:none}
 body.dnd-on .stops:empty{min-height:40px;border:1.5px dashed var(--line);margin:12px 0 4px}
 body.dnd-on .stops:empty::after{display:block}
@@ -1406,8 +1343,6 @@ body.dnd-on .gtip{opacity:0!important;visibility:hidden}
 .stay.nil{color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);font-weight:500}
 .stay select{all:unset;position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
 .stay:focus-within{outline:2px solid var(--accent);outline-offset:1px}
-.note-row{display:flex;align-items:flex-start;gap:6px;min-width:0}
-.note-row .st-note{flex:1;min-width:0}
 .visit .v-h .stay{margin-left:6px}
 /* quick time card */
 button.st-time{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-family:var(--font-sign);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer;border-radius:var(--r-s);padding:2px 4px;margin:-2px -4px}
@@ -1423,7 +1358,6 @@ button.st-time:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pass:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .pass.add{color:var(--muted);background:none;border-style:dashed;border-color:var(--line);font-weight:500}
 .pass.add .ico{color:var(--muted);width:14px;height:14px}
-.editing .passes{margin-bottom:6px}
 @media (pointer:coarse){.pass::after{content:"";position:absolute;inset:-6px -2px}}
 .leg-fee.in-pass{display:inline-flex;align-items:center;gap:3px;vertical-align:-2px}
 .leg-fee.in-pass .ico{width:14px;height:14px;color:var(--accent)}
@@ -1478,7 +1412,7 @@ body.dnd-chips .dnd-lift{opacity:0}
 @media (min-width:601px){.ro-bar{left:calc(var(--sw,400px) + (100% - var(--sw,400px))/2);top:72px}}
 @media (max-width:600px){.ro-bar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 86px)}}
 @media (max-width:600px){body.ro #app .scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
-body.ro .grip,body.ro .st-ops,body.ro [data-edit-day],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
+body.ro .grip,body.ro [data-day-menu],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
 body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #panel [data-tq],body.ro #tTitle{pointer-events:none}
 /* on the trip: the next stop on today's plan */
 .now-line{scroll-margin-top:104px}
@@ -1502,11 +1436,6 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 @container (max-width:300px){
   #panel .leg-list .leg-chip>.leg-dist{float:none;display:block;margin:0}
   #panel .leg-list .leg-chip>.lp>b:has(+span:not(.nw)){width:auto}
-  .note-row{flex-wrap:wrap}
-  .note-row .st-note{flex-basis:100%}
-  .day.editing .day-h{flex-wrap:wrap;row-gap:6px}
-  .day.editing .day-h .day-t{flex:1 1 calc(100% - 80px)}
-  .day.editing .day-h .ibtn[data-mv-day="0"],.day.editing .day-h>.ibtn:first-of-type{margin-left:auto}
 }
 /* import: two action tiles, the paste box, one button */
 .p-import{max-width:600px;margin-inline:auto;width:100%}
@@ -1588,8 +1517,6 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
   /* times, stays and day tags in the list and on the place card */
   button.st-time{position:relative}
   button.st-time::before{content:"";position:absolute;inset:-6px -6px}
-  .v-t .tpick input{inset:-11px -3px;width:auto;height:auto}
-  .st-time.ed .tpick input{inset:-4px -8px;width:auto;height:auto}
   .stay select{inset:-7px -2px}
   .tag{position:relative}
   .tag::before{content:"";position:absolute;inset:-10px -3px}
@@ -1621,7 +1548,6 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 .place.meal-b .tbd{flex:none;font-size:11.5px;font-weight:600;line-height:1;padding:4px 7px;border-radius:var(--r-pill);color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .day-add{gap:8px}
 .day-add .meal-add{flex:none;width:40px;height:40px;margin-top:0;color:var(--accent);border-radius:var(--r-l)}
-.ed-foot .meal-add{flex:none}
 .meal-menu{width:272px}
 .meal-menu{max-height:calc(100dvh - 16px);overflow:auto}
 .meal-menu .mk-seg{display:flex;gap:2px;padding:3px;margin:2px 2px 8px;border-radius:var(--r-l);background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -1646,7 +1572,6 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 .si-l{min-width:0;display:flex;flex-direction:column;gap:2px}
 .si-i{display:flex;align-items:flex-start;gap:6px;min-width:0}
 .stop:last-child>.st-iss .st-rail::before{display:none}
-.day.editing .st-iss{grid-template-columns:62px 20px minmax(0,1fr) auto}
 .si-dot{all:unset;box-sizing:border-box;flex:none;position:relative;width:18px;height:18px;display:grid;place-items:center;margin-top:1px}
 .si-dot>i{width:8px;height:8px;border-radius:50%;background:var(--warn);box-shadow:0 0 0 3px color-mix(in srgb,var(--warn) 22%,transparent)}
 button.si-dot{cursor:pointer;border-radius:50%}
@@ -1747,6 +1672,34 @@ li.stop.loc>.st-row,.bkw.loc{animation:locBg 1.6s var(--ease-out);border-radius:
 @media (max-width:820px){.onb{margin:10px 14px 2px}.onb-in,.onb-row input{font-size:16px}}
 @media (pointer:coarse){.onb-x{width:40px;height:40px;margin:-5px -5px -5px 0}.onb-go{height:44px}.onb-row input{height:44px}}
 /* /phase7b */
+.menu.tpk{position:fixed;z-index:3200;min-width:0;width:min(312px,calc(100vw - 16px));padding:12px;display:flex;flex-direction:column;gap:10px}
+.tpk-v{font:600 28px/1 var(--font-sign);font-variant-numeric:tabular-nums;text-align:center;color:var(--ink);letter-spacing:.02em}
+.tpk-v i{font-style:normal;opacity:.45;margin:0 2px}
+.tpk-v.nil{color:var(--muted);opacity:.6}
+.tpk-g{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.tpk .tpk-g button{text-align:center;font:600 15px/1 var(--font-sign);font-variant-numeric:tabular-nums;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--r-s);height:38px;cursor:pointer}
+.tpk .tpk-g button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.tpk .tpk-g button:disabled{opacity:.35;cursor:default}
+.tpk-m{padding-top:8px;border-top:1px solid var(--lg-hair,var(--line))}
+.tpk-f{display:flex;justify-content:space-between;gap:8px}
+.tpk .tpk-f button{text-align:center;font:inherit;font-size:14px;border:0;border-radius:var(--r-m);padding:8px 14px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--ink);cursor:pointer}
+input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
+.lc-menu{width:min(360px,calc(100vw - 16px))}
+.lc-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.menu .lc-modes .lc-m{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px 6px;border-radius:var(--r-s);font-size:11.5px;color:var(--muted);text-align:center;line-height:1.15}
+.menu .lc-modes .lc-m .ico{width:20px;height:20px;color:var(--ink)}
+.menu .lc-modes .lc-m[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--accent)}
+.menu .lc-modes .lc-m[aria-pressed="true"] .ico{color:var(--accent)}
+.lc-t,.dc-title,.dc-notes,.dc-date input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--r-m);padding:8px 10px;resize:none;outline:none}
+.lc-t:focus,.dc-title:focus,.dc-notes:focus,.dc-date input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
+.lc-fl{display:inline-flex;align-items:center;gap:6px}
+.lc-fl .pass-tg{all:unset;display:inline-flex;cursor:pointer;color:var(--muted)}.lc-fl .pass-tg.on{color:var(--accent)}
+.dc-menu{width:min(340px,calc(100vw - 16px))}
+.dc-date{display:flex;gap:6px}.dc-date input{flex:1;min-width:0}.dc-date input+input{flex:.7}
+.dc-title{font-weight:600;font-size:16px}
+@media (max-width:820px){.lc-t,.dc-title,.dc-notes,.dc-date input{font-size:16px}}
+#panel [data-lm]{cursor:pointer}
+@media (hover:hover){#panel [data-lm]:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}}
 </style>
 </head>
 <body>
@@ -2481,7 +2434,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!
 
 /* ================= state ================= */
 let T=null,curId=null,undoStack=[],redoStack=[],moveMode=false;
-let activeDay=null,selected=null,editDay=null,editTrip=false; // activeDay: null = all, number = day index, 'b' = backups
+let activeDay=null,selected=null,editTrip=false; // activeDay: null = all, number = day index, 'b' = backups
 let pdays={},flags=new Map(),placeFlag={};
 function derive(){
   pdays={};T.days.forEach((d,di)=>d.stops.forEach(s=>{if(isMeal(s))return;(pdays[s.place]=pdays[s.place]||[]);if(!pdays[s.place].includes(di))pdays[s.place].push(di);}));
@@ -2561,7 +2514,6 @@ function syncUndo(){$('#undo').disabled=!undoStack.length;$('#redo').disabled=!r
 function afterHistory(){
   if(selected&&!T.places[selected])selected=null;
   if(typeof activeDay==='number'&&activeDay>=T.days.length)activeDay=null;
-  if(editDay!=null&&editDay>=T.days.length)editDay=null;
   persist();renderAll();
 }
 
@@ -2967,7 +2919,7 @@ function todayIdx(){
 }
 function openTrip(id){lastAddDay=null;if(readOnly)setReadOnly(false);
   const e=id==='demo'?demoEntry:store.trips.find(x=>x.id===id);if(!e)return;
-  curId=id;T=e.trip;undoStack=[];redoStack=[];moveMode=false;issOpen=null;activeDay=null;selected=null;editDay=null;editTrip=false;
+  curId=id;T=e.trip;undoStack=[];redoStack=[];moveMode=false;issOpen=null;activeDay=null;selected=null;editTrip=false;
   activeDay=todayIdx();
   $('#home').hidden=true;$('#app').hidden=false;document.body.classList.add('in-app');
   initMap();setSheet('half');applyI18n();renderAll();swapIn();
@@ -2999,7 +2951,9 @@ function renderAll(){
   syncUndo();
   if(selected&&T.places[selected])renderDetail(selected);else{selected=null;renderList();}
   {const v=selected?'place:'+selected:'list';if(renderAll.view&&renderAll.view!==v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    panel.classList.remove('view-fwd','view-back');void panel.offsetWidth;panel.classList.add(v==='list'?'view-back':'view-fwd');}renderAll.view=v;}
+    panel.classList.remove('view-fwd','view-back');void panel.offsetWidth;panel.classList.add(v==='list'?'view-back':'view-fwd');
+    /* only this change of view slides: an edit that draws the list again later must not play it once more */
+    clearTimeout(renderAll.vt);renderAll.vt=setTimeout(()=>panel.classList.remove('view-fwd','view-back'),400);}renderAll.view=v;}
   renderMap();
   document.title=`${T.title} | ${tr('路书','Itinera')}`;
 }
@@ -3051,7 +3005,7 @@ addEventListener('resize',chipEdges);
 /* a mouse wheel scrolls the row sideways */
 $('#chips').addEventListener('wheel',e=>{const b=e.currentTarget;if(b.scrollWidth<=b.clientWidth||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;e.preventDefault();b.scrollLeft+=e.deltaY;},{passive:false});
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const v=b.dataset.v;
-  if(v==='add'){commit(()=>{T.days.push(nextDay(T.days[T.days.length-1]));});const k=T.days.length-1;setDay(k);editDay=k;renderList();const s=panel.querySelector('[data-ed]');if(s){const f=s.querySelector('[data-df=title]');if(f&&!mob.matches)f.focus();}toast(tr(`已添加${dayName(T.days[k],k)}`,`Added ${dayName(T.days[k],k)}`),undo);return;}setDay(v==='all'?null:v==='b'?'b':+v);});
+  if(v==='add'){commit(()=>{T.days.push(nextDay(T.days[T.days.length-1]));});const k=T.days.length-1;setDay(k);toast(tr(`已添加${dayName(T.days[k],k)}`,`Added ${dayName(T.days[k],k)}`),undo);return;}setDay(v==='all'?null:v==='b'?'b':+v);});
 function swapIn(){panel.classList.remove('swap');void panel.offsetWidth;panel.classList.add('swap');clearTimeout(swapIn.t);swapIn.t=setTimeout(()=>panel.classList.remove('swap'),500);}
 function setDay(v){if(linkMode){if(typeof v==='number'){linkDay=v;const ls=$('#linkDay');if(ls)ls.value=v;}else{setLink(false);}}activeDay=v;selected=null;if(mob.matches&&sheet==='full')setSheet('half');renderAll();$('#panel').scrollTop=0;swapIn();fitView(true);}
 
@@ -3170,7 +3124,8 @@ function legView(d,i,di=T.days.indexOf(d)){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
-    const chips=info.items.map((it,k)=>`<span class="leg-chip${!k&&dist?' has-d':''}">${MODE_ICON[it.mode]}${!k?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('');
+    const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('点按修改交通','Tap to edit the way there'))}"`;
+    const chips=info.items.map((it,k)=>`<span class="leg-chip${!k&&dist?' has-d':''}"${lm}>${MODE_ICON[it.mode]}${!k?dist:''}<span class="lp">${it.text?legPartHTML(it.text):`<span>${[modeName(it.mode),dk>=.05?fmtKm(dk):'',est].filter(Boolean).join(' · ')}</span>`}</span></span>`).join('');
     const lp=legPass(T,di,i),fv=parseFloat(s.legCost)>0?esc(money({[s.legCur||defCur()]:parseFloat(s.legCost)})):'';
     const fee=lp?` <em class="leg-fee in-pass" title="${esc(tr(`含在${passName(lp.p)}里`,`On the ${passName(lp.p)}`))}">${DI.ticket}${fv?`<s>${fv}</s>`:''}</em>`:fv?` <em class="leg-fee">${fv}</em>`:'';
     const chips2=fee&&chips?chips.replace(/<\/span><\/span>$/,'</span>'+fee+'</span>'):chips;
@@ -3179,7 +3134,7 @@ function legView(d,i,di=T.days.indexOf(d)){
   return leg;
 }
 function stopRow(d,di,s,i){
-  if(isMeal(s))return mealStopRow(d,di,s,i,false);
+  if(isMeal(s))return mealStopRow(d,di,s,i);
   const p=T.places[s.place],nx=d.stops[nextReal(d,i)],q=nx&&T.places[nx.place];
   const pc=p.kind==='hotel'?'hotel':p.kind==='transport'?'transport':p.approx?'approx':'';
   const sub=s.note||p.desc||p.nameLocal||'';
@@ -3527,6 +3482,7 @@ const DI={
   pin:svg('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
   coin:svg('<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1.1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.2v1.6M12 16.2v1.6"/>'),
   search:svg('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>'),
+  shift:svg('<path d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/>'),
   meal:svg('<path d="M7 3.5v17M4.5 3.5v4.5a2.5 2.5 0 0 0 5 0V3.5M17 20.5V3.5c-2.2 1-3.5 3.6-3.5 7v2.5H17"/>')
 };
 const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}" ${attrs} title="${label}" aria-label="${label}">${icon}</button>`;
@@ -3534,22 +3490,116 @@ const ibtn=(attrs,icon,label,cls='')=>`<button type="button" class="ibtn ${cls}"
 function ignPill(di){const n=issues.filter(x=>x.ign&&x.di===di).length;
   return n?`<span><span role="button" tabindex="0" class="ign-pill" data-unign="${di}" title="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}" aria-label="${tr(`已忽略 ${n} 处提示，点按恢复`,`${n} ignored check${n>1?'s':''}, tap to bring back`)}">${ICON_EYE}${n}</span></span>`:'';}
 /* a meal without a place: a light row on the day's line that drags like any stop; tap it to set the time, pick the place or remove it */
-function mealStopRow(d,di,s,i,ed){
-  const tv=t=>mins(t)!=null?t:'',nm=mealName(s.meal);
-  const time=ed?`<span class="st-time ed">${timeField('time',tv(s.time),tr('开始','From'))}${timeField('end',tv(s.end),tr('结束','To'))}</span>`
-    :`<button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${s.time?`<b>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:`<i class="tq-add">${ICON.clock}</i>`}</button>`;
-  const ops=ed?`<span class="st-ops">${grip(nm,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span>`:grip(nm,i,d.stops.length);
-  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${ed?'':stopIss(di,i)}${!ed&&hereOK(d,i)&&!hereOK(d,i+1)?legView(d,prevReal(d,i),di):''}</li>`;}
+function mealStopRow(d,di,s,i){
+  const nm=mealName(s.meal);
+  const time=`<button type="button" class="st-time tq" data-tq aria-label="${tr('改时间','Change the time')}">${s.time?`<b>${esc(s.time)}</b>${s.end?`<small>–${esc(s.end)}</small>`:''}`:`<i class="tq-add">${ICON.clock}</i>`}</button>`;
+  const ops=grip(nm,i,d.stops.length);
+  return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${stopIss(di,i)}${hereOK(d,i)&&!hereOK(d,i+1)?legView(d,prevReal(d,i),di):''}</li>`;}
 const mealBtn=di=>ibtn(`data-meal-add="${di}" aria-haspopup="menu"`,DI.meal,tr('加一顿饭，地点待定','Add a meal, place to be decided'),'meal-add');
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-edit-day="${di}"`,ICON.edit,tr('编辑这一天','Edit this day'))}</div>`+passRow(di)
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-day-menu="${di}" aria-haspopup="menu"`,DI.more,tr('这一天：标题、时间、顺序…','This day: title, times, order…'))}</div>`+passRow(di)
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}${mealBtn(di)}</div></section>`;
 }
-function modeOptions(sel){return `<option value="">${tr('自动识别','Auto')}</option>`+MODE_KEYS.map(k=>`<option value="${k}" ${sel===k?'selected':''}>${modeName(k)}</option>`).join('');}
+/* ---------- editing right in the list: nothing changes on a plain tap; every edit happens on a card or menu that opens first,
+   and every change can be undone from its toast ---------- */
+/* a card that got wider or taller after it was placed stays on screen */
+function refit(M){const sa=safeInsets(),h=M.offsetHeight,w=M.offsetWidth,t=parseFloat(M.style.top),l=parseFloat(M.style.left);
+  if(t+h>innerHeight-sa.b-8)M.style.top=Math.max(sa.t+8,innerHeight-sa.b-h-8)+'px';if(l+w>innerWidth-8)M.style.left=Math.max(8,innerWidth-w-8)+'px';}
+const ROTOAST=()=>toast(tr('这是别人分享的行程，先存到我的行程再修改','This trip was shared with you. Save it to My trips to edit it.'),null,null,'off');
+/* a card that edits a stop's way on: how (icons), the text, the fare */
+function legCard(a,di,i){
+  const D=T.days[di],S=D&&D.stops[i];if(!S||isMeal(S))return;if(readOnly){ROTOAST();return;}
+  const auto=()=>{const x=legInfo(D,i);return x&&x.items[0]?x.items[0].mode:'route';};
+  const modes=()=>['',...MODE_KEYS].map(k=>`<button type="button" class="lc-m" data-lm-k="${k}" aria-pressed="${(S.mode||'')===k}" title="${k?modeName(k):tr('自动识别','Auto')}">${MODE_ICON[k||auto()]}<span>${k?modeName(k):tr('自动','Auto')}</span></button>`).join('');
+  const pass=()=>passesOn(T,di).length&&rideModes(T,D,i).length?(on=>`<button type="button" class="pass-tg${on?' on':''}" data-lc-pass aria-pressed="${on}" title="${esc(on?tr('含在交通票里，点按改成单独买票','On the pass; tap to pay separately'):tr('单独买票，点按算进交通票','Paid separately; tap to put it on the pass'))}">${on?DI.ticket:DI.coin}</button>`)(!!legPass(T,di,i)):'';
+  const nx=D.stops[nextReal(D,i)];
+  openMenu(a,`<div class="mh">${esc(stopName(S))} → ${esc(nx?stopName(nx):'')}</div><div class="tq-card lc-card">
+    <div class="lc-modes" role="group" aria-label="${tr('交通方式','Transport')}">${modes()}</div>
+    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('怎么走，例如 08:15–09:30 ICE 123；步行 10 分钟','How, e.g. 08:15–09:30 ICE 123; 10 min walk')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
+    <label class="tq-f"><span class="lc-fl">${pass()||DI.coin}${tr('车费','Fare')}</span><span class="ps-price"><input data-lc="legCost" inputmode="decimal" value="${esc(S.legCost??'')}" placeholder="0" aria-label="${tr('这段交通的费用','Fare for this journey')}"><select data-lc="legCur" aria-label="${tr('币种','Currency')}">${curOpts(S.legCur||stopCur(S),stopCur(S))}</select></span></label></div>
+    <button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button>`,()=>{},true);
+  if(!menuEl)return;const M=menuEl;M.setAttribute('role','dialog');M.classList.add('tq-menu','lc-menu');
+  refit(M);
+  const grow=x=>{x.style.height='auto';x.style.height=x.scrollHeight+2+'px';};const ta=M.querySelector('.lc-t');grow(ta);
+  M.addEventListener('input',ev=>{if(ev.target===ta)grow(ta);});
+  M.addEventListener('click',ev=>{const b=ev.target.closest('[data-lm-k],[data-lc-pass]');if(!b)return;ev.stopPropagation();
+    if(b.dataset.lcPass!=null){togglePass(di,i);const w=M.querySelector('.lc-fl');if(w)w.innerHTML=(pass()||DI.coin)+tr('车费','Fare');return;}
+    const v=b.dataset.lmK;if((S.mode||'')===v)return;commit(()=>{if(v)S.mode=v;else delete S.mode;},null);
+    M.querySelector('.lc-modes').innerHTML=modes();});
+  M.addEventListener('change',ev=>{const el=ev.target,k=el.dataset.lc;if(!k)return;
+    if(k==='leg'){const v=el.value.trim();if(v!==(S.leg||''))commit(()=>{S.leg=v;},null);M.querySelector('.lc-modes').innerHTML=modes();return;}
+    if(k==='legCost'){let v=el.value.replace(/[,，\s]/g,'');v=v&&parseFloat(v)>0?String(parseFloat(v)):'';el.value=v;if(v===(S.legCost||''))return;
+      commit(()=>{if(v){S.legCost=v;if(!S.legCur)S.legCur=M.querySelector('[data-lc=legCur]').value||stopCur(S);}else{delete S.legCost;delete S.legCur;}},null);return;}
+    if(k==='legCur')commit(()=>{S.legCur=el.value;},null);});
+  M.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input')&&!ev.isComposing){ev.preventDefault();ev.target.blur();}});
+}
+/* a card for the day itself: date, weekday, title, notes */
+function dayCard(a,di){
+  const D=T.days[di];if(!D)return;if(readOnly){ROTOAST();return;}
+  openMenu(a,`<div class="tq-card dc-card">
+    <div class="dc-date"><input data-dc="date" value="${esc(D.date||'')}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-dc="weekday" value="${esc(D.weekday||'')}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></div>
+    <input class="qi dc-title" data-dc="title" value="${esc(D.title||'')}" placeholder="${esc(dayTitle({...D,title:''})||tr('标题','Title'))}" aria-label="${tr('标题','Title')}" enterkeyhint="done">
+    <textarea class="qi dc-notes" data-dc="notes" rows="2" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(D.notes||'')}</textarea></div>
+    <button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button>`,()=>{},true);
+  if(!menuEl)return;const M=menuEl;M.setAttribute('role','dialog');M.classList.add('tq-menu','dc-menu');
+  const ta=M.querySelector('textarea'),grow=()=>{ta.style.height='auto';ta.style.height=ta.scrollHeight+2+'px';};grow();M.addEventListener('input',ev=>{if(ev.target===ta)grow();});
+  refit(M);
+  const f=M.querySelector('.dc-title');if(f&&!COARSE)f.focus();
+  M.addEventListener('change',ev=>{const el=ev.target,k=el.dataset.dc;if(!k)return;const v=el.value.trim();if((D[k]||'')===v)return;let n=0;
+    commit(()=>{D[k]=v;if(k==='date'||k==='weekday')n=fillDates(T.days,di);},null);
+    if(n)toast(tr(`已按顺序填好后面 ${n} 天的日期`,`Filled in the dates of the next ${n} day${n>1?'s':''}`),undo);
+    const w=M.querySelector('[data-dc=weekday]');if(w&&k==='date')w.value=D.weekday||'';});
+  M.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input')&&!ev.isComposing){ev.preventDefault();ev.target.blur();}});
+}
+/* the day's ⋯ menu: everything the old day editor did, one tap away, the risky ones last */
+function dayMenu(a,di){
+  const D=T.days[di];if(!D)return;if(readOnly){ROTOAST();return;}
+  const n=D.stops.length,it=(m,ico,l,dis,cls)=>`<button type="button" role="menuitem" class="mi${cls?' '+cls:''}" data-m="${m}" ${dis?'disabled':''}>${ico}${l}</button>`;
+  openMenu(a,`<div class="mh">${esc(dayName(D,di)+(D.title?' '+D.title:''))}</div>`
+    +it('card',ICON.edit,tr('标题、日期和备注','Title, date and notes'))
+    +it('pass',DI.ticket,tr('添加交通票','Add a transit pass'))
+    +`<hr>`+it('auto',ICON.clock,tr('按交通排时间…','Fill times from the transport…'),n<2)
+    +it('shift',DI.shift,tr('整天提前或推后…','Shift the whole day…'),!D.stops.some(s=>s.time||s.end))
+    +it('opt',ICON.route,tr('按距离优化顺序','Shortest order'),n<4)
+    +`<hr>`+it('up',ICON.up,tr('和前一天对调','Swap with the day before'),!di)+it('down',ICON.down,tr('和后一天对调','Swap with the day after'),di>=T.days.length-1)
+    +it('ins',ICON.plusDay,tr('在后面插入一天…','Insert a day after…'))
+    +`<hr>`+it('del',ICON.trash,tr('删除这一天','Delete this day'),false,'danger'),
+    m=>{const again=f=>setTimeout(()=>{const b=panel.querySelector(`[data-day-menu="${di}"]`)||a;f(b);},0);
+      if(m==='card')again(b=>dayCard(b,di));
+      else if(m==='pass')setTimeout(()=>addPass(di),0);
+      else if(m==='auto')again(b=>autoDayMenu(b,di));
+      else if(m==='shift')again(b=>shiftMenu(b,di));
+      else if(m==='opt')optimizeDay(di);
+      else if(m==='up'||m==='down')swapDayWith(di,m==='up'?di-1:di+1);
+      else if(m==='ins')again(b=>openMenu(b,`<button type="button" role="menuitem" data-m="blank">${tr('插入空白的一天','Insert a blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制这一天','Duplicate this day')}</button>`,h=>insertDay(di,h==='dup'),true));
+      else if(m==='del')deleteDay(di);},true);
+}
+function autoDayMenu(b,di){const D=T.days[di];if(!D)return;const cur=slackOf(T);
+  openMenu(b,`<div class="mh">${tr('每段路多留','Slack per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不留','None')}</button>`).join(''),
+    m=>{const v=+m,n=autoTimes(JSON.parse(JSON.stringify(D)),v);
+      if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast(tr('没有空着的时间可排','No empty times to fill'));return;}
+      commit(()=>{T.slack=v;autoTimes(D,v);},tr(`排好了 ${n} 个时间`,`Filled ${n} time${n>1?'s':''}`));},true);}
+function shiftMenu(b,di){const D=T.days[di];if(!D)return;
+  openMenu(b,`<div class="mh">${tr('整天的时间','All times of the day')}</div>`+[-60,-30,-15,15,30,60].map(m=>`<button type="button" role="menuitem" data-m="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</button>`).join(''),
+    v=>{const m=+v;if(!m)return;commit(()=>shiftDay(D,m),m<0?tr(`${dayName(D,di)}的时间提前了 ${-m} 分钟`,`${dayName(D,di)} moved ${-m} min earlier`):tr(`${dayName(D,di)}的时间推后了 ${m} 分钟`,`${dayName(D,di)} moved ${m} min later`));},true);}
+function swapDayWith(a,t){if(!T.days[a]||!T.days[t])return;
+  commit(()=>swapDays(T.days,a,t),tr(`已把${dayName(T.days[a],a)}的安排移到${dayName(T.days[t],t)}`,`Moved the plan of ${dayName(T.days[a],a)} to ${dayName(T.days[t],t)}`));
+  if(activeDay===a){activeDay=t;renderAll();}}
+function insertDay(di,dup){if(!T.days[di])return;let n=0;
+  commit(()=>{n=insertDayAfter(T.days,di);if(dup)copyDayInto(T.days[di],T.days[di+1]);});
+  if(dup)toast(tr('已复制这一天','Duplicated the day')+(n?tr(`，后面 ${n} 天的日期往后顺延`,`; the ${n} day${n>1?'s':''} after it moved one day later`):''),undo);
+  else toast(n?tr(`已插入一天，后面 ${n} 天的日期往后顺延`,`Inserted a day; the ${n} day${n>1?'s':''} after it moved one day later`):tr('已在后面插入一天','Inserted a day after it'),undo);
+  if(activeDay!=null&&activeDay>di)activeDay++;renderAll();
+  const h=panel.querySelector(`[data-day-menu="${di+1}"]`);if(h)h.scrollIntoView({block:'nearest'});}
+function deleteDay(di){const D=T.days[di];if(!D)return;if(activeDay===di)activeDay=null;
+  let n=0;commit(()=>{n=removeDay(T.days,di);});if(activeDay!=null&&activeDay>di)activeDay--;
+  toast(tr(`已删除${D.date?' '+D.date:'这一天'}`,`Deleted ${D.date||'the day'}`)+(n?tr(`，后面 ${n} 天的日期提前一天`,`; the ${n} day${n>1?'s':''} after it moved one day earlier`):''),undo);renderAll();fitView(true);}
+$('#panel').addEventListener('keydown',e=>{const c=e.target.closest&&e.target.closest('[data-lm]');if(!c||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();e.stopPropagation();const [di,i]=c.dataset.lm.split(':').map(Number);legCard(c,di,i);});
 /* Editing keeps the timeline as it is: the same rows, with the text turned into fields. */
 /* phones get the system time wheel; desktops get a text field that understands 930, 9:30, 9.30 or 21 */
-const TIME_TYPE=matchMedia('(pointer:coarse)').matches?'time':'text';
+/* every time field is 24-hour text: the system time picker follows the phone's 12-hour setting, so touch screens get our own picker (tpkOpen) */
+const COARSE=matchMedia('(pointer:coarse)').matches,T24=`class="t24" type="text" inputmode="numeric" placeholder="--:--" autocomplete="off" spellcheck="false"${COARSE?' readonly':''}`;
 function parseTimeInput(v){
   v=String(v||'').trim();if(!v)return '';
   const m=v.match(/^(\d{1,2})(?:\s*[:：.时hH]\s*(\d{1,2})?\s*分?)?$/)||v.match(/^(\d{1,2})(\d{2})$/);
@@ -3559,31 +3609,11 @@ function parseTimeInput(v){
 }
 /* on phones the field shows 24-hour text and a hidden system time picker sits on top of it */
 /* a stop with both times typed in stays as long as they say; the pill shows that without storing it */
-function stayOf(s){if(+s.stay>0)return +s.stay;const d=s.time&&s.end?dur(s.time,s.end):null;return d>0&&d<1440?d:0;}
-function manualTime(S,k){if(k==='time')delete S.ta;else delete S.ea;if(S.time&&S.end&&!S.ea){delete S.stay;}}
 const stayPick=(s,di,i)=>{const v=stayOf(s),l=tr('停留多久','How long to stay');
   return `<label class="stay${v?'':' nil'}" title="${l}">${ICON.clock}<span>${v?fmtStay(v):tr('停留','Stay')}</span><select data-stay data-sd="${di}" data-si="${i}" aria-label="${l}"><option value="">${tr('不设','None')}</option>${STAYS.map(m=>`<option value="${m}" ${m===v?'selected':''}>${fmtStay(m)}</option>`).join('')}${v&&!STAYS.includes(v)?`<option value="${v}" selected>${fmtStay(v)}</option>`:''}</select></label>`;};
-const timeField=(k,v,label)=>TIME_TYPE==='time'
-  ?`<label class="tpick${v?'':' nil'}"><span>${v||'--:--'}</span><input type="time" data-sf="${k}" value="${v}" aria-label="${label}"></label>`
-  :`<input type="text" inputmode="numeric" placeholder="--:--" data-sf="${k}" value="${v}" aria-label="${label}" title="${label}">`;
-function stopRowEdit(d,di,s,i){
-  if(isMeal(s))return mealStopRow(d,di,s,i,true);
-  const p=T.places[s.place],nx=d.stops[nextReal(d,i)];
-  const pc=p.kind==='hotel'?'hotel':p.kind==='transport'?'transport':p.approx?'approx':'';
-  const tv=t=>mins(t)!=null?t:'';
-  let leg='';
-  if(nx){
-    const info=legInfo(d,i),m=s.mode||(info&&info.items[0]?info.items[0].mode:'route');
-    leg=`<div class="st-leg"><span></span><span class="st-rail"></span><div class="leg-list"><div class="leg-edit"><label class="md-pick" title="${tr('交通方式','Transport')}">${MODE_ICON[m]}<select data-sf="mode" aria-label="${tr('交通方式','Transport')}">${modeOptions(s.mode)}</select></label><textarea class="qi" data-sf="leg" rows="1" placeholder="${tr('交通','Transport')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(s.leg)}</textarea><span class="v-cost leg-fare">${passesOn(T,di).length&&rideModes(T,d,i).length?(on=>`<button type="button" class="pass-tg${on?' on':''}" data-pass-tg="${di}:${i}" aria-pressed="${on}" title="${esc(on?tr('含在交通票里，点按改成单独买票','On the pass; tap to pay separately'):tr('单独买票，点按算进交通票','Paid separately; tap to put it on the pass'))}" aria-label="${esc(tr('算进交通票','On the transit pass'))}">${on?DI.ticket:DI.coin}</button>`)(!!legPass(T,di,i)):DI.coin}<input class="qi" data-sf="legCost" inputmode="decimal" value="${esc(s.legCost??'')}" placeholder="${tr('车费','Fare')}" aria-label="${tr('这段交通的费用','Fare for this journey')}">${s.legCost?`<select data-sf="legCur" aria-label="${tr('币种','Currency')}">${curOpts(s.legCur||stopCur(s),stopCur(s))}</select>`:''}</span></div></div></div>`;
-  }
-  return `<li class="stop" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row"><span class="st-time ed">${timeField('time',tv(s.time),tr('到达','Arrive'))}${timeField('end',tv(s.end),tr('离开','Leave'))}</span><span class="st-node"><i class="${pc}">${nodeNum(d,s,p)}</i></span><button type="button" class="place" data-id="${esc(s.place)}"><span class="st-name"><span>${esc(p.name)}</span></span><span class="st-sub">${esc(p.desc||p.nameLocal||kindName(p.kind))}</span></button><span class="st-ops">${grip(p.name,i,d.stops.length)}${ibtn('data-sa="mv" aria-haspopup="menu"',DI.more,tr('移到别的天或删除','Move or remove'),'sm')}</span></div><div class="st-leg st-nrow"><span></span><span class="${i<d.stops.length-1?'st-rail':''}"></span><div class="leg-list"><div class="note-row">${stayPick(s,di,i)}<textarea class="qi st-note" data-sf="note" rows="1" placeholder="${tr('备注','Note')}" aria-label="${tr('这一站的备注','Note for this stop')}">${esc(s.note||'')}</textarea></div></div></div>${leg}</li>`;
-}
+function stayOf(s){if(+s.stay>0)return +s.stay;const d=s.time&&s.end?dur(s.time,s.end):null;return d>0&&d<1440?d:0;}
+function manualTime(S,k){if(k==='time')delete S.ta;else delete S.ea;if(S.time&&S.end&&!S.ea){delete S.stay;}}
 /* move every time of a day earlier or later, for when the whole plan slips (a late flight, a slow morning) */
-function shiftBox(di){
-  const o=[-60,-30,-15,15,30,60].map(m=>`<option value="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</option>`).join('');
-  const l=tr('整天的时间提前或推后','Move the whole day earlier or later');
-  return `<span class="ibtn selbtn" title="${l}"><svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12h17M7.5 8l-4 4 4 4M16.5 8l4 4-4 4"/><path d="M12 6v12" stroke-dasharray="2 2.2"/></svg><select data-shift="${di}" aria-label="${l}"><option value="">${tr('整天时间…','Shift times…')}</option>${o}</select></span>`;
-}
 function shiftTime(t,m){const x=mins(t);if(x==null)return t;const y=((x+m)%1440+1440)%1440;return String(Math.floor(y/60)).padStart(2,'0')+':'+String(y%60).padStart(2,'0');}
 function shiftDay(d,m){
   d.stops.forEach(s=>{if(s.time)s.time=shiftTime(s.time,m);if(s.end)s.end=shiftTime(s.end,m);
@@ -3733,12 +3763,6 @@ function removeDay(days,di){
 function copyDayInto(from,to){to.title=from.title;to.notes=from.notes;to.stops=JSON.parse(JSON.stringify(from.stops));}
 function swapDays(days,a,b){const keep=['date','weekday','passes'],x=days[a],y=days[b];
   for(const k of new Set([...Object.keys(x),...Object.keys(y)])){if(keep.includes(k))continue;const v=x[k];if(k in y)x[k]=y[k];else delete x[k];if(v!==undefined)y[k]=v;else delete y[k];}}
-function dayEdit(d,di){
-  return `<section class="day editing" style="--c:${dvar(di)}" data-sec="${di}" data-ed="${di}"><div class="day-h"><span class="badge ed"><input data-df="date" value="${esc(d.date)}" placeholder="${tr('日期','Date')}" aria-label="${tr('日期','Date')}"><input data-df="weekday" value="${esc(d.weekday)}" placeholder="${tr('星期','Day')}" aria-label="${tr('星期','Weekday')}"></span><span class="day-t"><input class="qi dtitle" data-df="title" value="${esc(d.title)}" placeholder="${tr('标题','Title')}" aria-label="${tr('标题','Title')}"><p>${daySpan(d)}</p></span>${ibtn(`data-mv-day="${di}" data-to="${di-1}" ${di?'':'disabled'}`,ICON.up,tr('和前一天对调','Swap with the day before'),'sm')}${ibtn(`data-mv-day="${di}" data-to="${di+1}" ${di<T.days.length-1?'':'disabled'}`,ICON.down,tr('和后一天对调','Swap with the day after'),'sm')}${ibtn('data-done',ICON.done,tr('完成','Done'),'pri')}</div>`
-    +passRow(di,true)+`<textarea class="qi notes notes-ed" data-df="notes" rows="1" placeholder="${tr('备注','Notes')}" aria-label="${tr('备注','Notes')}">${esc(d.notes)}</textarea>`
-    +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRowEdit(d,di,s,i)).join('')}</ol>`
-    +`<div class="ed-foot"><div class="day-add ed-add">${DI.add}${addStopBox(di,true)}</div>${mealBtn(di)}${shiftBox(di)}${ibtn(`data-auto-day="${di}" aria-haspopup="menu" ${d.stops.length<2?'disabled':''}`,ICON.clock,tr('按交通排时间','Fill times from the transport'))}${ibtn(`data-opt-day="${di}" ${d.stops.length<4?'disabled':''}`,ICON.route,tr('按距离优化顺序（首尾不动）','Shortest order (first and last stay)'))}${ibtn(`data-ins-day="${di}" aria-haspopup="menu"`,ICON.plusDay,tr('在这天后面插入一天','Insert a day after this one'))}${ibtn(`data-del-day="${di}"`,ICON.trash,tr('删除这一天','Delete this day'),'del')}</div></section>`;
-}
 function listSection(title,ids,cls){
   return `<section class="sect"><h2>${title}</h2>${ids.map(id=>{const p=T.places[id];
     return `<div class="bkw" data-drag="place" data-place="${esc(id)}"><button type="button" class="bk" data-id="${esc(id)}"><i class="ring ${cls}">${cls==='backup'?tr('备','B'):'·'}</i><b>${esc(p.name)}</b><span>${esc(p.desc||kindName(p.kind))}</span></button>${T.days.length?grip(p.name):''}</div>`;}).join('')}</section>`;
@@ -3753,7 +3777,7 @@ function renderList(){
     h+=onbHTML();
     if(issOpen)h+=warnBox(activeDay==null?null:activeDay);
     if(activeDay==null&&T.days.length){const c=wxCard()+todoBox()+costBox();if(c)h+=`<div class="cards">${c}</div>`;}
-    (activeDay==null?T.days.map((_,i)=>i):[activeDay]).forEach(di=>{const d=T.days[di];if(d)h+=editDay===di?dayEdit(d,di):dayView(d,di);});
+    (activeDay==null?T.days.map((_,i)=>i):[activeDay]).forEach(di=>{const d=T.days[di];if(d)h+=dayView(d,di);});
     if(activeDay==null){
       const b=backupIds(),f=freeIds();
       if(b.length)h+=listSection(tr('备选地点','Backup places'),b,'backup');
@@ -3768,6 +3792,7 @@ const grow=()=>$$('#panel textarea').forEach(t=>{t.style.height='auto';t.style.h
 
 /* one set of delegated handlers for the list, the day editor and the place panel */
 panel.addEventListener('click',e=>{
+  {const c=e.target.closest('[data-lm]');if(c&&!e.target.closest('a,button')&&panel.contains(c)){e.stopPropagation();const [di,i]=c.dataset.lm.split(':').map(Number);legCard(c,di,i);return;}}
   const b=e.target.closest('[data-unign],button');if(!b||!panel.contains(b))return;
   if(b.dataset.unign!=null)e.stopPropagation();
   if(b.dataset.id){const li=b.closest('li.stop');openPlace(b.dataset.id,true,li?{di:+li.dataset.di,i:+li.dataset.i}:null);return;}
@@ -3790,42 +3815,13 @@ panel.addEventListener('click',e=>{
   if(b.dataset.addPass!=null){e.stopPropagation();addPass(+b.dataset.addPass);return;}
   if(b.dataset.passTg!=null){e.stopPropagation();const [a,j]=b.dataset.passTg.split(':').map(Number);togglePass(a,j);return;}
   if(b.dataset.pass!=null){e.stopPropagation();const [a,j]=b.dataset.pass.split(':').map(Number);passEdit(b,a,j);return;}
-  if(b.dataset.editDay!=null){editDay=+b.dataset.editDay;renderList();const s=panel.querySelector('[data-ed]');if(s)s.scrollIntoView({block:'nearest'});return;}
-  if(b.hasAttribute('data-done')){editDay=null;renderList();return;}
-  if(b.dataset.mvDay!=null){const a=+b.dataset.mvDay,t=+b.dataset.to;if(!T.days[a]||!T.days[t])return;
-    commit(()=>swapDays(T.days,a,t),tr(`已把${dayName(T.days[a],a)}的安排移到${dayName(T.days[t],t)}`,`Moved the plan of ${dayName(T.days[a],a)} to ${dayName(T.days[t],t)}`));
-    editDay=t;if(activeDay===a)activeDay=t;renderAll();const n=panel.querySelector(`[data-mv-day="${t}"][data-to="${t+(t>a?1:-1)}"]`);if(n&&!n.disabled)n.focus();return;}
-  if(b.dataset.insDay!=null){const di=+b.dataset.insDay;if(!T.days[di])return;
-    if(!b.dataset.how){e.stopPropagation();openMenu(b,`<button type="button" role="menuitem" data-m="blank">${tr('插入空白的一天','Insert a blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制这一天','Duplicate this day')}</button>`,m=>{b.dataset.how=m;b.click();delete b.dataset.how;});return;}
-    const dup=b.dataset.how==='dup';let n=0;
-    commit(()=>{n=insertDayAfter(T.days,di);if(dup)copyDayInto(T.days[di],T.days[di+1]);});
-    if(dup)toast(tr('已复制这一天','Duplicated the day')+(n?tr(`，后面 ${n} 天的日期往后顺延`,`; the ${n} day${n>1?'s':''} after it moved one day later`):''),undo);
-    else toast(n?tr(`已插入一天，后面 ${n} 天的日期往后顺延`,`Inserted a day; the ${n} day${n>1?'s':''} after it moved one day later`):tr('已在后面插入一天','Inserted a day after it'),undo);
-    if(activeDay!=null&&activeDay>di)activeDay++;editDay=di+1;renderAll();const s=panel.querySelector('[data-ed]');if(s){s.scrollIntoView({block:'nearest'});const f=s.querySelector('[data-df=title]');if(f)f.focus();}return;}
-  if(b.dataset.delDay!=null){const di=+b.dataset.delDay,D=T.days[di];editDay=null;if(activeDay===di)activeDay=null;
-    let n=0;commit(()=>{n=removeDay(T.days,di);});if(activeDay!=null&&activeDay>di)activeDay--;
-    toast(tr(`已删除${D.date?' '+D.date:'这一天'}`,`Deleted ${D.date||'the day'}`)+(n?tr(`，后面 ${n} 天的日期提前一天`,`; the ${n} day${n>1?'s':''} after it moved one day earlier`):''),undo);renderAll();fitView(true);return;}
-  if(b.dataset.sa==='mv'){e.stopPropagation();const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,st=T.days[di].stops[i],nm=stopName(st);
-    openMenu(b,`<div class="mh">${tr('移到','Move to')}</div>`+T.days.map((d,k)=>k===di?'':`<button type="button" role="menuitem" class="mi" data-m="${k}"><i class="mdot" style="--c:${dvar(k)}"></i>${esc(dayName(d,k)+(d.title?' '+d.title:''))}</button>`).join('')+`<button type="button" role="menuitem" data-m="new">${tr('新的一天','A new day')}</button><hr><button type="button" role="menuitem" class="danger" data-m="rm">${tr('从这一天删除','Remove from this day')}</button>`,
-      m=>{if(m==='rm'){commit(()=>{T.days[di].stops.splice(i,1);},tr(`已删除「${nm}」`,`Removed "${nm}"`));return;}const k=m==='new'?T.days.length:+m;if(m!=='new'&&!T.days[k])return;commit(()=>{if(m==='new')T.days.push(nextDay(T.days[k-1]));const [x]=T.days[di].stops.splice(i,1);x.time='';x.leg='';delete x.end;delete x.mode;insertStop(T.days[k],x);});toast(tr(`已把「${nm}」移到${dayName(T.days[k],k)}`,`Moved "${nm}" to ${dayName(T.days[k],k)}`),undo);},true);
-    return;}
-  if(b.dataset.sa){const di=+b.closest('[data-ed]').dataset.ed,i=+b.closest('[data-i]').dataset.i,a=b.dataset.sa;
-    commit(()=>{const s=T.days[di].stops;
-      if(a==='rm')s.splice(i,1);else if(a==='up'&&i>0)[s[i-1],s[i]]=[s[i],s[i-1]];else if(a==='dn'&&i<s.length-1)[s[i+1],s[i]]=[s[i],s[i+1]];});
-    const j=a==='up'?i-1:a==='dn'?i+1:Math.max(0,i-1);
-    const r=panel.querySelector(`[data-ed] .erow[data-i="${j}"] [data-sa="${a}"]`);if(r&&!r.disabled)r.focus();return;}
+  if(b.dataset.dayMenu!=null){e.stopPropagation();dayMenu(b,+b.dataset.dayMenu);return;}
   if(b.id==='addDay'){addDay();return;}
   if(b.dataset.newStop!=null){newPlace(+b.dataset.newStop);return;}
   if(b.id==='addPlace'){newPlace(typeof activeDay==='number'?activeDay:null);return;}
   if(b.id==='back'){closePlace();return;}
   if(b.dataset.step){const [di,i]=b.dataset.step.split(':').map(Number),st=T.days[di]&&T.days[di].stops[i],back=b===b.parentNode.querySelector('.ibtn');
     if(st){openPlace(st.place,true,{di,i});const again=panel.querySelector(back?'.d-step .ibtn:first-child':'.d-step .ibtn:last-child');if(again&&!again.disabled)again.focus();}return;}
-  if(b.dataset.optDay!=null){optimizeDay(+b.dataset.optDay);return;}
-  if(b.dataset.autoDay!=null){e.stopPropagation();const di=+b.dataset.autoDay,D=T.days[di];if(!D)return;const cur=slackOf(T);
-    openMenu(b,`<div class="mh">${tr('每段路多留','Slack per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不留','None')}</button>`).join(''),
-      m=>{const v=+m,n=autoTimes(JSON.parse(JSON.stringify(D)),v);
-        if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast(tr('没有空着的时间可排','No empty times to fill'));return;}
-        commit(()=>{T.slack=v;autoTimes(D,v);},tr(`排好了 ${n} 个时间`,`Filled ${n} time${n>1?'s':''}`));},true);return;}
   if(!selected||!T.places[selected])return;
   const p=T.places[selected];
   if(b.dataset.vmenu){e.stopPropagation();const [di,i]=b.dataset.vmenu.split(':').map(Number);
@@ -3846,9 +3842,7 @@ panel.addEventListener('click',e=>{
 });
 panel.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA'){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+2+'px';}});
 panel.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&((t.tagName==='INPUT'&&t.type!=='checkbox')||(t.tagName==='TEXTAREA'&&t.dataset.fi!=null))){e.preventDefault();
-  /* typing a day's schedule: Enter in a time goes on to the next time */
-  const ts=(t.dataset.sf==='time'||t.dataset.sf==='end')&&t.closest('[data-ed]')?[...panel.querySelectorAll('[data-ed] input[data-sf=time],[data-ed] input[data-sf=end]')]:null,k=ts?ts.indexOf(t):-1;
-  t.blur();if(ts&&ts[k+1]){const n=panel.querySelector(`[data-ed] [data-i="${ts[k+1].closest('[data-i]').dataset.i}"] input[data-sf=${ts[k+1].dataset.sf}]`);if(n){n.focus();if(n.select)n.select();}}}});
+  t.blur();}});
 panel.addEventListener('change',e=>{
   const el=e.target;
   if(el.dataset.stay!=null){const st=T.days[+el.dataset.sd]&&T.days[+el.dataset.sd].stops[+el.dataset.si],m=+el.value;if(!st)return;
@@ -3860,27 +3854,11 @@ panel.addEventListener('change',e=>{
     const b=panel.querySelector(`[data-add-stop="${di}"]`);if(b&&!mob.matches)b.focus();return;}
   if(el.dataset.shift!=null){const di=+el.dataset.shift,D=T.days[di],m=+el.value;el.value='';if(!m||!D)return;
     commit(()=>shiftDay(D,m),m<0?tr(`${dayName(D,di)}的时间提前了 ${-m} 分钟`,`${dayName(D,di)} moved ${-m} min earlier`):tr(`${dayName(D,di)}的时间推后了 ${m} 分钟`,`${dayName(D,di)} moved ${m} min later`));return;}
-  /* day editor */
-  const sec=el.closest('[data-ed]');
-  if(sec){const di=+sec.dataset.ed,D=T.days[di];
-    if(el.dataset.df){const k=el.dataset.df,v=el.value.trim();if(D[k]===v)return;let n=0;
-      commit(()=>{D[k]=v;if(k==='date'||k==='weekday')n=fillDates(T.days,di);},null,true);
-      if(n){renderAll();toast(tr(`已按顺序填好后面 ${n} 天的日期`,`Filled in the dates of the next ${n} day${n>1?'s':''}`),undo);}
-      else if(k==='date'){const w=sec.querySelector('[data-df=weekday]');if(w&&w.value!==D.weekday)w.value=D.weekday;}
-      return;}
-    if(el.dataset.sf){const i=+el.closest('[data-i]').dataset.i,k=el.dataset.sf;let v=k==='time'||k==='end'?parseTimeInput(el.value):el.value.trim();
-      if(k==='legCost'){v=v.replace(/[,，\s]/g,'');if(v&&!(parseFloat(v)>=0)){el.value=D.stops[i].legCost??'';return;}v=v&&parseFloat(v)>0?String(parseFloat(v)):'';el.value=v;
-        const was=!!D.stops[i].legCost;if((D.stops[i].legCost||'')!==v)commit(()=>{const S=D.stops[i];if(v){S.legCost=v;if(!S.legCur)S.legCur=stopCur(S);}else{delete S.legCost;delete S.legCur;}},null,was===!!v);return;}
-      if(k==='legCur'){commit(()=>{D.stops[i].legCur=v;},null,true);return;}if(k==='time'||k==='end'){el.value=v;const tp=el.closest('.tpick');if(tp){tp.firstElementChild.textContent=v||'--:--';tp.classList.toggle('nil',!v);}}if((D.stops[i][k]||'')!==v)commit(()=>{D.stops[i][k]=v;if(k==='time'||k==='end')manualTime(D.stops[i],k);},null,true);
-      if(k==='mode'||k==='leg'){const li=panel.querySelector(`[data-ed] li[data-i="${i}"] .md-pick svg`),info=legInfo(D,i);if(li)li.outerHTML=MODE_ICON[D.stops[i].mode||(info&&info.items[0]?info.items[0].mode:'route')];}
-      if(k==='time'||k==='end'){const h=panel.querySelector('[data-ed] .day-t p');if(h)h.innerHTML=daySpan(D);}
-      return;}
-  }
   /* place panel */
   if(!selected||!T.places[selected])return;
   const p=T.places[selected];
   if(el.dataset.vk){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],k=el.dataset.vk,v=parseTimeInput(el.value);if(!st)return;
-    el.value=v;const tp=el.closest('.tpick');if(tp){tp.firstElementChild.textContent=v||'--:--';tp.classList.toggle('nil',!v);}
+    el.value=v;
     if((st[k]||'')!==v)commit(()=>{st[k]=v;manualTime(st,k);},null,true);return;}
   if(el.dataset.vf){const st=T.days[+el.dataset.vd]&&T.days[+el.dataset.vd].stops[+el.dataset.vi],k=el.dataset.vf;if(!st)return;
     let v=el.value.trim();if(k==='cost'){v=v.replace(/[,，\s]/g,'');if(v&&!(parseFloat(v)>=0)){el.value=st.cost??'';return;}v=v?String(parseFloat(v)):'';el.value=v;}
@@ -3979,7 +3957,7 @@ function gmapLinks(p){
   return [...(lang==='en'?[]:[['中文',u(zh||any,'zh-CN')]]),['English',u(en||any,'en')],[tr('当地','Local'),u(any,lh)]];
 }
 const visitTime=(k,v,di,i,label)=>{v=mins(v)!=null?v:'';const a=`data-vk="${k}" data-vd="${di}" data-vi="${i}" aria-label="${label}"`;
-  return TIME_TYPE==='time'?`<label class="tpick${v?'':' nil'}"><span>${v||'--:--'}</span><input type="time" ${a} value="${v}"></label>`:`<input type="text" inputmode="numeric" placeholder="--:--" ${a} title="${label}" value="${v}">`;};
+  return `<input ${T24} ${a} title="${label}" value="${v}">`;};
 const navTo=p=>inMainland(p.lat,p.lng)?`https://uri.amap.com/navigation?to=${p.lng},${p.lat},${encodeURIComponent(p.name)}&coordinate=wgs84&callnative=1`
   :(g=>`https://www.google.com/maps/dir/?api=1&destination=${g[0].toFixed(6)},${g[1].toFixed(6)}`)(wgs2gcj(p.lat,p.lng));
 const safeLink=u=>{u=str(u);if(!u)return '';if(!/^https?:\/\//i.test(u))u='https://'+u;try{const x=new URL(u);return /^https?:$/.test(x.protocol)?x.href:'';}catch(e){return '';}};
@@ -4037,8 +4015,7 @@ function fillDates(days,from){
 function addDay(){
   const last=T.days[T.days.length-1];
   commit(()=>{T.days.push(nextDay(last));});
-  editDay=T.days.length-1;renderList();
-  const s=panel.querySelector('[data-ed]');if(s){s.scrollIntoView({block:'nearest'});s.querySelector('[data-df=date]').focus();}
+  const k=T.days.length-1,h=panel.querySelector(`[data-day-menu="${k}"]`);if(h){h.scrollIntoView({block:'nearest'});dayCard(h,k);}
 }
 let lastNom=0,lastFound=[];
 async function lookup(){
@@ -4204,7 +4181,7 @@ function locateInList(id){
 function activateMarker(id,ll){
   if(linkMode){linkAdd(id);return;}
   if(pickMode){setPick(false);previewAt(ll);return;}
-  if(!selected&&locId!==id&&editDay==null&&locateInList(id))return;
+  if(!selected&&locId!==id&&locateInList(id))return;
   locId=null;if(selected!==id)openPlace(id,mob.matches);
 }
 /* scrolling the list moves the map to the stops in view (Settings can turn this off) */
@@ -5115,7 +5092,7 @@ function passEdit(anchor,a,j){
     <input class="ps-name" data-p="name" value="${esc(p.name||'')}" placeholder="${esc(passName(hh?{hours:hh}:{days:n}))}" aria-label="${tr('名称','Name')}" enterkeyhint="done">
     <label class="tq-f"><span>${tr('价格','Price')}</span><span class="ps-price"><input data-p="cost" inputmode="decimal" value="${esc(p.cost??'')}" placeholder="0" aria-label="${tr('价格','Price')}"><select data-p="cur" aria-label="${tr('币种','Currency')}">${curOpts(cur,loc||cur)}</select></span></label>
     <label class="tq-f"><span>${tr('有效期','Valid for')}</span><select data-p="days">${VAL.map(v=>`<option value="${v}" ${v===vsel?'selected':''}>${vName(v)}</option>`).join('')}</select></label>
-    <label class="tq-f ps-start" ${hh?'':'hidden'}><span>${tr('开始','Starts')}</span><input type="time" data-p="start" value="${mins(p.start)!=null?p.start:''}" aria-label="${tr('开始时间，不填就从第一次乘车算','Start time; empty means from the first ride')}" title="${tr('不填就从第一次乘车算','Empty: from the first ride')}"></label>
+    <label class="tq-f ps-start" ${hh?'':'hidden'}><span>${tr('开始','Starts')}</span><input ${T24} data-p="start" value="${mins(p.start)!=null?p.start:''}" aria-label="${tr('开始时间，不填就从第一次乘车算','Start time; empty means from the first ride')}" title="${tr('不填就从第一次乘车算','Empty: from the first ride')}"></label>
     <div class="ps-modes" role="group" aria-label="${tr('可用于','Covers')}">${PASS_MODES.map(m=>`<label class="ps-m" title="${modeName(m)}"><input type="checkbox" data-p="mode" value="${m}" ${ms.includes(m)?'checked':''}>${MODE_ICON[m]}<span>${modeName(m)}</span></label>`).join('')}</div>
     <p class="ps-rides">${esc(rides())}</p></div>
     <div class="ps-foot"><button type="button" data-m="del" class="danger">${tr('删除','Delete')}</button><button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button></div>`,
@@ -5128,7 +5105,7 @@ function passEdit(anchor,a,j){
     else if(k==='cur')commit(()=>{S.cur=el.value;},null);
     else if(k==='days'){const v=el.value,num=+v.slice(1),isH=v[0]==='h';commit(()=>{delete S.days;delete S.hours;if(isH)S.hours=num;else{delete S.start;if(num>1)S.days=num;}},null);
       const nm=M.querySelector('.ps-name');if(nm)nm.placeholder=passName(isH?{hours:num}:{days:num});const sf=M.querySelector('.ps-start');if(sf){sf.hidden=!isH;if(!isH)sf.querySelector('input').value='';}}
-    else if(k==='start'){const v=parseTimeInput(el.value);commit(()=>{if(v)S.start=v;else delete S.start;},null);}
+    else if(k==='start'){const v=parseTimeInput(el.value);el.value=v||'';commit(()=>{if(v)S.start=v;else delete S.start;},null);}
     else if(k==='mode'){const on=[...M.querySelectorAll('[data-p=mode]:checked')].map(x=>x.value);if(!on.length){el.checked=true;return;}
       commit(()=>{if(on.length===PASS_DEF.length&&PASS_DEF.every(x=>on.includes(x)))delete S.modes;else S.modes=on;},null);}
     const r=M.querySelector('.ps-rides');if(r)r.textContent=rides();};
@@ -5150,7 +5127,7 @@ function mealToOwn(id){const pm=mealLive();if(!pm)return false;pendingMeal=null;
 function mealCard(anchor,di,k){
   const D=T.days[di],m=D&&D.stops[k];if(!isMeal(m))return;
   if(readOnly){toast(tr('这是别人分享的行程，先存到我的行程再修改','This trip was shared with you. Save it to My trips to edit it.'),null,null,'off');return;}
-  const tin=(f,l)=>`<label class="tq-f"><span>${l}</span><input type="time" data-q="${f}" value="${mins(m[f])!=null?m[f]:''}"></label>`;
+  const tin=(f,l)=>`<label class="tq-f"><span>${l}</span><input ${T24} data-q="${f}" value="${mins(m[f])!=null?m[f]:''}"></label>`;
   const own=Object.keys(T.places).filter(id=>{const p=T.places[id];return p.kind==='food'||p.kind==='backup';})
     .sort((a,b)=>(T.places[a].kind==='food'?0:1)-(T.places[b].kind==='food'?0:1)||T.places[a].name.localeCompare(T.places[b].name,lang==='en'?'en':'zh'));
   openMenu(anchor,`<div class="mk-seg" role="group" aria-label="${tr('哪一顿','Which meal')}">${MEALS.map(x=>`<button type="button" data-mk="${x}" aria-pressed="${x===m.meal}">${mealName(x)}</button>`).join('')}</div>
@@ -5169,15 +5146,15 @@ function mealCard(anchor,di,k){
     const re=MEAL_DEF[S.meal]&&S.time===MEAL_DEF[S.meal][0]&&(S.end||'')===MEAL_DEF[S.meal][1];
     commit(()=>{S.meal=x;if(re){S.time=MEAL_DEF[x][0];S.end=MEAL_DEF[x][1];}},null);
     M.querySelectorAll('[data-mk]').forEach(y=>y.setAttribute('aria-pressed',y.dataset.mk===x));
-    M.querySelectorAll('input[type=time]').forEach(y=>{const w=S[y.dataset.q];y.value=mins(w)!=null?w:'';});});
+    M.querySelectorAll('input.t24').forEach(y=>{const w=S[y.dataset.q];y.value=mins(w)!=null?w:'';});});
   M.addEventListener('change',ev=>{const el=ev.target,f=el.dataset.q;if(!f)return;const S=T.days[di]&&T.days[di].stops[k];if(!isMeal(S))return;
     if(f==='note'){const v=el.value.trim();commit(()=>{if(v)S.note=v;else delete S.note;},null);return;}
-    const t=parseTimeInput(el.value);let j=k;commit(()=>{if(t)S[f]=t;else delete S[f];manualTime(S,f);if(f==='time')j=mealResort(T.days[di],k);},null);if(j!==k)k=j;});
+    const t=parseTimeInput(el.value);el.value=t||'';let j=k;commit(()=>{if(t)S[f]=t;else delete S[f];manualTime(S,f);if(f==='time')j=mealResort(T.days[di],k);},null);if(j!==k)k=j;});
   M.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset.q==='note'){ev.preventDefault();ev.target.blur();closeMenu();}});
 }
 function timeQuick(anchor,di,i){
   const st=T.days[di]&&T.days[di].stops[i];if(!st)return;const p=T.places[st.place]||{};
-  const tin=(k,l)=>`<label class="tq-f"><span>${l}</span><input type="time" data-q="${k}" value="${mins(st[k])!=null?st[k]:''}"></label>`;
+  const tin=(k,l)=>`<label class="tq-f"><span>${l}</span><input ${T24} data-q="${k}" value="${mins(st[k])!=null?st[k]:''}"></label>`;
   const v=stayOf(st);
   openMenu(anchor,`<div class="mh">${esc(stopName(st))}</div><div class="tq-card">${tin('time',tr('到达','Arrive'))}${tin('end',tr('离开','Leave'))}
     <label class="tq-f"><span>${tr('停留','Stay')}</span><select data-q="stay"><option value="">${tr('不设','None')}</option>${STAYS.map(m=>`<option value="${m}" ${m===v?'selected':''}>${fmtStay(m)}</option>`).join('')}${v&&!STAYS.includes(v)?`<option value="${v}" selected>${fmtStay(v)}</option>`:''}</select></label></div>
@@ -5186,12 +5163,43 @@ function timeQuick(anchor,di,i){
   const f=M.querySelector('input');if(f&&!mob.matches)f.focus();
   M.addEventListener('change',ev=>{const el=ev.target,k=el.dataset.q;if(!k)return;const S=T.days[di]&&T.days[di].stops[i];if(!S)return;
     if(k==='stay'){const m=+el.value;commit(()=>{if(m>0){S.stay=m;S.ea=1;}else{delete S.stay;delete S.ea;}},null);}
-    else{const t=parseTimeInput(el.value);commit(()=>{if(t)S[k]=t;else delete S[k];manualTime(S,k);},null);}
+    else{const t=parseTimeInput(el.value);el.value=t||'';commit(()=>{if(t)S[k]=t;else delete S[k];manualTime(S,k);},null);}
     const sv=M.querySelector('select[data-q=stay]');if(sv){const w=stayOf(S);if(w&&![...sv.options].some(o=>+o.value===w))sv.add(new Option(fmtStay(w),w));sv.value=w?String(w):'';}
     M.querySelectorAll('input[data-q]').forEach(x=>{const w=S[x.dataset.q];if(x!==el)x.value=mins(w)!=null?w:'';});});
 }
+/* the 24-hour picker for touch screens: tap an hour, then the minutes; it writes the time into the field and fires its change */
+let tpkEl=null;
+function tpkClose(apply){const P=tpkEl;if(!P)return;tpkEl=null;P.remove();const el=P._el;el.classList.remove('tpk-on');
+  if(apply&&P._v!==el.value){el.value=P._v;el.dispatchEvent(new Event('change',{bubbles:true}));}}
+function tpkOpen(el){
+  if(tpkEl){const same=tpkEl._el===el;tpkClose(true);if(same)return;}
+  const v=parseTimeInput(el.value),m0=mins(v);let h=m0==null?null:Math.floor(m0/60),mi=m0==null?null:m0%60;
+  const P=document.createElement('div');P.className='menu tpk';P.setAttribute('role','dialog');P.setAttribute('aria-label',el.getAttribute('aria-label')||tr('时间','Time'));P._el=el;P._v=v||'';
+  const two=n=>String(n).padStart(2,'0'),val=()=>h==null?'':`${two(h)}:${two(mi??0)}`;
+  const draw=()=>{P.innerHTML=`<div class="tpk-v${h==null?' nil':''}">${h==null?'--':two(h)}<i>:</i>${h==null||mi==null?'--':two(mi)}</div>`
+    +`<div class="tpk-g tpk-h" role="group" aria-label="${tr('时','Hour')}">${Array.from({length:24},(_,k)=>`<button type="button" data-h="${k}" aria-pressed="${k===h}">${two(k)}</button>`).join('')}</div>`
+    +`<div class="tpk-g tpk-m" role="group" aria-label="${tr('分','Minute')}">${Array.from({length:12},(_,k)=>k*5).map(k=>`<button type="button" data-mi="${k}" aria-pressed="${k===mi}" ${h==null?'disabled':''}>:${two(k)}</button>`).join('')}</div>`
+    +`<div class="tpk-f"><button type="button" data-x="clear">${tr('清除','Clear')}</button><button type="button" data-x="ok" class="tq-done">${tr('完成','Done')}</button></div>`;};
+  draw();document.body.append(P);tpkEl=P;el.classList.add('tpk-on');
+  const r=el.getBoundingClientRect(),sa=safeInsets(),H=P.offsetHeight,W=P.offsetWidth,lo=sa.t+8,hi=innerHeight-sa.b-8;
+  const up=r.bottom+6+H>hi&&r.top-8-H>=lo;
+  P.style.top=Math.max(lo,up?r.top-H-6:Math.min(r.bottom+6,hi-H))+'px';P.style.left=Math.max(8,Math.min(innerWidth-W-8,r.left+r.width/2-W/2))+'px';
+  P.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.h!=null){h=+b.dataset.h;if(mi==null)mi=0;P._v=val();draw();return;}
+    if(b.dataset.mi!=null){mi=+b.dataset.mi;P._v=val();tpkClose(true);return;}
+    if(b.dataset.x==='clear'){P._v='';tpkClose(true);return;}
+    if(b.dataset.x==='ok')tpkClose(true);});
+}
+{const isT=e=>e.target.closest&&e.target.closest('input.t24');
+  /* tap outside: keep what was picked and close only the picker, not the card under it */
+  document.addEventListener('click',e=>{const t=isT(e);if(t&&COARSE){e.stopPropagation();tpkOpen(t);return;}
+    if(tpkEl&&!tpkEl.contains(e.target)){e.stopPropagation();e.preventDefault();tpkClose(true);}},true);
+  document.addEventListener('keydown',e=>{if(tpkEl&&e.key==='Escape'){e.stopPropagation();tpkClose(false);}},true);
+  /* a phone keyboard or the address bar changes the height; only a turned screen moves the field */
+  {let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;tpkClose(true);}});}
+  /* typing on a keyboard: 1430 or 9.30 becomes 14:30 when the field is left (parseTimeInput) */}
 /* the small pill pickers (transport, stay, shift, currency) open the same glass menu as everything else, not the system list */
-const GSEL='.md-pick select,.selbtn select,.stay select,.v-cost select,.cur-to select';
+const GSEL='.selbtn select,.stay select,.v-cost select,.cur-to select';
 function glassSelect(sel){
   if(menuEl&&menuEl._a===(sel.closest('label,span')||sel)){closeMenu();return;}
   const items=[];for(const ch of sel.children){if(ch.tagName==='OPTGROUP'){items.push(`<div class="mh">${esc(ch.label)}</div>`);for(const o of ch.children)items.push(o);}else items.push(ch);}
@@ -5264,10 +5272,10 @@ function dayMapHTML(d,di){
   return `<div class="pmap" aria-hidden="true"><span class="mt-tiles">${imgs}</span><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9">${cas}</g><g fill="none" stroke="${col}" stroke-width="3.6" stroke-linecap="round">${paths}</g>${marks}</svg></div>`;
 }
 function printTrip(){
-  const keep=[activeDay,selected,editDay];activeDay=null;selected=null;editDay=null;renderAll();
+  const keep=[activeDay,selected];activeDay=null;selected=null;renderAll();
   document.body.classList.add('printing');
   panel.querySelectorAll('section.day[data-sec]').forEach(sec=>{const di=+sec.dataset.sec,d=T.days[di],h=sec.querySelector('.day-h');if(d&&h)try{h.insertAdjacentHTML('afterend',dayMapHTML(d,di));}catch(e){}});
-  const done=()=>{document.body.classList.remove('printing');[activeDay,selected,editDay]=keep;renderAll();removeEventListener('afterprint',done);};
+  const done=()=>{document.body.classList.remove('printing');[activeDay,selected]=keep;renderAll();removeEventListener('afterprint',done);};
   addEventListener('afterprint',done);
   /* wait for the map tiles (at most 4 s), so the printed maps are not blank */
   const imgs=[...panel.querySelectorAll('.pmap img')];
@@ -5593,7 +5601,7 @@ addEventListener('hashchange',()=>{if(/^#trip=/.test(location.hash))openSharedLi
 function markNow(){
   $$('#panel .now-line').forEach(x=>x.remove());$$('#panel li.stop.past').forEach(x=>x.classList.remove('past'));
   if(!T||$('#app').hidden)return;const ti=todayIdx();if(ti==null)return;
-  const sec=panel.querySelector(`section.day[data-sec="${ti}"]:not(.editing)`);if(!sec)return;
+  const sec=panel.querySelector(`section.day[data-sec="${ti}"]`);if(!sec)return;
   const n=new Date(),now=n.getHours()*60+n.getMinutes(),D=T.days[ti];let mark=null;
   sec.querySelectorAll('li.stop').forEach(li=>{const s=D.stops[+li.dataset.i];if(!s)return;const t=mins(s.end)??mins(s.time);
     if(t!=null&&t<=now&&!mark)li.classList.add('past');else if(!mark&&mins(s.time)!=null&&mins(s.time)>now)mark=li;});
@@ -5826,7 +5834,7 @@ async function copyTripText(){
 function scrollsX(el){for(;el&&el!==panel;el=el.parentElement){if(el.scrollWidth>el.clientWidth+2){const o=getComputedStyle(el).overflowX;if(o==='auto'||o==='scroll')return true;}}return false;}
 /* ================= phones: swipe the list sideways to go to the day before or after ================= */
 (()=>{let sw=null;
-  panel.addEventListener('touchstart',e=>{if(e.touches.length!==1||!mob.matches||editDay!=null||selected||dnd||e.target.closest('input,textarea,select,.chips,.grip,.leg-list,.wx-days,.wx-months')||scrollsX(e.target))return;
+  panel.addEventListener('touchstart',e=>{if(e.touches.length!==1||!mob.matches||selected||dnd||e.target.closest('input,textarea,select,.chips,.grip,.leg-list,.wx-days,.wx-months')||scrollsX(e.target))return;
     const t=e.touches[0];sw={x:t.clientX,y:t.clientY,t:performance.now()};},{passive:true});
   panel.addEventListener('touchmove',e=>{if(!sw)return;const t=e.touches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y;if(Math.abs(dy)>24&&Math.abs(dy)>Math.abs(dx))sw=null;},{passive:true});
   panel.addEventListener('touchend',e=>{if(!sw)return;const t=e.changedTouches[0],dx=t.clientX-sw.x,dy=t.clientY-sw.y,dt=performance.now()-sw.t;sw=null;
