@@ -5333,10 +5333,16 @@ async function makePoster(){
   const days=typeof activeDay==='number'?[activeDay]:T.days.map((_,i)=>i);
   const W=1080,P=60,MW=W-2*P,MH=Math.round(MW*.75);
   const ids=days.flatMap(di=>T.days[di].stops.map(s=>s.place));
-  let pts=(days.length===1?ids.map(id=>T.places[id]):corePoints([...new Set(ids)])).filter(Boolean);
+  /* the image frames every stop, airports and other cities included, so no route runs off the edge */
+  let pts=[...new Set(ids)].map(id=>T.places[id]).filter(Boolean);
   if(!pts.length)pts=Object.values(T.places);
+  /* the curved route lines bow out past their stops, so they count too */
+  const fit=[...pts];
+  days.forEach(di=>{const d={...T.days[di],stops:realStops(T.days[di])};
+    for(let i=1;i<d.stops.length;i++){const a=T.places[d.stops[i-1].place],c=T.places[d.stops[i].place];if(!a||!c||(a.lat===c.lat&&a.lng===c.lng))continue;
+      fit.push(...arc(a,c,legInfo(d,i-1).long?.2:.16));}});
   const C=L.CRS.EPSG3857,px=(p,z)=>C.latLngToPoint(L.latLng(p.lat,p.lng),z);
-  const box=z=>{const ps=pts.map(p=>px(p,z)),xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};};
+  const box=z=>{const ps=fit.map(p=>px(p,z)),xs=ps.map(p=>p.x),ys=ps.map(p=>p.y);return {x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)};};
   let z=16;for(;z>2;z--){const b=box(z);if(b.x1-b.x0<=MW-160&&b.y1-b.y0<=MH-160)break;}
   const b=box(z),ox=(b.x0+b.x1)/2-MW/2,oy=(b.y0+b.y1)/2-MH/2;
   const tiles=[];
