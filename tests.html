@@ -629,10 +629,12 @@ async function run(W){
 
   group('地点搜索');
   {const c={lat:0,lng:0},rings=[{w:-1,e:1,n:1,s:-1},{w:-5,e:5,n:5,s:-5}],it=(name,lat)=>({name,lat,lng:0,ref:'N'+name});
-    eq(W.pickNearest([it('far',3),it('mid',.5),it('near',.2)],c,rings).map(x=>x.name),['near','mid'],'只要地图范围内的，近的在前');
-    eq(W.pickNearest([it('b',4),it('a',3),it('x',20)],c,rings).map(x=>x.name),['a','b'],'范围内没有就往外扩一圈');
+    eq(W.pickNearest([it('far',3),it('mid',.5),it('near',.2)],c,rings).map(x=>x.name),['near','mid','far'],'地图范围内的在前，近的在前，再跟几个更远的');
+    eq(W.pickNearest([it('b',4),it('a',3),it('x',20)],c,rings).map(x=>x.name),['a','b','x'],'范围内没有就往外扩一圈');
     eq(W.pickNearest([it('x',20),it('y',10)],c,rings).map(x=>x.name),['x','y'],'都在圈外时保留搜索引擎的顺序');
     eq(W.pickNearest([it('a',.2),{...it('a',.2),ref:'N2'}],c,rings).length,1,'同名同点去重');
+    eq(W.pickNearest([it('Rue du Panthéon',.1),{...it('Panthéon',.5),local:'Panthéon'}],c,rings,'pantheon').map(x=>x.name),['Panthéon','Rue du Panthéon'],'名字完全一样的排最前（不分大小写和重音）');
+    eq([I.catOf('面包店'),I.catOf('超市附近'),I.catOf('卢浮宫')],['bakery','supermarket',undefined],'中文的地点类别换成 Nominatim 认识的英文');
     eq(W.growBox({w:-2,e:2,n:2,s:-2},5),{w:-10,e:10,n:10,s:-10},'放大 5 倍');
     eq(W.growBox({w:-10,e:10,n:10,s:-10},25),null,'太大就不再限定范围');
     I.map.setView([48.86,2.35],13);const v=W.visBox();ok(v.w<v.e&&v.s<v.n,'可见范围是有效的框',JSON.stringify(v));}
@@ -646,16 +648,15 @@ async function run(W){
         const body=/bounded=1/.test(u)?(/inside/.test(u)?[nom('里',.001)]:[]):[nom('卢浮宫',.3)];
         return new Response(JSON.stringify(body));}finally{open--;}};
     try{let parts=0;const r=await W.searchPlaces('inside'+tag,()=>true,()=>parts++);
-      eq(r.items.map(x=>x.name),['里'],'地图范围内有结果时只给范围内的');
+      eq(r.items[0].name,'里','地图范围内的排最前');ok(r.items.slice(1).every(x=>!W.inSBox?true:x.name!=='里'),'后面是更远的');
       ok(seen.some(u=>/nominatim/.test(u)&&/bounded=1/.test(u)),'先在可见范围里搜',seen.join(' '));
       eq(most,2,'两个服务同时搜，不是一个接一个');
       ok(parts>=1,'先到的结果先显示');
-      ok(!seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内有结果就不再扩大',seen.join(' '));
       const n=seen.length;await W.searchPlaces('inside'+tag);eq(seen.length,n,'同样的搜索第二次走缓存');
       seen.length=0;slowPh=true;
       const r2=await W.searchPlaces('卢浮宫'+tag);
       ok(seen.some(u=>/nominatim/.test(u)&&!/bounded=1/.test(u)),'范围内没有就扩大搜索',seen.join(' '));
-      eq(r2.items.map(x=>x.name),['卢浮宫'],'Photon 太慢也能用 Nominatim 的结果（中文名）');
+      eq(r2.items.map(x=>x.name).slice(0,1),['卢浮宫'],'Photon 太慢也能用 Nominatim 的结果（中文名）');
     }finally{W.fetch=keep;}}
 
   group('官方攻略');

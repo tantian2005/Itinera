@@ -4091,29 +4091,38 @@ function dedupe(list){
   for(const it of list)if(!out.some(o=>(it.ref&&o.ref===it.ref)||(km(o,it)<.3&&(o.name===it.name||o.local===it.name||it.local===o.name))))out.push(it);
   return out;
 }
-/* what the map shows first; when nothing is there, a box 5 and then 25 times as wide around it, then anywhere.
-   Inside a box the nearest come first (from the middle of what the map shows). */
+/* Search what the map shows first; when nothing is there, a box 5 and then 25 times as wide around it, then anywhere.
+   Inside a box: a name that is exactly the query first, then the nearest (from the middle of what the map shows).
+   A few farther matches follow the ones on the map, so the famous place of that name is never out of reach. */
 const SEARCH_GROW=[1,5,25];
-function pickNearest(list,c,rings){
+const normQ=v=>String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[\s'’\-.,]/g,'');
+function pickNearest(list,c,rings,q){
   list=dedupe(list);
-  for(const b of rings){const r=list.filter(x=>inSBox(x,b));if(r.length)return r.sort((x,y)=>km(c,x)-km(c,y)).slice(0,10);}
+  const n=normQ(q),exact=x=>n&&[x.name,x.local,x.en,x.zh].some(v=>normQ(v)===n)?0:1;
+  const order=a=>a.sort((x,y)=>exact(x)-exact(y)||km(c,x)-km(c,y));
+  for(const b of rings){const r=list.filter(x=>inSBox(x,b));
+    if(r.length){const far=list.filter(x=>!inSBox(x,b)).sort((x,y)=>km(c,x)-km(c,y)).slice(0,3);return [...order(r).slice(0,10-far.length),...far];}}
   return [...list.filter(x=>km(c,x)<=500),...list.filter(x=>km(c,x)>500)].slice(0,10);
 }
-/* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches only what the map shows; when nothing
-   is there, it searches around it with nearer places favoured. Photon runs at the same time for half-typed names.
-   Whatever arrives first is shown (onPart) and the list fills in as the rest comes. */
+/* Nominatim understands kinds of places only in English: 面包店 → bakery. These search only near the map. */
+const CAT_ZH={'餐厅':'restaurant','饭店':'restaurant','餐馆':'restaurant','饭馆':'restaurant','中餐':'chinese restaurant','中餐馆':'chinese restaurant','日料':'japanese restaurant','咖啡馆':'cafe','咖啡店':'cafe','咖啡厅':'cafe','咖啡':'cafe','面包店':'bakery','面包房':'bakery','甜品店':'pastry shop','冰淇淋':'ice cream','酒吧':'bar','快餐':'fast food','超市':'supermarket','便利店':'convenience store','药店':'pharmacy','药房':'pharmacy','医院':'hospital','银行':'bank','取款机':'atm','书店':'bookshop','酒店':'hotel','宾馆':'hotel','旅馆':'hotel','青旅':'hostel','民宿':'guest house','厕所':'toilets','洗手间':'toilets','卫生间':'toilets','公园':'park','博物馆':'museum','美术馆':'art gallery','教堂':'church','寺庙':'temple','市场':'marketplace','菜市场':'marketplace','商场':'mall','购物中心':'mall','地铁站':'subway station','火车站':'train station','车站':'station','公交站':'bus stop','汽车站':'bus station','机场':'airport','码头':'ferry terminal','加油站':'fuel','停车场':'parking','充电站':'charging station','景点':'attraction','观景台':'viewpoint','电影院':'cinema','邮局':'post office','洗衣房':'laundry','游乐园':'theme park','动物园':'zoo','海滩':'beach','沙滩':'beach'};
+const catOf=q=>CAT_ZH[String(q).trim().replace(/(附近|周边|在哪|哪里)$/,'')];
+/* Nominatim (names in every language: 卢浮宫, Louvre, Musée du Louvre) searches what the map shows, then around it
+   with nearer places favoured. Photon runs at the same time for half-typed names. Whatever arrives first is shown
+   (onPart) and the list fills in as the rest comes. */
 async function searchPlaces(q,live=()=>true,onPart){
   const v=visBox(),c=boxMid(v),rings=SEARCH_GROW.map(f=>growBox(v,f)).filter(Boolean),wide=rings[rings.length-1]||null;
-  const got={nom:null,ph:null},all=()=>[...(got.nom||[]),...(got.ph||[])];
-  const emit=()=>{const l=all();if(l.length&&onPart&&live())onPart({items:pickNearest(l,c,rings),c});};
-  const pP=photonSlow>=2?Promise.resolve():photonSearch(q,c,null,15).then(r=>{got.ph=r;emit();},()=>{got.ph=[];});
+  const cat=catOf(q),nq=cat||q;
+  const got={n1:null,n2:null,ph:null},all=()=>[...(got.n1||[]),...(got.n2||[]),...(got.ph||[])];
+  const emit=()=>{const l=all();if(l.length&&onPart&&live())onPart({items:pickNearest(l,c,rings,q),c});};
+  const pP=photonSlow>=2||cat?Promise.resolve():photonSearch(q,c,null,15).then(r=>{got.ph=r;emit();},()=>{got.ph=[];});
   const pN=(async()=>{
-    let r=rings.length?await nomSearch(q,rings[0],live,true):[];
-    if(!r.length&&!(got.ph||[]).some(x=>rings.length&&inSBox(x,rings[0])))r=await nomSearch(q,wide,live);
-    got.nom=r;emit();})();
+    if(rings.length){got.n1=await nomSearch(nq,rings[0],live,true);emit();}
+    if(cat&&!wide)return;
+    got.n2=await nomSearch(nq,wide,live,!!cat);emit();})();
   const [n]=await Promise.allSettled([pN,pP]);
-  if(n.status==='rejected'&&!(got.ph||[]).length){if(n.reason&&n.reason.message==='stale')return {items:[],c};throw n.reason;}
-  return {items:pickNearest(all(),c,rings),c};
+  if(n.status==='rejected'&&!all().length){if(n.reason&&n.reason.message==='stale')return {items:[],c};throw n.reason;}
+  return {items:pickNearest(all(),c,rings,q),c};
 }
 /* Mainland China: Chinese maps (and Google's China map) use GCJ-02, Baidu uses BD-09; the base map here is WGS-84 */
 const CN_IN=[[49.2204,79.4462,42.8899,96.33],[54.1415,109.6872,39.3742,135.0002],[42.8899,73.1246,29.5297,124.143255],[29.5297,82.9684,26.7186,97.0352],[29.5297,97.0253,20.414096,124.367395],[20.414096,107.975793,17.871542,111.744104]];
@@ -5445,7 +5454,7 @@ document.addEventListener('langchange',()=>renderSettings());
 
 /* ================= start ================= */
 /* for tests.html: the state that lives in let/const */
-window.__itinera={isMeal,realStops,get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
+window.__itinera={isMeal,realStops,catOf,get map(){initMap();return map;},get T(){return T;},set T(v){T=v;},get store(){return store;},set store(v){store=v;},get issues(){return issues;},get flags(){return flags;},get SAMPLES(){return SAMPLES;},MODE_KEYS,KINDS,get activeDay(){return activeDay;},isBackup:x=>isBackup(x),untouchedBlank:t=>untouchedBlank(t),defaultAddDay:(...a)=>defaultAddDay(...a),timeProblems:d=>timeProblems(d),shiftDay:(d,m)=>shiftDay(d,m),swapDays:(...a)=>swapDays(...a),insertDayAfter:(...a)=>insertDayAfter(...a),sortByTime:a=>sortByTime(a),removeDay:(...a)=>removeDay(...a),nextDay:d=>nextDay(d),fillDates:(a,b)=>fillDates(a,b),autoRange:d=>autoRange(d),tripPlaceName:t=>tripPlaceName(t),grip:(...a)=>grip(...a),optimizeOrder:(a,b)=>optimizeOrder(a,b),routeKm:(a,b)=>routeKm(a,b),packTrip:t=>packTrip(t),unpackTrip:c=>unpackTrip(c),ownMatches:q=>ownMatches(q),exportObj:t=>exportObj(t)};
 loadStore();applyI18n();renderTrips();$('#ver').textContent=VERSION;setHomeTab(store.trips.length?'gallery':'import');applyTheme();openSharedLink();
 /* phones: typing in the sheet opens it fully so the keyboard does not cover the field */
 $('#side').addEventListener('focusin',e=>{
