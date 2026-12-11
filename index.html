@@ -972,7 +972,12 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
   .brandrow .themebtn:active,.brandrow .langbtn:active{scale:.92}
 }
 @media (prefers-reduced-transparency:reduce){.dockx,.brandrow .themebtn,.brandrow .langbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}}
-@media (max-width:820px){#app .tbar #exportBtn{display:none}}
+/* phones: the dock keeps what is used on the go (undo, add, share, backup); moving markers and connecting places are in the trip menu */
+#tbar [hidden]{display:none!important}#tbar.none,#tbar.none+#dockX{display:none!important}
+.drag-hint:not([hidden]){display:flex;align-items:center;gap:10px}
+.drag-hint:not([hidden]){pointer-events:auto;padding:5px 5px 5px 16px}
+.drag-hint .hx{all:unset;box-sizing:border-box;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent-ink);background:var(--accent)}
+.drag-hint .hx .ico{width:16px;height:16px;stroke-width:2.3}
 /* ---------- liquid glass, everywhere it floats: hints, toasts, menus, the image preview, small round controls; one shared light that follows the mouse */
 :root{--lg-mat:blur(20px) saturate(1.6) brightness(var(--lg-tbr));--lg-edge:0 0 0 .5px var(--lg-r),inset 0 1px 0 var(--lg-sp),inset 0 -1px 1px var(--lg-rim)}
 @media (max-width:820px){:root{--lg-mat:blur(14px) saturate(1.5) brightness(var(--lg-tbr))}}
@@ -1039,6 +1044,26 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .menu button.mi:hover .ico,.menu button.mi:focus-visible .ico{color:var(--accent)}
 .menu button.danger.mi .ico{color:var(--danger)}
 .menu .mdot{width:18px;height:18px;flex:none;display:grid;place-items:center}
+.menu.tmenu{min-width:252px}
+.menu .tm-head{display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;min-width:0}
+.menu .tm-head b{font-size:15px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .tm-ed{gap:4px;padding:4px 4px 6px}
+.menu .tm-ed input{all:unset;box-sizing:border-box;width:100%;border-radius:var(--r-m);padding:5px 6px;cursor:text;transition:background-color var(--dur-1)}
+.menu .tm-ed input:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.menu .tm-ed input:focus{background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.menu .tm-ed input::placeholder{color:var(--muted);opacity:.7}
+.menu .tm-ed .tm-title{font-size:16px;font-weight:700;color:var(--ink)}
+.menu .tm-row{display:flex;align-items:center;gap:4px}
+.menu .tm-ed .tm-range{flex:1;min-width:0;width:auto;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.menu .tm-row span{flex:none;padding:0 6px;font-size:12.5px;color:var(--muted)}
+.menu button.tm-yr{flex:none;padding:3px 8px;border-radius:var(--r-pill);font:600 12.5px/1.2 var(--font-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-variant-numeric:tabular-nums}
+.menu button.tm-yr.add{color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.menu .tm-head span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.menu button .tm-v{margin-left:auto;padding-left:12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.menu .tm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:4px;padding:2px 0}
+.menu button.tm-tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 2px 7px;font-size:12px;color:var(--ink);text-align:center}
+.menu button.tm-tile .ico{width:20px;height:20px;color:var(--muted)}
+.menu button.tm-tile:hover .ico,.menu button.tm-tile:focus-visible .ico{color:var(--accent)}
 .menu button.mi .mchk{margin-left:auto;color:var(--accent)}
 .menu button.on.mi{font-weight:600}
 .menu .mdot::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -1412,7 +1437,7 @@ body.dnd-chips .dnd-lift{opacity:0}
 @media (min-width:601px){.ro-bar{left:calc(var(--sw,400px) + (100% - var(--sw,400px))/2);top:72px}}
 @media (max-width:600px){.ro-bar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 86px)}}
 @media (max-width:600px){body.ro #app .scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
-body.ro .grip,body.ro [data-day-menu],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
+body.ro .grip,body.ro [data-day-menu],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #autoBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
 body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #panel [data-tq],body.ro #tTitle{pointer-events:none}
 /* on the trip: the next stop on today's plan */
 .now-line{scroll-margin-top:104px}
@@ -1484,6 +1509,11 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 .set-curs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
 .set-curs button{position:relative;border:0;border-radius:var(--r-m);padding:8px 0;font:600 13.5px/1 var(--font-ui);letter-spacing:.02em;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color var(--dur-1),color var(--dur-1)}
 .set-curs button:hover{color:var(--ink)}
+.set-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
+.set-dock button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;border-radius:var(--r-m);padding:10px 4px 8px;font:500 12.5px/1.1 var(--font-ui);color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer;transition:background-color var(--dur-1,.15s),color var(--dur-1,.15s)}
+.set-dock button .ico{width:20px;height:20px}
+.set-dock button:hover{color:var(--ink)}
+.set-dock button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
 .set-curs button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
 .set-curs button i{position:absolute;top:-5px;right:-4px;min-width:16px;height:16px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--font-ui);font-style:normal;text-align:center}
 /* ---------- touch screens: grow only the controls that were too small to hit (aim for 44px) ---------- */
@@ -1800,8 +1830,8 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
       <span><i class="lg r"></i><span data-t="长途或航班|Long trip or flight"></span></span>
       <span class="lg-attr" id="lgAttr"></span>
     </div>
-    <div class="drag-hint" id="dragHint" hidden data-t="拖动标记调整位置|Drag a marker to move it"></div>
-    <div class="tbar glass" id="tbar" role="toolbar"><button type="button" id="undo" data-tt="撤销（Ctrl+Z），按住看历史|Undo (Ctrl+Z), hold for history" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="l" data-t="撤销|Undo"></span><span class="s" data-t="撤销|Undo"></span></button><button type="button" id="redo" data-tt="重做（Ctrl+Shift+Z）|Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="l" data-t="重做|Redo"></span><span class="s" data-t="重做|Redo"></span></button><span class="tsep"></span><button type="button" id="pick" data-tt="点击地图添加地点|Click the map to add a place" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span class="l" data-t="添加|Add"></span><span class="s" data-t="添加|Add"></span></button><button type="button" id="moveBtn" data-tt="拖动地图上的地点调整位置|Drag places on the map" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="l" data-t="移动|Move"></span><span class="s" data-t="移动|Move"></span></button><button type="button" id="linkBtn" data-tt="选一天，依次点地点连成路线|Pick a day, then click places in order" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg><span class="l" data-t="连线|Connect"></span><span class="s" data-t="连线|Connect"></span></button><span class="tsep"></span><button type="button" id="shareBtn" data-tt="分享图片、导出到日历、打印|Image, calendar or print" ><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span class="l" data-t="分享|Share"></span><span class="s" data-t="分享|Share"></span></button><button type="button" id="exportBtn" data-tt="备份 JSON|Back up as JSON" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l" data-t="备份|Backup"></span><span class="s" data-t="备份|Backup"></span></button></div>
+    <div class="drag-hint" id="dragHint" hidden><span data-t="拖动标记调整位置|Drag a marker to move it"></span><button type="button" id="dragDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
+    <div class="tbar glass" id="tbar" role="toolbar"><button type="button" id="undo" data-tt="撤销（Ctrl+Z），按住看历史|Undo (Ctrl+Z), hold for history" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="l" data-t="撤销|Undo"></span><span class="s" data-t="撤销|Undo"></span></button><button type="button" id="redo" data-tt="重做（Ctrl+Shift+Z）|Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="l" data-t="重做|Redo"></span><span class="s" data-t="重做|Redo"></span></button><span class="tsep"></span><button type="button" id="pick" data-tt="点击地图添加地点|Click the map to add a place" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span class="l" data-t="添加|Add"></span><span class="s" data-t="添加|Add"></span></button><button type="button" id="moveBtn" data-tt="拖动地图上的地点调整位置|Drag places on the map" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="l" data-t="移动|Move"></span><span class="s" data-t="移动|Move"></span></button><button type="button" id="linkBtn" data-tt="选一天，依次点地点连成路线|Pick a day, then click places in order" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg><span class="l" data-t="连线|Connect"></span><span class="s" data-t="连线|Connect"></span></button><button type="button" id="autoBtn" data-tt="按交通排时间|Times from transport" aria-haspopup="menu" hidden><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span class="l" data-t="排时间|Times"></span><span class="s" data-t="排时间|Times"></span></button><span class="tsep"></span><button type="button" id="shareBtn" data-tt="分享图片、导出到日历、打印|Image, calendar or print" ><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span class="l" data-t="分享|Share"></span><span class="s" data-t="分享|Share"></span></button><button type="button" id="exportBtn" data-tt="备份 JSON|Back up as JSON" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l" data-t="备份|Backup"></span><span class="s" data-t="备份|Backup"></span></button></div>
     <button type="button" class="dockx glass" id="dockX" hidden><svg class="ico" viewBox="0 0 24 24"><path class="i-x" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/><path class="i-in" d="M9.5 6l6 6-6 6"/><path class="i-out" d="M14.5 6l-6 6 6 6"/></svg></button>
   </div>
 </div>
@@ -3071,7 +3101,8 @@ function legMode(text,dk){return chooseMode(text,{single:true,dk,min:null});}
 function legInfo(d,i){
   const s=d.stops[i];if(isMeal(s))return null;const j=nextReal(d,i),nx=d.stops[j];if(!nx)return null;
   const p=T.places[s.place],q=T.places[nx.place];if(!p||!q)return null;
-  const dk=km(p,q),parts=legParts(s.leg),single=parts.length<=1,gap=j===i+1?dur(s.end||s.time,nx.time):null;
+  /* the speed between two times tells walking from riding, but not between times worked out from that very guess (ta/ea) */
+  const dk=km(p,q),parts=legParts(s.leg),single=parts.length<=1,t0=s.end?(s.ea?'':s.end):(s.ta?'':s.time),gap=j===i+1&&!nx.ta?dur(t0,nx.time):null;
   const items=parts.map(x=>{const r=x.match(RANGE);return {text:x,mode:chooseMode(x,{forced:s.mode,single,dk,min:r?dur(normTime(r[1]),normTime(r[2])):gap})};});
   if(!items.length&&(s.mode||dk>=.05))items.push({text:'',mode:chooseMode('',{forced:s.mode,single:true,dk,min:gap})});
   return {dk,items,long:isLong(p,q,s.leg)||items.some(x=>x.mode==='flight')};
@@ -3079,12 +3110,10 @@ function legInfo(d,i){
 /* a rough travel time from the straight-line distance, only when the plan gives no time for this leg */
 function legEst(d,i,info){
   const s=d.stops[i],j=nextReal(d,i),nx=d.stops[j];
-  if(!nx||info.long||info.dk<.05||legParts(s.leg).some(x=>RANGE.test(x))||(j===i+1&&dur(s.end||s.time,nx.time)!=null))return '';
-  let m=(info.items[0]||{}).mode||'route';if(m==='flight'||m==='boat')return '';
-  if(m==='route')m=info.dk<1.5?'walk':'motor';
-  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,hsr:200,car:road,motor:road}[m];if(!v)return '';
-  let n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|hsr|tram/.test(m)?6:0);
-  n=n>30?Math.round(n/5)*5:Math.max(1,Math.round(n));
+  if(!nx||info.dk<.05||legParts(s.leg).some(x=>RANGE.test(x))||(j===i+1&&dur(s.end||s.time,nx.time)!=null))return '';
+  if(legParts(s.leg).some(legDur))return '';
+  let n=wayEst(d,i,info);if(!n)return '';
+  n=n>30?Math.round(n/5)*5:n;
   return tr(`约 ${fmtDur(n)}`,`~${fmtDur(n)}`);
 }
 /* directions for one leg in Google Maps, or in Amap inside mainland China */
@@ -3124,7 +3153,7 @@ function legView(d,i,di=T.days.indexOf(d)){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
-    const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('点按修改交通','Tap to edit the way there'))}"`;
+    const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('编辑交通','Edit transport'))}"`;
     const lp=legPass(T,di,i),fv=parseFloat(s.legCost)>0?esc(money({[s.legCur||defCur()]:parseFloat(s.legCost)})):'';
     const fee=lp?` <em class="leg-fee in-pass" title="${esc(tr(`含在${passName(lp.p)}里`,`On the ${passName(lp.p)}`))}">${DI.ticket}${fv?`<s>${fv}</s>`:''}</em>`:fv?` <em class="leg-fee">${fv}</em>`:'';
     /* the fare sits on the last chip; a ride on a pass shows its ticket on the last vehicle of the pass, not on the walk after it */
@@ -3502,7 +3531,7 @@ function mealStopRow(d,di,s,i){
   return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${stopIss(di,i)}${hereOK(d,i)&&!hereOK(d,i+1)?legView(d,prevReal(d,i),di):''}</li>`;}
 const mealBtn=di=>ibtn(`data-meal-add="${di}" aria-haspopup="menu"`,DI.meal,tr('加一顿饭，地点待定','Add a meal, place to be decided'),'meal-add');
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-day-menu="${di}" aria-haspopup="menu"`,DI.more,tr('这一天：标题、时间、顺序…','This day: title, times, order…'))}</div>`+passRow(di)
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-day-menu="${di}" aria-haspopup="menu"`,DI.more,tr('日程操作','Day options'))}</div>`+passRow(di)
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}${mealBtn(di)}</div></section>`;
 }
@@ -3521,7 +3550,7 @@ function legCard(a,di,i){
   const nx=D.stops[nextReal(D,i)];
   openMenu(a,`<div class="mh">${esc(stopName(S))} → ${esc(nx?stopName(nx):'')}</div><div class="tq-card lc-card">
     <div class="lc-modes" role="group" aria-label="${tr('交通方式','Transport')}">${modes()}</div>
-    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('怎么走，例如 08:15–09:30 ICE 123；步行 10 分钟','How, e.g. 08:15–09:30 ICE 123; 10 min walk')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
+    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('交通说明，如 08:15–09:30 ICE 123','Details, e.g. 08:15–09:30 ICE 123')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
     <label class="tq-f"><span class="lc-fl">${pass()||DI.coin}${tr('车费','Fare')}</span><span class="ps-price"><input data-lc="legCost" inputmode="decimal" value="${esc(S.legCost??'')}" placeholder="0" aria-label="${tr('这段交通的费用','Fare for this journey')}"><select data-lc="legCur" aria-label="${tr('币种','Currency')}">${curOpts(S.legCur||stopCur(S),stopCur(S))}</select></span></label></div>
     <button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button>`,()=>{},true);
   if(!menuEl)return;const M=menuEl;M.setAttribute('role','dialog');M.classList.add('tq-menu','lc-menu');
@@ -3562,14 +3591,14 @@ function dayMenu(a,di){
   const D=T.days[di];if(!D)return;if(readOnly){ROTOAST();return;}
   const n=D.stops.length,it=(m,ico,l,dis,cls)=>`<button type="button" role="menuitem" class="mi${cls?' '+cls:''}" data-m="${m}" ${dis?'disabled':''}>${ico}${l}</button>`;
   openMenu(a,`<div class="mh">${esc(dayName(D,di)+(D.title?' '+D.title:''))}</div>`
-    +it('card',ICON.edit,tr('标题、日期和备注','Title, date and notes'))
-    +it('pass',DI.ticket,tr('添加交通票','Add a transit pass'))
-    +`<hr>`+it('auto',ICON.clock,tr('按交通排时间…','Fill times from the transport…'),n<2)
-    +it('shift',DI.shift,tr('整天提前或推后…','Shift the whole day…'),!D.stops.some(s=>s.time||s.end))
-    +it('opt',ICON.route,tr('按距离优化顺序','Shortest order'),n<4)
-    +`<hr>`+it('up',ICON.up,tr('和前一天对调','Swap with the day before'),!di)+it('down',ICON.down,tr('和后一天对调','Swap with the day after'),di>=T.days.length-1)
-    +it('ins',ICON.plusDay,tr('在后面插入一天…','Insert a day after…'))
-    +`<hr>`+it('del',ICON.trash,tr('删除这一天','Delete this day'),false,'danger'),
+    +it('card',ICON.edit,tr('编辑日期与标题','Edit date and title'))
+    +it('pass',DI.ticket,tr('添加交通票','Add transit pass'))
+    +`<hr>`+it('auto',ICON.clock,tr('按交通推算时间…','Calculate times…'),n<2)
+    +it('shift',DI.shift,tr('平移全天时间…','Shift all times…'),!D.stops.some(s=>s.time||s.end))
+    +it('opt',ICON.route,tr('优化路线顺序','Optimize order'),n<4)
+    +`<hr>`+it('up',ICON.up,tr('与前一天互换','Swap with previous day'),!di)+it('down',ICON.down,tr('与后一天互换','Swap with next day'),di>=T.days.length-1)
+    +it('ins',ICON.plusDay,tr('插入一天…','Insert day…'))
+    +`<hr>`+it('del',ICON.trash,tr('删除本日','Delete day'),false,'danger'),
     m=>{const again=f=>setTimeout(()=>{const b=panel.querySelector(`[data-day-menu="${di}"]`)||a;f(b);},0);
       if(m==='card')again(b=>dayCard(b,di));
       else if(m==='pass')setTimeout(()=>addPass(di),0);
@@ -3577,16 +3606,26 @@ function dayMenu(a,di){
       else if(m==='shift')again(b=>shiftMenu(b,di));
       else if(m==='opt')optimizeDay(di);
       else if(m==='up'||m==='down')swapDayWith(di,m==='up'?di-1:di+1);
-      else if(m==='ins')again(b=>openMenu(b,`<button type="button" role="menuitem" data-m="blank">${tr('插入空白的一天','Insert a blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制这一天','Duplicate this day')}</button>`,h=>insertDay(di,h==='dup'),true));
+      else if(m==='ins')again(b=>openMenu(b,`<div class="mh">${tr('在后面插入','Insert after')}</div><button type="button" role="menuitem" data-m="blank">${tr('空白日','Blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制本日','Duplicate this day')}</button>`,h=>insertDay(di,h==='dup'),true));
       else if(m==='del')deleteDay(di);},true);
 }
-function autoDayMenu(b,di){const D=T.days[di];if(!D)return;const cur=slackOf(T);
-  openMenu(b,`<div class="mh">${tr('每段路多留','Slack per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不留','None')}</button>`).join(''),
-    m=>{const v=+m,n=autoTimes(JSON.parse(JSON.stringify(D)),v);
-      if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast(tr('没有空着的时间可排','No empty times to fill'));return;}
-      commit(()=>{T.slack=v;autoTimes(D,v);},tr(`排好了 ${n} 个时间`,`Filled ${n} time${n>1?'s':''}`));},true);}
+/* di: one day, or null for every day of the trip */
+function autoDayMenu(b,di){const dis=di==null?T.days.map((_,i)=>i):T.days[di]?[di]:[];if(!dis.length)return;const cur=slackOf(T);
+  const head=di==null?tr('全部日子','All days'):dayName(T.days[di],di);
+  openMenu(b,`<div class="mh">${esc(head)} · ${tr('每段交通预留','Buffer per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不预留','None')}</button>`).join(''),
+    m=>autoRun(dis,+m),true);}
+/* plan the days on copies first: the toast says how many times changed and why some could not be worked out */
+function autoRun(dis,v){
+  const res=dis.map(di=>{const c=JSON.parse(JSON.stringify(T.days[di])),n=autoTimes(c,v);return {di,n,c,stuck:planStuck,over:planOver.slice()};});
+  const n=res.reduce((a,r)=>a+r.n,0),many=dis.length>1,notes=res.map(r=>autoNote(r,many)).filter(Boolean),sep=tr('；','; ');
+  if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast([tr('时间已经排好了','Times are up to date'),...notes].join(sep),null,null,notes.length?'err':'ok');return;}
+  commit(()=>{T.slack=v;dis.forEach(di=>autoTimes(T.days[di],v));},[tr(`排好了 ${n} 个时间`,`Worked out ${n} time${n>1?'s':''}`),...notes].join(sep));}
+function autoNote(r,many){const d=r.c,pre=many?dayName(T.days[r.di],r.di)+' ':'',nm=i=>stopName(d.stops[i]);
+  if(r.over.length){const o=r.over[0];return pre+tr(`「${nm(o.i)}」起排不下，离「${nm(o.to)}」定好的时间还差约 ${fmtDur(up5(o.short))}`,`no room from "${nm(o.i)}" on: about ${fmtDur(up5(o.short))} short of the fixed time at "${nm(o.to)}"`);}
+  if(r.stuck!=null)return pre+tr(`「${nm(r.stuck)}」出发的交通没有时间，之后没排`,`the way on from "${nm(r.stuck)}" has no time, so the rest is left empty`);
+  return '';}
 function shiftMenu(b,di){const D=T.days[di];if(!D)return;
-  openMenu(b,`<div class="mh">${tr('整天的时间','All times of the day')}</div>`+[-60,-30,-15,15,30,60].map(m=>`<button type="button" role="menuitem" data-m="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</button>`).join(''),
+  openMenu(b,`<div class="mh">${tr('平移全天时间','Shift all times')}</div>`+[-60,-30,-15,15,30,60].map(m=>`<button type="button" role="menuitem" data-m="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</button>`).join(''),
     v=>{const m=+v;if(!m)return;commit(()=>shiftDay(D,m),m<0?tr(`${dayName(D,di)}的时间提前了 ${-m} 分钟`,`${dayName(D,di)} moved ${-m} min earlier`):tr(`${dayName(D,di)}的时间推后了 ${m} 分钟`,`${dayName(D,di)} moved ${m} min later`));},true);}
 function swapDayWith(a,t){if(!T.days[a]||!T.days[t])return;
   commit(()=>swapDays(T.days,a,t),tr(`已把${dayName(T.days[a],a)}的安排移到${dayName(T.days[t],t)}`,`Moved the plan of ${dayName(T.days[a],a)} to ${dayName(T.days[t],t)}`));
@@ -3624,12 +3663,94 @@ function shiftDay(d,m){
   d.stops.forEach(s=>{if(s.time)s.time=shiftTime(s.time,m);if(s.end)s.end=shiftTime(s.end,m);
     if(s.leg)s.leg=s.leg.replace(/\b(\d{1,2}):(\d{2})\b/g,(t,h,mm)=>+h<24&&+mm<60?shiftTime(String(h).padStart(2,'0')+':'+mm,m):t);});
 }
-/* ---------- times from the transport: each empty arrival = the last departure + the way there + slack ---------- */
+/* ---------- times from the transport ----------
+   One planner works out a day: the way between stops from the mode and the distance (or the timetable written in the leg),
+   how long each stop takes (a stay set by hand, facts such as "Visit: 2 hours", the kind of place, its name, the meal),
+   buffers at stations and airports, meal hours and opening hours. Times typed by hand and timetables in the legs are anchors:
+   the planner works back from them (leave the hotel in time for the 07:10 flight, cut a visit short to catch a train)
+   and never moves them. Times it works out carry ta (arrival) / ea (departure) and are worked out again next time. */
 const SLACK_DEF=15,slackOf=t=>(t&&t.slack!=null?t.slack:SLACK_DEF);
-/* how long a stay usually takes, by kind */
-const STAY={sight:90,food:60,hotel:30,transport:30,backup:60,meal:60};
+/* how long a stay usually takes, by kind (sights also go by their name, below) */
+const STAY={sight:90,food:60,hotel:30,transport:15,backup:60,meal:60};
 const up5=m=>Math.ceil(m/5)*5,hm=m=>{m=((m%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');};
-/* minutes on the way from stop i to i+1: the times written in the leg when there are any, otherwise a rough estimate; null for flights and boats */
+const DAY_START=9*60,MEAL_WIN={breakfast:[7*60,10*60+30],lunch:[11*60+30,14*60+30],dinner:[17*60+30,21*60+30]},MEAL_LEN={breakfast:45,lunch:60,dinner:75};
+/* a sight's usual visit by words in its names: the first match wins, so a palace museum is a museum */
+const VISIT_KW=[
+  [/zoo|aquarium|safari|panda|熊猫|theme ?park|disney|universal studios|legoland|动物园|水族馆|海洋馆|乐园|游乐园|野生动物/i,240],
+  [/national park|nationalpark|国家公园|国家森林公园|峡谷|canyon|gorge|vadisi|valley|hike|hiking|trail|徒步|wanderweg|ruins|ören ?yeri|antik kent|ancient city|遗址|古城|archaeolog|ephes|efes|pamukkale|hierapolis/i,150],
+  [/museum|museu|museo|musée|müze|müzesi|博物|美术馆|艺术馆|纪念馆|科技馆|展览馆|gallery|galerie|galleria|pinakothek|louvre|uffizi|prado|hermitage|美術館|博物館/i,120],
+  [/palace|palast|palais|palazzo|sarayı|saray|schloss|castle|château|chateau|burg|alcázar|alcazar|kremlin|故宫|宫殿|皇宫|城堡|王宫|宮/i,120],
+  [/beach|plaj|strand|playa|海滩|沙滩|海水浴/i,120],
+  [/market|bazaar|bazar|çarşı|çarşısı|souk|mall|outlet|kaufhaus|grand magasin|galeries|市场|市集|巴扎|夜市|百货|商场|奥特莱斯|商店街|市場/i,75],
+  [/garden|gardens|park|parkı|jardin|jardín|garten|giardino|公园|花园|植物园|庭园|庭園|公園/i,60],
+  [/cathedral|basilica|church|chapel|abbey|mosque|camii|cami|synagogue|temple|shrine|monastery|kirche|dom\b|münster|kathedrale|église|eglise|chiesa|duomo|教堂|大教堂|清真寺|寺|庙|观|神社|神宫|神宮|修道院|礼拜堂/i,45],
+  [/tower|kule|kulesi|turm|tour\b|torre|viewpoint|lookout|observation|observatory|aussicht|belvedere|panorama|seyir|观景|展望|瞭望|塔|观景台|展望台/i,45],
+  [/cistern|sarnıç|sarnıcı|地下水宫/i,40],
+  [/square|plaza|platz|piazza|place\b|meydan|meydanı|广场/i,45],
+  [/street|straße|strasse|rue\b|via\b|avenue|boulevard|caddesi|sokak|街|路|巷|胡同|弄堂|alley|bridge|brücke|pont\b|ponte|puente|köprü|köprüsü|桥|gate|tor\b|kapı|kapısı|门|statue|monument|denkmal|雕像|纪念碑|fountain|brunnen|fontaine|fontana|喷泉/i,30],
+];
+/* "Visit: 2 hours", ["游览","3–4 小时"], ["Time needed","45 min"]: the length a guide gives, in minutes */
+function visitFact(p){
+  for(const [k,v] of (p&&p.facts)||[]){
+    if(!/游览|参观|建议|停留|游玩|用时|时长|visit|time needed|duration|allow|spend|plan for/i.test(k||''))continue;
+    const t=String(v||''),m=t.match(/(\d+(?:\.\d+)?)\s*(?:[-–—~～至到]\s*(\d+(?:\.\d+)?))?\s*(小时|个小时|h\b|hr|hrs|hour|hours|分钟|分|min|mins|minutes)/i);
+    if(!m)continue;const a=+m[1],b=m[2]?+m[2]:a,x=(a+b)/2;
+    const r=/小时|h|hour/i.test(m[3])?x*60:x;if(r>=10&&r<=12*60)return Math.round(r/5)*5;}
+  return 0;
+}
+function visitGuess(p){
+  const f=visitFact(p);if(f)return f;
+  const nm=[p.name,p.nameLocal,p.nameEn,p.nameZh].filter(Boolean).join(' | ');
+  for(const [re,m] of VISIT_KW)if(re.test(nm))return m;
+  return STAY.sight;
+}
+/* the modes of the way out of stop i (first part) and the way into it (last part); '' when none */
+function legOutMode(d,i){if(i<0||isMeal(d.stops[i]))return '';const info=legInfo(d,i);if(!info||!info.items.length)return '';const it=info.items.find(x=>x.mode!=='walk')||info.items[0];return it.mode;}
+function legInMode(d,i){const j=prevReal(d,i);return j<0?'':legOutMode(d,j);}
+/* a flight to or from another country: the places use different currencies */
+function abroad(p,q){const a=p&&curAt(p.lat,p.lng),b=q&&curAt(q.lat,q.lng);return !!(a&&b&&a!==b);}
+/* time at a station, airport or pier: getting off (bags, passport) plus getting on (security, boarding) */
+function hubTime(d,i){
+  const s=d.stops[i],p=T.places[s.place]||{},o=legOutMode(d,i),n=legInMode(d,i),q=T.places[(d.stops[nextReal(d,i)]||{}).place],r=T.places[(d.stops[prevReal(d,i)]||{}).place];
+  const cn=inMainland(p.lat,p.lng);
+  const on={flight:abroad(p,q)?150:90,hsr:cn?40:20,train:cn?30:15,bus:15,boat:q&&km(p,q)>30?45:15,subway:5,tram:5,car:10,motor:10,bike:5}[o]||0;
+  const off={flight:abroad(p,r)?60:35,hsr:10,train:10,bus:5,boat:15}[n]||0;
+  return {len:Math.max(10,on+off),min:Math.max(10,Math.round((on*.75+off*.75)/5)*5)};
+}
+/* how long stop i takes: {len, min (shortest it can be cut to), fixed (a stay set by hand)} */
+function stayGuess(d,i,arr){
+  const s=d.stops[i];
+  if(+s.stay>0)return {len:+s.stay,min:+s.stay,fixed:true};
+  if(isMeal(s)){const l=MEAL_LEN[s.meal]||STAY.meal;return {len:l,min:30};}
+  const p=T.places[s.place]||{};
+  if(p.kind==='transport')return hubTime(d,i);
+  if(p.kind==='hotel')return {len:30,min:15};
+  if(p.kind==='food'){const t=arr==null?null:arr%1440,w=t==null?null:Object.keys(MEAL_WIN).find(k=>t>=MEAL_WIN[k][0]-30&&t<=MEAL_WIN[k][1]);
+    const l=visitFact(p)||(w?MEAL_LEN[w]:45);return {len:l,min:Math.min(l,30)};}
+  const l=p.kind==='backup'?(visitFact(p)||STAY.backup):visitGuess(p);
+  return {len:l,min:Math.max(20,Math.min(l,up5(l*.5)))};
+}
+/* minutes on the way by one mode over dk km (straight line), door to door: the road or the walk is longer than the
+   straight line, public transport adds the walk to the stop and the wait; ends that are stations need no walk to the station */
+function wayMin(m,dk,p,q){
+  if(m==='route')m=dk<1.5?'walk':'motor';
+  const hubs=[p,q].filter(x=>x&&x.kind==='transport').length,ends=2-hubs;
+  let n;
+  switch(m){
+    case 'walk':n=dk*1.3/4.6*60;break;
+    case 'bike':n=dk*1.25/14*60+3;break;
+    case 'car':case 'motor':n=dk*(dk<30?1.3:1.2)/(dk<3?18:dk<10?25:dk<30?40:dk<100?70:100)*60+5;break;
+    case 'bus':n=dk<30?dk*1.3/16*60+5+ends*4:dk*1.2/65*60+10+ends*8;break;
+    case 'tram':n=dk*1.3/15*60+4+ends*4;break;
+    case 'subway':n=dk*1.3/30*60+3+ends*4;break;
+    case 'train':n=dk<40?dk*1.25/40*60+8+ends*6:dk*1.15/100*60+10+ends*10;break;
+    case 'hsr':n=dk*1.15/160*60+ends*15;break;
+    case 'boat':if(dk>30)return null;n=dk*1.2/20*60+10;break;
+    default:return null;}
+  return Math.max(1,Math.round(n));
+}
+/* minutes on the way from stop i to i+1: the times written in the leg when there are any, otherwise an estimate;
+   null for an untimed flight, and for a long way whose means is not known */
 function travelMin(d,i){
   let s=d.stops[i];const nx=d.stops[i+1];if(!nx)return null;
   /* a meal is eaten near the stop before it; from the meal on, the way is the one written on that stop */
@@ -3640,17 +3761,30 @@ function travelMin(d,i){
   const info=legInfo(d,i);if(!info)return null;
   const rs=legParts(s.leg).map(x=>x.match(RANGE)).filter(Boolean);
   if(rs.length){const a=mins(normTime(rs[0][1])),b=mins(normTime(rs[rs.length-1][2]));if(a!=null&&b!=null)return {min:((b-a)%1440+1440)%1440,fixed:normTime(rs[rs.length-1][2]),from:normTime(rs[0][1])};}
-  if(info.dk<.05)return {min:0};
-  if(info.long)return null;
-  let m=(info.items[0]||{}).mode||'route';if(m==='flight'||m==='boat')return null;
-  if(m==='route')m=info.dk<1.5?'walk':'motor';
-  const road=info.dk<30?26:70,v={walk:4.5,bike:14,subway:28,bus:18,tram:16,train:55,hsr:200,car:road,motor:road}[m];if(!v)return null;
-  const n=info.dk*(m==='walk'||m==='bike'?1.25:1.3)/v*60+(/subway|bus|train|hsr|tram/.test(m)?6:0);
-  return {min:Math.max(1,Math.round(n))};
+  /* durations written in the leg ("bus 517, about 20 min", "hike 3 hours") are the user's own: they win over the estimate */
+  const ps=legParts(s.leg),ds=ps.map(legDur);let r;
+  if(ds.some(x=>x>0)){const k=ds.reduce((a,x)=>a+(x||0),0),e=ds.every(x=>x>0)?0:wayEst(d,i,info)||0;r={min:Math.max(k,e)};}
+  else if(info.dk<.05)r={min:0};
+  else{const n=wayEst(d,i,info);r=n==null?null:{min:n};}
+  /* "14:30 bus to the museum": a time at the start of the way is when it leaves */
+  const one=r&&ps.length&&ps[0].match(/^\s*(\d{1,2}[:：]\d{2})(?!\s*[-–—~～至到]\s*\d)/);if(one&&mins(normTime(one[1]))!=null)r.from=normTime(one[1]);
+  return r;
+}
+/* a length of time in a leg's text, in minutes: "约 20 分钟", "30min", "1 h 30 min", "2–3 小时"; not "every 15 min" nor a "24 小时票" */
+function legDur(x){
+  const t=String(x||'').replace(/(每|every|each)\s*\d+(?:\.\d+)?\s*(?:分钟|分|min\w*|小时|h\w*)/gi,'').replace(/\d+\s*(?:小时|h|hours?)\s*(?:票|卡|通票|pass|ticket|card)/gi,'');
+  const n='(\\d+(?:\\.\\d+)?)(?:\\s*[-–—~～至到]\\s*(\\d+(?:\\.\\d+)?))?',av=m=>m[2]?(+m[1]+ +m[2])/2:+m[1];
+  const h=t.match(new RegExp(n+'\\s*(?:个)?(?:小时|hours?\\b|hrs?\\b|h\\b)','i')),m=t.match(new RegExp(n+'\\s*(?:分钟|分(?![钟一-龥])|mins?\\b|minutes?\\b|min(?=[^a-z]|$))','i'));
+  const v=(h?av(h)*60:0)+(m?av(m):0);return v>0&&v<=12*60?Math.round(v):0;
+}
+/* the estimate for the way out of real stop i, by its mode (the first part that is not a walk); null when it can't be told */
+function wayEst(d,i,info){
+  const s=d.stops[i],it=info.items.find(x=>x.mode!=='walk')||info.items[0]||{},m=it.mode||'route';
+  if(m==='flight'||(info.long&&(m==='route'||m==='motor'&&!s.mode)))return null;
+  return wayMin(m,info.dk,T.places[s.place],T.places[d.stops[nextReal(d,i)].place]);
 }
 /* stay times: a stop with a stay (minutes) leaves that long after it arrives, and the stops after it follow by the transport.
-   Times worked out this way carry ta (arrival) / ea (departure) and are worked out again on every change; a time typed by hand,
-   or a fixed timetable in the leg, stays put and the plan carries on from it. A day nobody gave a stay to is never touched. */
+   A day nobody gave a stay to is never touched here; "fill times" (autoTimes) plans it on request. */
 const STAYS=[15,30,45,60,90,120,150,180,240,300,360];
 function fmtStay(m){m=+m;if(!(m>0))return '';const h=Math.floor(m/60),r=m%60;return h?(r?tr(`${h} 小时 ${r} 分`,`${h} h ${r} min`):tr(`${h} 小时`,`${h} h`)):tr(`${r} 分钟`,`${r} min`);}
 /* ---------- meals whose place is not decided yet ----------
@@ -3718,36 +3852,113 @@ function mealResort(d,i){const s=d.stops[i];if(!isMeal(s)||mins(s.time)==null)re
   let lo=null,hi=null;for(let j=i-1;j>=0&&lo==null;j--)lo=mins(d.stops[j].time)??mins(d.stops[j].end);for(let j=i+1;j<d.stops.length&&hi==null;j++)hi=mins(d.stops[j].time)??mins(d.stops[j].end);
   const a=mins(s.time);if((lo==null||a>=lo)&&(hi==null||a<hi)){autoHere(d,i);return i;}
   d.stops.splice(i,1);const j=mealSlot(d.stops,s.meal,s.time,T.places);d.stops.splice(j,0,s);autoHere(d,j);return j;}
-function reflowDay(d,slack){
-  const S=d.stops;if(!S.some(s=>s.stay>0))return 0;
-  const sl=slack??(T.slack??15);let n=0,out=null;
+/* the day planned in minutes from the day's midnight (past midnight goes on above 1440).
+   start: when the first stop has no time, the day starts at DAY_START, or earlier/later to meet the first anchor.
+   Returns {A,E} (arrival and departure per stop, null where unknown), src (what each anchor is) and stuck (the stop
+   after which the plan could not go on: an untimed flight or a long way with no means given). */
+function planDay(d,slack,start){
+  const S=d.stops,n=S.length,sl=slack??slackOf(T),INF=1e9;
+  /* travel is judged without the worked-out times: they came from travel, and must not tip a guess of the mode */
+  const D0={...d,stops:S.map(s=>{const c={...s};if(c.ta)c.time='';if(c.ea)c.end='';return c;})};
+  const legs=S.map((_,i)=>i<n-1?travelMin(D0,i):null);
+  const P=i=>T.places[S[i].place]||{},kind=i=>isMeal(S[i])?'meal':P(i).kind;
+  const passive=i=>['transport','hotel','meal'].includes(kind(i));
+  /* anchors, in minutes, in order: times typed by hand, and the timetables written in the legs */
+  const FA=Array(n).fill(null),FD=Array(n).fill(null),fromLeg=Array(n).fill(false),man=i=>!start&&i===0;
+  /* the first fixed time of the day in the small hours after a full day (a 00:10 flight after three sights) is past midnight */
+  let need=0;const early=(t,i)=>{if(t>=6*60||!start)return t;for(let j=0;j<i;j++){need+=stayGuess(D0,j,null).min+(j+1<=i&&legs[j]?legs[j].min+(legs[j].min?sl:0):0);}return t-need<2*60?t+1440:t;};
+  {let clock=null;const un=(t,i)=>{if(t==null)return null;let v=clock==null?early(t,i):t;if(clock!=null)while(v<clock-360)v+=1440;clock=v;return v;};
+    for(let i=0;i<n;i++){const s=S[i];
+      if(s.time&&(!s.ta||man(i))){FA[i]=un(mins(s.time),i);fromLeg[i]=false;}
+      if(s.end&&(!s.ea||man(i)))FD[i]=un(mins(s.end),i+.5);
+      else if(legs[i]&&legs[i].from)FD[i]=un(mins(legs[i].from),i+.5);
+      /* the timetable's arrival counts from its departure: a night train arrives the next morning */
+      if(i<n-1&&legs[i]&&legs[i].fixed&&FD[i]!=null&&!(S[i+1].time&&!S[i+1].ta)){let v=mins(legs[i].fixed);while(v<FD[i])v+=1440;FA[i+1]=v;clock=v;fromLeg[i+1]=true;}}}
+  const st=S.map((_,i)=>stayGuess(D0,i,FA[i]));
+  /* backwards from each anchor: the latest each stop can be reached and left, with the visits cut to their shortest */
+  const latA=Array(n).fill(INF),latD=Array(n).fill(INF),anc=Array(n).fill(-1),latAc=Array(n).fill(INF),latDc=Array(n).fill(INF);
+  for(let i=n-1;i>=0;i--){
+    let ld=INF,lc=INF;
+    if(i<n-1&&legs[i]&&latA[i+1]<INF&&!legs[i].from){const w=legs[i].min+(legs[i].min?sl:0),f5=x=>Math.floor(x/5)*5;ld=f5(latA[i+1]-w);lc=f5(latAc[i+1]-w);anc[i]=anc[i+1];}
+    if(FD[i]!=null&&FD[i]<=ld){ld=FD[i];anc[i]=i;}if(FD[i]!=null)lc=Math.min(lc,FD[i]);
+    latD[i]=ld;latDc[i]=lc;
+    /* the latest times with visits cut short (latA/latD), and with the full time at stations and airports (latAc/latDc) */
+    let la=ld<INF?Math.floor((ld-st[i].min)/5)*5:INF,lac=lc<INF?Math.floor((lc-(passive(i)?st[i].len:st[i].min))/5)*5:INF;if(FA[i]!=null&&FA[i]<=la){la=FA[i];anc[i]=i;}if(FA[i]!=null)lac=Math.min(lac,FA[i]);
+    latA[i]=la;latAc[i]=Math.min(lac,la);
+  }
+  const passTo=i=>{if(anc[i]<0)return false;for(let k=i+1;k<anc[i];k++)if(!passive(k))return false;return true;};
+  const toHub=i=>passTo(i)&&kind(anc[i])==='transport';
+  const A=Array(n).fill(null),E=Array(n).fill(null),over=[];let cur=null,lim=1440,stuck=null;
+  const seen=v=>{if(v!=null&&v>=20*60)lim=Math.max(lim,v+240);};
+  for(let i=0;i<n;i++){
+    let a=FA[i];
+    if(a==null&&i>0&&cur!=null&&legs[i-1]){
+      /* the buffer gives way first when the next fixed time is close */
+      const t0=cur+legs[i-1].min;a=up5(t0+(legs[i-1].min?sl:0));if(a>latA[i]&&latA[i]<INF)a=Math.max(up5(t0),latA[i]);
+      /* meals at meal hours, sights not before they open: the stop before takes the time (stay a little longer), the rest is a wait */
+      let want=a;if(isMeal(S[i]))want=Math.max(a,(MEAL_WIN[S[i].meal]||[0])[0]);
+      else{const h=openHours(P(i));if(h&&a<h[0][0]&&h[0][0]-a<=240)want=h[0][0];}
+      if(want>a&&E[i-1]!=null&&FD[i-1]==null&&!st[i-1].fixed){const k=i-1===0&&A[0]==null?want-a:Math.min(want-a,60);E[i-1]+=k;}
+      a=want;
+      /* at a station or airport with time to spare, arrive at most half an hour before the full buffer: the spare time is spent before setting off */
+      if(kind(i)==='transport'&&latAc[i]<INF&&toHub(i)&&a<latAc[i]-30)a=latAc[i]-30;
+    }else if(a==null&&i>0&&cur!=null&&!legs[i-1]&&stuck==null)stuck=i-1;
+    if(i===0&&a==null&&FD[0]==null&&start){
+      const base=S[1]&&isMeal(S[1])&&S[1].meal==='breakfast'?8*60:DAY_START;
+      if(kind(0)==='hotel'||kind(0)==='transport'){let e=base;
+        if(latD[0]<INF)e=passTo(0)?latDc[0]:Math.max(7*60,Math.min(base,latDc[0]));
+        else if(n>1&&legs[0]&&!passive(1)){const h=openHours(P(1));if(h)e=Math.max(base,h[0][0]-legs[0].min-(legs[0].min?sl:0));}
+        E[0]=Math.floor(e/5)*5;cur=E[0];continue;}
+      a=base;if(isMeal(S[0]))a=Math.max(a,(MEAL_WIN[S[0].meal]||[0])[0]);else{const h=openHours(P(0));if(h&&h[0][0]>a&&h[0][0]-a<=240)a=h[0][0];}
+    }
+    seen(FA[i]);if(a!=null&&a>=lim)a=null;
+    /* can't be there before the train it leaves on: leave the arrival empty rather than write a contradiction */
+    if(a!=null&&FA[i]==null&&FD[i]!=null&&a>FD[i]){over.push({i,short:a-FD[i],to:i});a=null;}
+    /* too late for a fixed time further on even with every visit cut short: left empty, so no time contradicts one typed by hand */
+    else if(a!=null&&FA[i]==null&&latA[i]<INF&&a>latA[i]){over.push({i,short:a-latA[i],to:anc[i]});a=null;E[i]=FD[i];cur=FD[i];continue;}
+    A[i]=a;
+    let e=FD[i];
+    if(e==null&&a!=null&&(i<n-1||st[i].fixed)){
+      const g=stayGuess(D0,i,a);e=a+g.len;
+      /* not past closing, when the visit still fits */
+      const h=!isMeal(S[i])&&openHours(P(i));if(h&&!g.fixed){const r=h.find(([o,c])=>a>=o&&a<c);if(r&&e>r[1]&&r[1]-a>=g.min)e=r[1];}
+      if(!g.fixed&&latD[i]<INF){
+        /* cut the visit to its shortest, then the buffer on the way; past that, cut further rather than contradict a fixed time */
+        if(e>latD[i]){const hard=latD[i]+(legs[i]&&legs[i].min?sl:0);e=Math.max(a+g.min,latD[i]);if(e>hard)e=hard>=a?hard:null;}
+        /* nothing to do between here and a train or a flight: stay longer here rather than wait at the station */
+        else if(toHub(i)&&!passive(i))e=Math.max(e,Math.min(latDc[i],a+Math.max(g.len*1.5,g.len+60)));
+        else if(passTo(i)&&kind(i)==='hotel')e=Math.max(e,latDc[i]);
+      }
+      if(e!=null)e=e>latD[i]?e:up5(e);
+    }
+    seen(FD[i]);if(e!=null&&e>=lim)e=null;
+    E[i]=e;
+    const o=e??a;cur=o==null?null:cur==null?o:Math.max(cur,o);
+  }
+  return {A,E,FA,FD,fromLeg,stuck,over};
+}
+/* the planned times written into the day: only where a time is empty or was worked out before. Returns how many changed. */
+function applyPlan(d,pl,start){
+  let n=0;const S=d.stops;
   S.forEach((s,i)=>{
-    const p=T.places[s.place]||{};
-    if(i>0&&out!=null&&(s.ta||!s.time)){const tm=travelMin(d,i-1);
-      if(tm){const v=tm.fixed||hm(up5(out+tm.min+(tm.min?sl:0)));if(s.time!==v){s.time=v;n++;}s.ta=1;}}
-    const a=mins(s.time);
-    if(a!=null&&(s.ea||!s.end)&&(s.stay>0||(i<S.length-1&&(s.ta||S[i+1].ta||!S[i+1].time)))){const v=hm(up5(a+(s.stay||STAY[isMeal(s)?'meal':p.kind]||60)));if(s.end!==v){s.end=v;n++;}s.ea=1;}
-    {const o=mins(s.end)??(i===0?a:null);out=isMeal(s)&&out!=null?(o!=null?Math.max(out,o):out):o;}
+    const a=pl.A[i],e=pl.E[i];
+    if(a!=null&&(pl.FA[i]==null||pl.fromLeg[i])&&(!s.time||s.ta)){const v=hm(a);if(s.time!==v||!s.ta){if(s.time!==v)n++;s.time=v;s.ta=1;}}
+    if(e!=null&&(!s.end||s.ea)&&!(pl.FD[i]!=null&&e===a&&!s.end)){const v=hm(e);if(s.end!==v||!s.ea){if(s.end!==v)n++;s.end=v;s.ea=1;}}
   });
   return n;
 }
+let planStuck=null,planOver=[];
+/* a day with stays: worked out again on every change, from the times it already has */
+function reflowDay(d,slack){
+  const S=d.stops;if(!S.some(s=>s.stay>0))return 0;
+  const pl=planDay(d,slack??slackOf(T),false);return applyPlan(d,pl,false);
+}
 function reflowAll(){if(!T)return 0;let n=0;for(const d of T.days)n+=reflowDay(d);return n;}
-/* fill only the empty times of a day; times the plan already has are never changed. Returns how many were filled. */
+/* fill the empty times of a day, and work out again the ones worked out before; times typed by hand never change.
+   Returns how many changed; planStuck is the stop after which nothing could be worked out (an untimed flight). */
 function autoTimes(d,slack){
-  let n=0;const S=d.stops;if(!S.length)return 0;
-  if(!S[0].time&&!S[0].end){S[0].end='09:00';n++;}
-  for(let i=0;i<S.length-1;i++){
-    const s=S[i],nx=S[i+1],p=T.places[s.place]||{};
-    let out=mins(s.end);
-    /* a meal inside the stay of the stop before it: the way on starts when that stop is left */
-    if(isMeal(s)){const h=S[prevReal(d,i)],ho=h&&mins(h.end);if(ho!=null&&(out==null||out<ho))out=ho;}
-    if(out==null&&mins(s.time)!=null){out=mins(s.time)+(STAY[p.kind]||60);if(i>0||!s.time){s.end=hm(up5(out));s.ea=1;n++;out=mins(s.end);}}
-    if(out==null)continue;
-    const tm=travelMin(d,i);if(!tm||nx.time)continue;
-    /* a fixed timetable in the leg (a train at 08:15–09:30) wins; otherwise travel plus slack, rounded up to 5 minutes */
-    nx.time=tm.fixed?tm.fixed:hm(up5(out+tm.min+(tm.min?slack:0)));nx.ta=1;n++;
-  }
-  return n;
+  planStuck=null;planOver=[];if(d.stops.length<2)return 0;
+  const pl=planDay(d,slack,true);planStuck=pl.stuck;planOver=pl.over;return applyPlan(d,pl,true);
 }
 /* swap the plans of two days; the dates stay where they are, so a plan moves to the other date */
 /* a new day right after day di, dated the day after it; the days after it that ran on day by day move one day later */
@@ -4059,31 +4270,33 @@ let tileSrc=0;
 let baseMode=(()=>{try{const v=localStorage.getItem('itinmap.base');return v==='sat'||BASES[v]?v:'clear';}catch(e){return 'clear';}})();
 function setTiles(){
   if(!map)return;
-  if(tileLayer)tileLayer.remove();if(overlayLayer){overlayLayer.remove();overlayLayer=null;}
+  /* the old base map stays under the new one until the new one has drawn, so switching shows no blank map and no fade */
+  const old=tileLayer;tileLayer=null;if(overlayLayer){overlayLayer.remove();overlayLayer=null;}
+  const drop=()=>{if(old&&map.hasLayer(old))old.remove();};
   $('#map').classList.toggle('sat',baseMode==='sat');
   $$('#laymenu [data-base]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base===baseMode));
   if(baseMode==='sat'){
     tileLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {maxZoom:19,maxNativeZoom:18,attribution:'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics'}).addTo(map);
+      {maxZoom:19,maxNativeZoom:18,attribution:'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics'}).once('load',drop).addTo(map);
     overlayLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18}).addTo(map);
   }else{
     const list=BASES[baseMode],src=list[Math.min(tileSrc,list.length-1)];let ok=0,bad=0;
     const next=()=>{if(!ok&&tileSrc<list.length-1&&tileLayer===layer){tileSrc++;setTiles();}};
     const layer=tileLayer=L.tileLayer(src.url,src.opt)
-      .on('tileload',()=>{ok++;})
+      .on('tileload',()=>{ok++;}).once('load',drop)
       .on('tileerror',()=>{bad++;if(bad>=4)next();})
       .addTo(map);
     /* no tile at all after 8 s: the source is unreachable or very slow from here, so try the next one */
     clearTimeout(setTiles.t);setTiles.t=setTimeout(next,8000);
   }
-  tileLayer.bringToBack();
+  setTimeout(drop,3000);if(old&&map.hasLayer(old))old.bringToBack();
   placeAttr();
 }
 function initMap(){
   if(map)return;
   if(!window.L){$('#map').innerHTML=`<div style="padding:24px;color:var(--muted)">${tr('地图组件没有加载，请检查网络后刷新。','The map library did not load. Check the connection and reload.')}</div>`;return;}
   tileSrc=0;
-  map=L.map('map',{zoomControl:false,attributionControl:false,worldCopyJump:true,zoomSnap:.25,wheelPxPerZoomLevel:90}).setView([30,10],2);
+  map=L.map('map',{zoomControl:false,attributionControl:false,fadeAnimation:false,worldCopyJump:true,zoomSnap:.25,wheelPxPerZoomLevel:90}).setView([30,10],2);
   setTiles();
   L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
   routeLayer=L.layerGroup().addTo(map);markerLayer=L.layerGroup().addTo(map);
@@ -4692,6 +4905,7 @@ function addFromPreview(){
 function syncHint(){$('#dragHint').hidden=!moveMode||pickMode||!!pv;}
 function setMove(on){moveMode=on;if(on&&pickMode)setPick(false);if(on&&linkMode)setLink(false);$('#moveBtn').setAttribute('aria-pressed',on);$('#map').classList.toggle('moving',on);if(on&&mob.matches)setSheet('peek');renderMap();syncHint();}
 $('#moveBtn').onclick=()=>setMove(!moveMode);
+$('#dragDone').onclick=()=>setMove(false);
 let linkMode=false,linkDay=null;
 function setLink(on){
   if(on){
@@ -4712,6 +4926,8 @@ function linkAdd(id){
   commit(()=>{insertStop(D,{place:id,time:'',leg:''});},tr(`已加入「${T.places[id].name}」`,`Added "${T.places[id].name}"`));
 }
 $('#linkBtn').onclick=()=>setLink(!linkMode);
+/* the dock's "times from transport": the day on show, or every day when the whole trip is on show */
+$('#autoBtn').onclick=e=>{e.stopPropagation();if(!T||!T.days.length)return;autoDayMenu(e.currentTarget,typeof activeDay==='number'&&T.days[activeDay]?activeDay:null);};
 $('#linkDone').onclick=()=>setLink(false);
 $('#linkDay').onchange=e=>{linkDay=+e.target.value;setDay(linkDay);};
 function setPick(on){
@@ -5042,6 +5258,7 @@ const MENU_ICO={
   dl:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',out:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
   cp:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>',
   in:'<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>',
+  cur:'<circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2c-.5-.9-1.6-1.4-2.8-1.4-1.6 0-2.8.8-2.8 2.1 0 2.9 5.8 1.5 5.8 4.3 0 1.3-1.3 2.1-3 2.1-1.3 0-2.5-.6-3-1.6M12 6v1.8M12 16.2V18"/>',
   keep:'<path d="M6 4h12v16l-6-4-6 4z"/>',rename:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   year:'<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
   copy:'<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9"/>',
@@ -5219,13 +5436,36 @@ function glassSelect(sel){
   document.addEventListener('touchend',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},{capture:true,passive:false});
   document.addEventListener('click',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},true);
   document.addEventListener('keydown',e=>{const s=hit(e);if(!s||!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();glassSelect(s);},true);}
+const PICK_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg>',SHARE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>',MOVE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',LINK_ICO='<svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg>';
+/* tools left out of the dock (setting) stay reachable from the trip menu, as a row of tiles */
+function dockMenuItems(){
+  const L=[['pick','pick',PICK_ICO,tr('添加','Add'),tr('点地图添加地点','Add a place on the map')],['moveBtn','move',MOVE_ICO,tr('移动','Move'),tr('移动地图标记','Move map markers')],['linkBtn','link',LINK_ICO,tr('连线','Connect'),tr('连线','Connect places')]].filter(()=>!readOnly);
+  L.push(['shareBtn','share',SHARE_ICO,tr('分享','Share'),dockOn('exportBtn')?tr('分享…','Share…'):tr('分享与备份…','Share and back up…')]);
+  const H=L.filter(x=>!dockOn(x[0]));if(!H.length)return '';
+  /* two or more: a row of tiles; just one: an ordinary item */
+  return H.length>1?`<hr><div class="tm-tiles">${H.map(x=>`<button type="button" role="menuitem" class="tm-tile" data-m="${x[1]}">${x[2]}<span>${x[3]}</span></button>`).join('')}</div>`
+    :`<hr><button type="button" role="menuitem" class="mi" data-m="${H[0][1]}">${H[0][2]}${H[0][4]}</button>`;}
+/* the trip title menu: this trip on top (title, dates), its settings, map tools left out of the dock, then new/import; no list of other trips (Home has them) */
 function tripMenu(e){
   e.stopPropagation();
-  const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
-  openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
-    (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
-    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button><button type="button" role="menuitem" data-m="cur">${tr(`行程币种：${T.cur||defCur()}`,`Trip currency: ${T.cur||defCur()}`)}</button>`,
-    m=>{if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+  const y=tripYear(T),demo=curId==='demo',val=v=>`<span class="tm-v">${esc(v)}</span>`;
+  const nd=tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?'':'s'}`);
+  /* the head is the trip itself: title and dates edit right here, the year is a pill beside them */
+  const head=readOnly?`<div class="tm-head"><b>${esc(T.title||tr('未命名行程','Untitled trip'))}</b><span>${esc([y?yearLabel(y,T):'',T.dateRange||autoRange(T.days),nd].filter(Boolean).join(' · '))}</span></div>`
+    :`<div class="tm-head tm-ed"><input class="tm-title" data-tm="title" value="${esc(T.title)}" placeholder="${tr('行程标题','Trip title')}" aria-label="${tr('行程标题','Trip title')}" autocomplete="off" enterkeyhint="done">
+      <div class="tm-row"><button type="button" class="tm-yr${y?'':' add'}" data-m="yr" aria-label="${y?tr(`年份 ${yearLabel(y,T)}`,`Year ${yearLabel(y,T)}`):tr('填写年份','Set the year')}">${y?yearLabel(y,T):tr('＋年份','+ Year')}</button><input class="tm-range" data-tm="dateRange" value="${esc(T.dateRange)}" placeholder="${esc(autoRange(T.days)||tr('日期，如 11.19–11.22','Dates, e.g. 11.19–11.22'))}" aria-label="${tr('日期范围','Dates')}" autocomplete="off" enterkeyhint="done"><span>${esc(nd)}</span></div></div>`;
+  openMenu(e.currentTarget,head+'<hr>'+
+    (demo?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:'')+
+    `<button type="button" role="menuitem" data-m="cur">${tr('币种','Currency')}${val(T.cur||defCur())}</button>`+
+    (demo?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`)+
+    dockMenuItems()+
+    `<hr><button type="button" role="menuitem" data-m="blank">${tr('新建空白行程','New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入行程…','Import a trip…')}</button>`,
+    m=>{if(m==='pick'){setPick(true);return;}if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='share'){const a=$('#tripMenu');setTimeout(()=>shareMenu(a),0);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'||m==='yr'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}},true,'tmenu');
+  const M=menuEl;if(!M||readOnly)return;
+  M.addEventListener('change',ev=>{const k=ev.target.dataset.tm;if(!k)return;const v=ev.target.value.trim();
+    if(k==='title'&&!v){ev.target.value=T.title;return;}if((T[k]||'')===v)return;
+    commit(()=>{T[k]=v;},k==='title'?tr('已改标题','Title changed'):tr('已改日期','Dates changed'));});
+  M.addEventListener('keydown',ev=>{if(ev.target.dataset.tm==null)return;ev.stopPropagation();if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ev.target.blur();}});
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -5316,6 +5556,21 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
     else{tucked=!tucked;try{localStorage.setItem('itinmap.dock',tucked?'in':'out');}catch(e){}}sync();});
   new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   document.addEventListener('langchange',sync);sync();}mob.addEventListener('change',placeAttr);
+/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show all seven, phones leave out Move; tools left out move to the trip menu, backup into the share menu */
+/* "times from transport" is offered too, off by default on both */
+const DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','autoBtn','shareBtn','exportBtn'];
+let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=DOCK_ALL.filter(k=>k!=='autoBtn'&&!(mob.matches&&k==='moveBtn'));}dockMode();
+const DOCK_LBL={undo:['撤销','Undo'],redo:['重做','Redo'],pick:['添加','Add'],moveBtn:['移动','Move'],linkBtn:['连线','Connect'],autoBtn:['排时间','Times'],shareBtn:['分享','Share'],exportBtn:['备份','Backup']};
+function dockBtns(){try{const v=JSON.parse(localStorage.getItem(DOCK_KEY));if(Array.isArray(v))return DOCK_ALL.filter(k=>v.includes(k));}catch(_){}return DOCK_DEF;}
+function dockOn(k){return dockBtns().includes(k);}
+function applyDock(){const on=dockBtns(),tb=$('#tbar');
+  DOCK_ALL.forEach(k=>{const b=$('#'+k);if(b)b.hidden=!on.includes(k);});
+  /* a separator shows only between two groups that both have a button */
+  const groups=[[]],seps=[];[...tb.children].forEach(n=>{if(n.classList.contains('tsep')){seps.push(n);groups.push([]);}else groups[groups.length-1].push(n);});
+  const vis=groups.map(g=>g.some(b=>!b.hidden));
+  seps.forEach((n,j)=>{n.hidden=!(vis[j+1]&&vis.slice(0,j+1).some(Boolean));});
+  tb.classList.toggle('none',!on.length);}
+applyDock();mob.addEventListener('change',()=>{dockMode();applyDock();renderSettings();});
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
@@ -5593,11 +5848,12 @@ function dayRouteUrl(di){
 }
 /* Share: the image for friends, the trip into the calendar, or on paper */
 $('#shareBtn').setAttribute('aria-haspopup','menu');
-$('#shareBtn').onclick=e=>{e.stopPropagation();
-  openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="docx">${tr('导出 Word（.docx）','Export to Word (.docx)')}</button><button type="button" role="menuitem" data-m="xlsx">${tr('导出 Excel（.xlsx）','Export to Excel (.xlsx)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
-    /* phones: backup lives in this menu, which keeps the dock to six buttons */
-    (mob.matches?`<hr><div class="mh">${tr('备份','Backup')}</div>`+backupItems():''),
-    m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else if(m==='docx'||m==='xlsx')exportOffice(m);else printTrip();});};
+$('#shareBtn').onclick=e=>{e.stopPropagation();shareMenu(e.currentTarget);};
+function shareMenu(anchor){
+  openMenu(anchor,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="docx">${tr('导出 Word（.docx）','Export to Word (.docx)')}</button><button type="button" role="menuitem" data-m="xlsx">${tr('导出 Excel（.xlsx）','Export to Excel (.xlsx)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
+    /* backup joins this menu when its own dock button is turned off */
+    (dockOn('exportBtn')?'':'<hr>'+backupItems()),
+    m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else if(m==='docx'||m==='xlsx')exportOffice(m);else printTrip();});}
 async function shareImage(){
   const btn=$('#shareBtn');btn.disabled=true;toast(tr('正在生成图片…','Making the image…'));
   try{
@@ -6100,6 +6356,7 @@ const SET_ICON={follow:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">
   star:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 4 2.4 5 5.4.6-4 3.7 1.1 5.4-4.9-2.8-4.9 2.8 1.1-5.4-4-3.7 5.4-.6Z"/></svg>',
   map:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4z"/><path d="M9 4v14M15 6v14"/></svg>',
   x:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  dock:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="14.5" width="17" height="6" rx="3"/><path d="M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01M5 4.5h14M5 9h9"/></svg>',
   clock:'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'};
 /* the open trip's main currency, from its title menu */
 function tripCurMenu(anchor){const c=T.cur||defCur();
@@ -6120,13 +6377,17 @@ function settingsHTML(){
   ${setSeg('follow',followOn()?'on':'off',[['on',tr('开','On')],['off',tr('关','Off')]])}
   </div>
   <div class="set-card">
+  <div class="set-l">${SET_ICON.dock}<span>${mob.matches?tr('底栏按钮（手机）','Toolbar buttons (phone)'):tr('底栏按钮（电脑）','Toolbar buttons (desktop)')}</span>${dockBtns().join()!==DOCK_DEF.join()?`<button type="button" class="set-clear" data-dock-reset>${tr('恢复默认','Reset')}</button>`:''}</div>
+  <div class="set-dock" role="group" aria-label="${tr('底栏显示的按钮','Buttons shown in the toolbar')}">${DOCK_ALL.map(k=>{const b=$('#'+k),i=b&&b.querySelector('.ico');return `<button type="button" data-dock="${k}" aria-pressed="${dockOn(k)}">${i?i.outerHTML:''}<span>${esc(tr(...DOCK_LBL[k]))}</span></button>`;}).join('')}</div>
+  </div>
+  <div class="set-card">
   <div class="set-l">${SET_ICON.cur}<span>${tr('合计换算成','Show totals in')}</span><span class="v-cost cur-to set-to"><select data-set-to aria-label="${tr('合计换算成','Show totals in')}">${curOrder(to).map(c=>`<option ${c===to?'selected':''}>${c}</option>`).join('')}</select></span></div>
   <div class="set-l">${SET_ICON.star}<span>${tr('常用货币','Favourite currencies')}</span>${fav.length?`<button type="button" class="set-clear" data-fav-clear>${tr('清空','Clear')}</button>`:''}</div>
   <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${[...fav,...CURS.filter(c=>!fav.includes(c))].map(c=>{const k=fav.indexOf(c);return `<button type="button" data-fav="${c}" aria-pressed="${k>=0}">${c}${k>=0?`<i>${k+1}</i>`:''}</button>`;}).join('')}</div>
   </div>
 `;
 }
-function renderSettings(){const el=$('#paneSettings');if(!el||el.hidden)return;const f=document.activeElement,key=f&&el.contains(f)&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.fav?`[data-fav="${f.dataset.fav}"]`:null);
+function renderSettings(){const el=$('#paneSettings');if(!el||el.hidden)return;const f=document.activeElement,key=f&&el.contains(f)&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.fav?`[data-fav="${f.dataset.fav}"]`:f.dataset.dock?`[data-dock="${f.dataset.dock}"]`:null);
   el.innerHTML=settingsHTML();const n=key&&el.querySelector(key);if(n)n.focus({preventScroll:true});}
 function openSettings(){showHome('settings');}
 $('#paneSettings').addEventListener('click',e=>{
@@ -6138,6 +6399,8 @@ $('#paneSettings').addEventListener('click',e=>{
     else if(k==='base'&&v!==baseMode){baseMode=v;tileSrc=0;try{localStorage.setItem('itinmap.base',v);}catch(_){}setTiles();}
     renderSettings();return;}
   if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}renderSettings();return;}
+  if(b.dataset.dock){const k=b.dataset.dock,o=dockBtns();lsSet(DOCK_KEY,JSON.stringify(DOCK_ALL.filter(x=>x===k?!o.includes(k):o.includes(x))));applyDock();renderSettings();return;}
+  if(b.hasAttribute('data-dock-reset')){try{localStorage.removeItem(DOCK_KEY);}catch(_){}applyDock();renderSettings();return;}
   if(b.hasAttribute('data-fav-clear')){try{localStorage.removeItem('itinmap.curFav');}catch(_){}renderSettings();return;}
 });
 $('#paneSettings').addEventListener('change',e=>{if(!e.target.matches('[data-set-to]'))return;try{localStorage.setItem(FX_TO,e.target.value);}catch(_){}renderSettings();});
