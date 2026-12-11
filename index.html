@@ -1506,18 +1506,59 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 :root[data-theme="dark"] .set-seg button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 16%,var(--panel))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .set-seg button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 16%,var(--panel))}}
 .set-to select{font:600 14px/1.2 var(--font-ui);color:var(--ink);border:0;border-radius:var(--r-s);padding:6px 8px;background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer}
-.set-curs{display:flex;flex-wrap:wrap;gap:6px}
-.set-curs button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:var(--r-pill);padding:7px 10px 7px 12px;font:500 13px/1.2 var(--font-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);cursor:pointer;transition:background-color var(--dur-1),color var(--dur-1)}
-.set-curs button b{font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.set-curs button span{color:var(--muted)}
-.set-curs button .ico{width:14px;height:14px;opacity:.55}
-.set-curs button:hover .ico{opacity:1}
-.set-curs .set-add{color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);padding:7px 10px}
-.set-curs .set-add:hover{color:var(--ink)}
-.set-curs .set-add .ico{width:16px;height:16px;opacity:1}
-.menu .cur-mi{display:flex;align-items:baseline;gap:8px}
-.menu .cur-mi b{min-width:2.6em;font-weight:650;font-variant-numeric:tabular-nums}
-.menu .cur-mi span{color:var(--muted)}
+.set-row{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:10px 0;cursor:pointer;font-size:13px;font-weight:600;color:var(--muted)}
+.set-row+.set-row{border-top:1px solid var(--lg-hair)}
+.set-row:first-child{margin-top:6px}
+.set-row:last-child{margin-bottom:-12px}
+.set-row>.ico{width:16px;height:16px;flex:none}
+.set-row .sr-l{flex:1}
+.set-row .sr-v{display:flex;align-items:center;gap:8px;min-width:0;color:var(--ink);font-size:14px}
+.set-row .sr-v b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.set-row .sr-v em{font-style:normal;font-weight:500;color:var(--muted)}
+.set-row .sr-c{width:16px;height:16px;opacity:.5;flex:none}
+.set-row:hover .sr-c{opacity:.9}
+.set-row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-s)}
+.cb{display:inline-grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;font:700 12.5px/1 var(--font-ui);font-style:normal;letter-spacing:-.02em;color:hsl(var(--h) 55% 38%);background:hsl(var(--h) 70% 92%)}
+:root[data-theme="dark"] .cb{color:hsl(var(--h) 75% 80%);background:hsl(var(--h) 35% 24%)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cb{color:hsl(var(--h) 75% 80%);background:hsl(var(--h) 35% 24%)}}
+.sr-v .cb{width:24px;height:24px;font-size:11px}
+.cb-stack{display:flex}
+.cb-stack .cb{box-shadow:0 0 0 2px var(--panel)}
+.cb-stack .cb+.cb{margin-left:-7px}
+.cp-back{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:rgba(8,12,18,0);transition:background-color var(--dur-2,.22s)}
+.cp-back.in{background:rgba(8,12,18,.42)}
+.cp{display:flex;flex-direction:column;width:min(440px,100%);max-height:min(640px,80vh);border-radius:var(--r-3xl);background:var(--panel);color:var(--ink);box-shadow:0 0 0 1px var(--lg-hair),0 24px 60px rgba(0,0,0,.28);overflow:hidden;opacity:0;transform:translateY(8px) scale(.98);transition:opacity .2s,transform .24s cubic-bezier(.2,.8,.2,1)}
+.cp-back.in .cp{opacity:1;transform:none}
+.cp-h{position:relative;display:flex;flex-direction:column;gap:2px;padding:18px 20px 10px}
+.cp-h b{font-size:17px;font-weight:700}
+.cp-h small{font-size:12.5px;color:var(--muted)}
+.cp-grab{display:none}
+.cp-x{position:absolute;top:12px;right:12px;border:0;min-width:36px;height:36px;padding:0 12px;border-radius:var(--r-pill);font:600 14px/1 var(--font-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);cursor:pointer;display:grid;place-items:center}
+.cp-x .ico{width:18px;height:18px}
+.cp-s{display:flex;align-items:center;gap:8px;margin:2px 16px 8px;padding:0 12px;height:40px;border-radius:var(--r-l);background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted)}
+.cp-s .ico{width:17px;height:17px;flex:none}
+.cp-s input{all:unset;flex:1;min-width:0;font:500 15px/1.2 var(--font-ui);color:var(--ink)}
+.cp-s input::placeholder{color:var(--muted)}
+.cp-s:focus-within{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cp-l{overflow-y:auto;overscroll-behavior:contain;padding:0 8px 12px}
+.cp-sec{position:sticky;top:0;z-index:1;padding:10px 12px 6px;font-size:12px;font-weight:600;color:var(--muted);background:var(--panel)}
+.cp-r{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border-radius:var(--r-l);cursor:pointer}
+.cp-r:hover,.cp-r:focus-visible{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.cp-r .cb{width:34px;height:34px;font-size:14px}
+.cp-n{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.cp-n b{font-size:15px;font-weight:650;letter-spacing:.01em}
+.cp-n span{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-k{display:flex;align-items:center;gap:6px;color:var(--accent)}
+.cp-k .ico{width:20px;height:20px;stroke-width:2.4}
+.cp-k small{min-width:18px;height:18px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:700 11px/18px var(--font-ui);text-align:center}
+.cp-none{padding:28px 12px;text-align:center;color:var(--muted);font-size:14px}
+@media (max-width:820px){
+  .cp-back{place-items:end stretch;padding:0}
+  .cp{width:100%;max-height:86vh;height:86vh;border-radius:var(--r-3xl) var(--r-3xl) 0 0;transform:translateY(100%);opacity:1;padding-bottom:env(safe-area-inset-bottom)}
+  .cp-back.in .cp{transform:none}
+  .cp-grab{display:block;position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:color-mix(in srgb,var(--ink) 18%,transparent)}
+  .cp-h{padding-top:22px}
+}
 .set-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .set-dock button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;border-radius:var(--r-m);padding:10px 4px 8px;font:500 12.5px/1.1 var(--font-ui);color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer;transition:background-color var(--dur-1,.15s),color var(--dur-1,.15s)}
 .set-dock button .ico{width:20px;height:20px}
@@ -3295,6 +3336,54 @@ function openNow(p,now=new Date()){
 /* ---------- money: a cost and currency on any stop, summed per day and for the trip ---------- */
 /* a currency's name in the UI language (欧元, Euro); the code itself where the browser has none */
 function curName(c){try{const n=new Intl.DisplayNames([lang==='zh'?'zh-CN':'en'],{type:'currency'}).of(c);return n&&n!==c?n:'';}catch(_){return '';}}
+/* a currency's sign for its round badge: € $ ¥ £ ₺; letters where the sign is long (CHF → Fr) */
+function curSym(c){let v=c;try{v=new Intl.NumberFormat('en',{style:'currency',currency:c,currencyDisplay:'narrowSymbol'}).formatToParts(0).find(x=>x.type==='currency').value;}catch(_){}
+  return v.length<=2?v:({CHF:'Fr',AED:'د.إ',MAD:'DH',EGP:'E£',ZAR:'R',MYR:'RM',PLN:'zł',CZK:'Kč',HUF:'Ft',RON:'lei',SEK:'kr',NOK:'kr',DKK:'kr',ISK:'kr',IDR:'Rp',SGD:'$',HKD:'$',TWD:'$',AUD:'$',NZD:'$',CAD:'$',MXN:'$',BRL:'R$'}[c]||c.slice(0,2));}
+const CUR_HUE={CNY:4,JPY:330,KRW:220,HKD:300,TWD:215,EUR:225,GBP:265,CHF:0,USD:150,CAD:5,AUD:200,NZD:175,TRY:22,THB:255,SGD:10,VND:15,MYR:45,IDR:5,PHP:225,INR:30,AED:160,EGP:40,MAD:10,ZAR:140,BRL:130,MXN:145,PLN:345,CZK:215,HUF:120,RON:50,SEK:205,NOK:0,DKK:350,ISK:210};
+/* countries and regions to search by, for currencies whose name does not say where they are used */
+const CUR_WHERE={EUR:'欧洲 欧盟 德国 法国 意大利 西班牙 荷兰 比利时 奥地利 希腊 葡萄牙 芬兰 爱尔兰 克罗地亚 斯洛文尼亚 斯洛伐克 卢森堡 马耳他 塞浦路斯 爱沙尼亚 拉脱维亚 立陶宛 europe germany france italy spain netherlands belgium austria greece portugal finland ireland croatia',
+  USD:'美国 america usa united states',GBP:'英国 英格兰 苏格兰 uk britain england scotland',CHF:'瑞士 列支敦士登 switzerland',CNY:'中国 china',JPY:'日本 japan',KRW:'韩国 korea',HKD:'香港 hong kong',TWD:'台湾 taiwan',
+  AED:'阿联酋 迪拜 阿布扎比 uae dubai',ZAR:'南非 south africa',MAD:'摩洛哥 morocco',EGP:'埃及 egypt',ISK:'冰岛 iceland',DKK:'丹麦 denmark',NOK:'挪威 norway',SEK:'瑞典 sweden',CZK:'捷克 czech',HUF:'匈牙利 hungary',PLN:'波兰 poland',RON:'罗马尼亚 romania',TRY:'土耳其 turkey türkiye',
+  THB:'泰国 thailand',VND:'越南 vietnam',MYR:'马来西亚 malaysia',IDR:'印尼 印度尼西亚 巴厘岛 indonesia bali',PHP:'菲律宾 philippines',INR:'印度 india',SGD:'新加坡 singapore',AUD:'澳大利亚 澳洲 australia',NZD:'新西兰 new zealand',CAD:'加拿大 canada',MXN:'墨西哥 mexico',BRL:'巴西 brazil'};
+const curBadge=c=>`<i class="cb" style="--h:${CUR_HUE[c]??220}" aria-hidden="true">${esc(curSym(c))}</i>`;
+const SR_CHEV='<svg class="ico sr-c" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+/* currencies of the places in all my trips, most used first */
+function tripCurList(){const n={};for(const e of store.trips){const t=e&&e.trip;if(!t)continue;if(t.cur)n[t.cur]=(n[t.cur]||0)+3;for(const id in t.places||{}){const p=t.places[id];if(p&&p.lat!=null){const c=curAt(p.lat,p.lng);if(c)n[c]=(n[c]||0)+1;}}}
+  return Object.keys(n).filter(c=>CURS.includes(c)).sort((a,b)=>n[b]-n[a]);}
+/* the currency picker: a searchable list with round sign badges, names in the UI language, and a check on the chosen ones.
+   'fav' picks several (in the order tapped, they lead every currency list); 'to' picks the one totals are shown in and closes.
+   A bottom sheet on phones, a centred panel on wide screens. */
+let cpEl=null;
+function curPicker(kind){if(cpEl)cpClose();
+  const multi=kind==='fav',ttl=multi?tr('常用货币','Favourite currencies'):tr('合计换算成','Show totals in');
+  const back=document.createElement('div');back.className='cp-back';
+  back.innerHTML=`<div class="cp" role="dialog" aria-modal="true" aria-label="${esc(ttl)}"><div class="cp-h"><i class="cp-grab" aria-hidden="true"></i><b>${esc(ttl)}</b>${multi?`<small>${tr('排在每个币种列表的最前面','Listed first wherever you pick a currency')}</small>`:''}<button type="button" class="cp-x" data-cp-done aria-label="${tr('完成','Done')}">${multi?tr('完成','Done'):'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"/></svg>'}</button></div>
+    <label class="cp-s"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg><input type="search" data-cp-q placeholder="${tr('搜索币种、国家或代码','Search currency or code')}" aria-label="${tr('搜索币种','Search currencies')}" autocomplete="off"></label>
+    <div class="cp-l" role="listbox" aria-multiselectable="${multi}"></div></div>`;
+  document.body.append(back);cpEl=back;back._k=kind;
+  const L=back.querySelector('.cp-l'),Q=back.querySelector('[data-cp-q]');
+  const sel=()=>multi?curFav():[curTo()];
+  const row=c=>{const on=sel().includes(c),k=multi?curFav().indexOf(c):-1;return `<button type="button" role="option" class="cp-r" data-c="${c}" aria-selected="${on}">${curBadge(c)}<span class="cp-n"><b>${c}</b><span>${esc(curName(c)||c)}</span></span>${on?`<span class="cp-k">${k>=0&&curFav().length>1?`<small>${k+1}</small>`:''}<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>`:''}</button>`;};
+  const sec=(h,a)=>a.length?`<div class="cp-sec">${h}</div>${a.map(row).join('')}`:'';
+  const paint=()=>{const q=Q.value.trim().toLowerCase(),top=L.scrollTop;
+    if(q){const en=c=>{try{return new Intl.DisplayNames(['en'],{type:'currency'}).of(c);}catch(_){return '';}};
+      const hit=CURS.filter(c=>[c,curName(c),en(c),curSym(c),CUR_WHERE[c]].some(x=>x&&String(x).toLowerCase().includes(q)));
+      L.innerHTML=hit.length?hit.map(row).join(''):`<div class="cp-none">${tr('没有找到','No match')}</div>`;}
+    else{const chosen=sel(),mine=tripCurList().filter(c=>!chosen.includes(c)).slice(0,6);
+      L.innerHTML=sec(multi?tr('已选','Chosen'):tr('当前','Current'),chosen)+sec(tr('行程里用到的','In your trips'),mine)+sec(tr('全部币种','All currencies'),CURS.filter(c=>!chosen.includes(c)&&!mine.includes(c)));}
+    L.scrollTop=top;};
+  paint();
+  Q.addEventListener('input',paint);
+  back.addEventListener('click',e=>{
+    if(e.target===back||e.target.closest('[data-cp-done]')){cpClose();return;}
+    const r=e.target.closest('.cp-r');if(!r)return;const c=r.dataset.c;
+    if(multi){const f=curFav();lsSet('itinmap.curFav',JSON.stringify(f.includes(c)?f.filter(x=>x!==c):[...f,c]));paint();renderSettings();}
+    else{lsSet(FX_TO,c);renderSettings();cpClose();}});
+  back.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cpClose();}
+    else if(e.key==='ArrowDown'||e.key==='ArrowUp'){const rs=[...L.querySelectorAll('.cp-r')];if(!rs.length)return;e.preventDefault();const i=rs.indexOf(document.activeElement);rs[e.key==='ArrowDown'?Math.min(rs.length-1,i+1):Math.max(0,i-1)].focus();}
+    else if(e.key==='Enter'&&e.target===Q){const r=L.querySelector('.cp-r');if(r){e.preventDefault();r.click();}}});
+  requestAnimationFrame(()=>{back.classList.add('in');if(!mob.matches)Q.focus({preventScroll:true});});}
+function cpClose(){const b=cpEl;if(!b)return;cpEl=null;b.classList.remove('in');setTimeout(()=>b.remove(),220);const o=$(`#paneSettings [data-cur-pick="${b._k}"]`);if(o)o.focus({preventScroll:true});}
 const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY','PLN','CZK','HUF','RON','SEK','NOK','DKK','ISK','CAD','MXN','NZD','VND','MYR','IDR','PHP','INR','AED','EGP','MAD','ZAR','BRL'];
 /* a trip with no currency yet takes the local one of most of its places (coarse boxes, first match wins; null where the currency is not in CURS) */
 const CUR_BOX=[['HKD',22.15,22.57,113.83,114.45],['TWD',21.8,25.4,119.9,122.1],['KRW',33,38.7,124.5,129.6],['JPY',24,46,123,146],['SGD',1.15,1.48,103.6,104.1],['THB',5.6,20.5,97.3,105.7],
@@ -6456,13 +6545,12 @@ function settingsHTML(){
   <div class="set-dock" role="group" aria-label="${tr('底栏显示的按钮','Buttons shown in the toolbar')}">${DOCK_ALL.map(k=>{const b=$('#'+k),i=b&&b.querySelector('.ico');return `<button type="button" data-dock="${k}" aria-pressed="${dockOn(k)}">${i?i.outerHTML:''}<span>${esc(tr(...DOCK_LBL[k]))}</span></button>`;}).join('')}</div>
   </div>
   <div class="set-card">
-  <div class="set-l">${SET_ICON.cur}<span>${tr('合计换算成','Show totals in')}</span><span class="v-cost cur-to set-to"><select data-set-to aria-label="${tr('合计换算成','Show totals in')}">${curOrder(to).map(c=>`<option ${c===to?'selected':''}>${c}</option>`).join('')}</select></span></div>
-  <div class="set-l">${SET_ICON.star}<span>${tr('常用货币','Favourite currencies')}</span>${fav.length>1?`<button type="button" class="set-clear" data-fav-clear>${tr('清空','Clear')}</button>`:''}</div>
-  <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${fav.map(c=>`<button type="button" data-fav="${c}" aria-pressed="true" title="${esc(tr('移除','Remove'))}"><b>${c}</b><span>${esc(curName(c))}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`).join('')}<button type="button" class="set-add" data-fav-add aria-label="${tr('添加常用货币','Add a favourite currency')}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${fav.length?'':`<span>${tr('添加','Add')}</span>`}</button></div>
+  <button type="button" class="set-row" data-cur-pick="to">${SET_ICON.cur}<span class="sr-l">${tr('合计换算成','Show totals in')}</span><span class="sr-v">${curBadge(to)}<b>${to}</b></span>${SR_CHEV}</button>
+  <button type="button" class="set-row" data-cur-pick="fav">${SET_ICON.star}<span class="sr-l">${tr('常用货币','Favourite currencies')}</span><span class="sr-v">${fav.length?`<span class="cb-stack">${fav.slice(0,3).map(curBadge).join('')}</span><b>${fav.length>3?tr(`${fav.slice(0,2).join('、')} 等 ${fav.length} 种`,`${fav.slice(0,2).join(', ')} +${fav.length-2}`):fav.join(lang==='en'?', ':'、')}</b>`:`<em>${tr('未设置','None')}</em>`}</span>${SR_CHEV}</button>
   </div>
 `;
 }
-function renderSettings(){const el=$('#paneSettings');if(!el||el.hidden)return;const f=document.activeElement,key=f&&el.contains(f)&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.fav?`[data-fav="${f.dataset.fav}"]`:f.dataset.dock?`[data-dock="${f.dataset.dock}"]`:null);
+function renderSettings(){const el=$('#paneSettings');if(!el||el.hidden)return;const f=document.activeElement,key=f&&el.contains(f)&&f.dataset&&(f.dataset.sv?`[data-sk="${f.dataset.sk}"][data-sv="${f.dataset.sv}"]`:f.dataset.curPick?`[data-cur-pick="${f.dataset.curPick}"]`:f.dataset.dock?`[data-dock="${f.dataset.dock}"]`:null);
   el.innerHTML=settingsHTML();const n=key&&el.querySelector(key);if(n)n.focus({preventScroll:true});}
 function openSettings(){showHome('settings');}
 $('#paneSettings').addEventListener('click',e=>{
@@ -6474,15 +6562,10 @@ $('#paneSettings').addEventListener('click',e=>{
     else if(k==='nav')lsSet(NAV_KEY,v==='now'?'1':'0');
     else if(k==='base'&&v!==baseMode){baseMode=v;tileSrc=0;try{localStorage.setItem('itinmap.base',v);}catch(_){}setTiles();}
     renderSettings();return;}
-  if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}renderSettings();return;}
   if(b.dataset.dock){const k=b.dataset.dock,o=dockBtns();lsSet(DOCK_KEY,JSON.stringify(DOCK_ALL.filter(x=>x===k?!o.includes(k):o.includes(x))));applyDock();renderSettings();return;}
   if(b.hasAttribute('data-dock-reset')){try{localStorage.removeItem(DOCK_KEY);}catch(_){}applyDock();renderSettings();return;}
-  if(b.hasAttribute('data-fav-add')){e.stopPropagation();const f=curFav();
-    openMenu(b,`<div class="mh">${tr('添加常用货币','Add a favourite currency')}</div>`+CURS.filter(c=>!f.includes(c)).map(c=>`<button type="button" role="menuitem" class="cur-mi" data-m="${c}"><b>${c}</b><span>${esc(curName(c))}</span></button>`).join(''),
-      m=>{const g=curFav();if(!CURS.includes(m)||g.includes(m))return;try{localStorage.setItem('itinmap.curFav',JSON.stringify([...g,m]));}catch(_){}renderSettings();});return;}
-  if(b.hasAttribute('data-fav-clear')){try{localStorage.removeItem('itinmap.curFav');}catch(_){}renderSettings();return;}
+  if(b.dataset.curPick){curPicker(b.dataset.curPick);return;}
 });
-$('#paneSettings').addEventListener('change',e=>{if(!e.target.matches('[data-set-to]'))return;try{localStorage.setItem(FX_TO,e.target.value);}catch(_){}renderSettings();});
 $('#paneSettings').addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.matches('.set-seg button')){const bs=[...e.target.parentNode.children],i=bs.indexOf(e.target),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];e.preventDefault();n.click();}});
 document.addEventListener('langchange',()=>renderSettings());
 

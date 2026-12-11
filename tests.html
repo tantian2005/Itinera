@@ -549,10 +549,21 @@ async function run(W){
     W.setHomeTab('settings');const el=doc.querySelector('#paneSettings');ok(!el.hidden&&el.querySelector('.set-seg'),'设置页打开');
     el.querySelector('[data-sk=theme][data-sv=dark]').click();eq(W.localStorage.getItem('itinmap.theme'),'dark','外观改成深色并记住');eq(doc.documentElement.getAttribute('data-theme'),'dark','页面跟着变');
     el.querySelector('[data-sk=theme][data-sv=auto]').click();
-    W.localStorage.removeItem('itinmap.curFav');W.renderSettings();ok(!el.querySelector('.set-curs [data-fav]')&&el.querySelector('[data-fav-add]'),'没选常用货币：只有添加按钮');
-    const addCur=c=>{el.querySelector('[data-fav-add]').click();const m=doc.querySelector('.menu');ok(m&&/美元|US Dollar/.test(m.textContent)&&!m.querySelector('[data-m='+(c==='USD'?'PLN':'none')+']'),'添加菜单带货币名，已选的不再列出');m.querySelector(`[data-m=${c}]`).click();};
-    addCur('PLN');addCur('USD');ok(/PLN\s*波兰兹罗提|PLN\s*Polish/.test(el.querySelector('[data-fav=PLN]').textContent),'已选的货币写出名字',el.querySelector('[data-fav=PLN]').textContent);
-    eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');el.querySelector('[data-fav=PLN]').click();eq(W.curFav(),['USD'],'点一下移除');W.localStorage.removeItem('itinmap.curFav');W.renderSettings();
+    W.localStorage.removeItem('itinmap.curFav');W.renderSettings();ok(/未设置|None/.test(el.querySelector('[data-cur-pick=fav]').textContent),'没选常用货币：写未设置');
+    el.querySelector('[data-cur-pick=fav]').click();let cp=doc.querySelector('.cp');ok(cp&&cp.querySelectorAll('.cp-r').length>=34,'常用货币：打开币种列表');
+    ok(/波兰兹罗提|Polish Zloty/.test(cp.querySelector('[data-c=PLN]').textContent)&&cp.querySelector('[data-c=PLN] .cb'),'每行有符号、代码和名字');
+    cp.querySelector('[data-c=PLN]').click();cp.querySelector('[data-c=USD]').click();
+    eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');
+    eq([...cp.querySelectorAll('.cp-r[aria-selected=true]')].map(r=>r.dataset.c),['PLN','USD'],'已选的排在最上面并打勾');
+    const q=cp.querySelector('[data-cp-q]');q.value=W.eval("curName('PLN')").slice(-4).toLowerCase();q.dispatchEvent(new W.Event('input'));eq([...cp.querySelectorAll('.cp-r')].map(r=>r.dataset.c),['PLN'],'按名字搜');
+    q.value='德国';q.dispatchEvent(new W.Event('input'));eq([...cp.querySelectorAll('.cp-r')].map(r=>r.dataset.c),['EUR'],'按国家搜');
+    q.value='usd';q.dispatchEvent(new W.Event('input'));eq([...cp.querySelectorAll('.cp-r')].map(r=>r.dataset.c),['USD'],'按代码搜');
+    cp.querySelector('[data-c=USD]').click();eq(W.curFav(),['PLN'],'再点一下取消');
+    cp.querySelector('[data-cp-done]').click();ok(/PLN/.test(el.querySelector('[data-cur-pick=fav]').textContent),'设置里显示已选的');
+    {const kt=W.localStorage.getItem('itinmap.curTo');el.querySelector('[data-cur-pick=to]').click();const c2=[...doc.querySelectorAll('.cp')].pop();c2.querySelector('[data-c=JPY]').click();
+      eq(W.localStorage.getItem('itinmap.curTo'),'JPY','合计币种：点一下就选好');ok(/JPY/.test(el.querySelector('[data-cur-pick=to]').textContent),'设置里显示合计币种');
+      if(kt==null)W.localStorage.removeItem('itinmap.curTo');else W.localStorage.setItem('itinmap.curTo',kt);}
+    W.localStorage.removeItem('itinmap.curFav');W.renderSettings();
     ok(!el.innerHTML.includes('slack'),'设置里只有这台设备的选项');
     {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);W.tripCurMenu(doc.body);const m=doc.querySelector('.menu');ok(m&&m.querySelector('[data-m=EUR]'),'行程币种在标题菜单里选');W.closeMenu();I.T=keep;}
     {const K=W.matchMedia('(max-width:820px)').matches?'itinmap.dockBtnsM':'itinmap.dockBtns',phone=K.endsWith('M'),keepD=W.localStorage.getItem(K);W.localStorage.removeItem(K);W.applyDock();W.renderSettings();
