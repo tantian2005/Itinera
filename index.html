@@ -1607,7 +1607,6 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
   /* menus and settings */
   .menu>button,.menu button.mi{min-height:44px}
   .set-seg button{min-height:40px}
-  .set-curs button{min-height:40px}
   .cur-to select,.v-cost select{min-height:40px}
   /* small square buttons and year pills: same look, a 44px hit area */
   .hbtn,.c-yr,.e-yr,.menu button.tm-yr{position:relative}
@@ -1621,7 +1620,11 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
   .d-hero .qi.local{padding-top:9px;padding-bottom:9px;margin-top:-9px;margin-bottom:-9px}
   .menu .tm-ed .tm-range{padding-top:7px;padding-bottom:7px;margin-top:-7px;margin-bottom:-7px}
   .tq-f .ps-price input,.tq-f .ps-price select{min-height:40px}
+  .cp-x::before{content:"";position:absolute;inset:-4px}
+  .cp-r{min-height:52px}
 }
+/* the currency picker's search box must not be squeezed by a long list */
+.cp-s{flex:none}
 .set-clear{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:2px 4px;border-radius:var(--r-xs)}
 .set-clear:hover{text-decoration:underline}
 .set-f{display:flex;justify-content:space-between;align-items:center;padding:4px 4px 0;font-size:12px;color:var(--muted)}
