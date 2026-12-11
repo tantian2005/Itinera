@@ -491,6 +491,27 @@ async function run(W){
     eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');
     ok(!el.innerHTML.includes('slack'),'设置里只有这台设备的选项');
     {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);W.tripCurMenu(doc.body);const m=doc.querySelector('.menu');ok(m&&m.querySelector('[data-m=EUR]'),'行程币种在标题菜单里选');W.closeMenu();I.T=keep;}
+    {const keepD=W.localStorage.getItem('itinmap.dockBtns');W.localStorage.removeItem('itinmap.dockBtns');W.applyDock();W.renderSettings();
+      const $d=id=>doc.getElementById(id),seps=()=>[...doc.querySelectorAll('#tbar .tsep')].map(n=>!n.hidden);
+      eq(W.dockBtns(),['undo','redo','shareBtn','exportBtn'],'底栏默认：撤销、重做、分享、备份');
+      ok($d('pick').hidden&&$d('moveBtn').hidden&&$d('linkBtn').hidden&&!$d('undo').hidden&&!$d('exportBtn').hidden,'默认隐藏添加、移动、连线');
+      eq(seps(),[false,true],'空的一组两边不留分隔线');
+      eq(el.querySelectorAll('[data-dock]').length,7,'设置里列出全部 7 个按钮');eq(el.querySelectorAll('[data-dock][aria-pressed=true]').length,4,'默认选中 4 个');
+      ok(!el.querySelector('[data-dock-reset]'),'默认时不显示恢复默认');
+      {const m=W.dockMenuItems();ok(m.includes('data-m="pick"')&&m.includes('data-m="move"')&&m.includes('data-m="link"')&&!m.includes('data-m="share"'),'隐藏的工具出现在行程菜单');}
+      {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);I.T.title='测试行程';W.tripMenu({stopPropagation(){},currentTarget:doc.body});const m=doc.querySelector('.menu.tmenu');
+        ok(m&&m.querySelector('.tm-head b').textContent==='测试行程','行程菜单顶部是这趟行程的标题');ok(m&&!m.querySelector('[data-m^="t:"]'),'行程菜单不再列出其他行程');
+        ok(m&&m.querySelectorAll('.tm-tiles [data-m]').length===3,'隐藏的添加、移动、连线排成一行');ok(m&&m.querySelector('[data-m=cur] .tm-v'),'币种在右边显示当前值');W.closeMenu();I.T=keep;}
+      el.querySelector('[data-dock=pick]').click();
+      ok(!$d('pick').hidden,'打开“添加”后底栏出现');eq(seps(),[true,true],'分隔线跟着出现');eq(JSON.parse(W.localStorage.getItem('itinmap.dockBtns')),['undo','redo','pick','shareBtn','exportBtn'],'选择被记住');
+      ok(!W.dockMenuItems().includes('data-m="pick"'),'底栏有了就不在行程菜单重复');ok(el.querySelector('[data-dock-reset]'),'改过后可以恢复默认');
+      el.querySelector('[data-dock=exportBtn]').click();ok($d('exportBtn').hidden,'可以关掉备份');
+      W.shareMenu(doc.body);ok(doc.querySelector('.menu [data-m=dl]'),'备份关掉后，分享菜单里有备份');W.closeMenu();
+      el.querySelector('[data-dock=exportBtn]').click();W.shareMenu(doc.body);ok(!doc.querySelector('.menu [data-m=dl]'),'备份按钮在时分享菜单不重复');W.closeMenu();
+      el.querySelector('[data-dock=shareBtn]').click();ok(W.dockMenuItems().includes('data-m="share"'),'分享关掉后行程菜单里有分享');
+      el.querySelector('[data-dock-reset]').click();eq(W.dockBtns(),['undo','redo','shareBtn','exportBtn'],'恢复默认');
+      W.localStorage.setItem('itinmap.dockBtns','[]');W.applyDock();ok($d('tbar').classList.contains('none'),'全部关掉时底栏整个不显示');
+      if(keepD==null)W.localStorage.removeItem('itinmap.dockBtns');else W.localStorage.setItem('itinmap.dockBtns',keepD);W.applyDock();}
     W.setHomeTab('gallery');
     if(keepF==null)W.localStorage.removeItem('itinmap.curFav');else W.localStorage.setItem('itinmap.curFav',keepF);
     if(keepT==null)W.localStorage.removeItem('itinmap.theme');else W.localStorage.setItem('itinmap.theme',keepT);}
