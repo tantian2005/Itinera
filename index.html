@@ -1568,6 +1568,18 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
   .set-seg button{min-height:40px}
   .set-curs button{min-height:40px}
   .cur-to select,.v-cost select{min-height:40px}
+  /* small square buttons and year pills: same look, a 44px hit area */
+  .hbtn,.c-yr,.e-yr,.menu button.tm-yr{position:relative}
+  .hbtn::before{content:"";position:absolute;inset:-5px}
+  .c-yr::before,.e-yr::before,.menu button.tm-yr::before{content:"";position:absolute;inset:-12px -4px}
+  .grab{position:relative}
+  .grab::before{content:"";position:absolute;inset:-4px 0 -8px}
+  .toast .ta{width:40px;height:40px}
+  /* thin text fields: padding grows the hit area, the negative margin keeps the layout */
+  .v-t input.t24{padding-top:11px;padding-bottom:11px;margin-top:-11px;margin-bottom:-11px}
+  .d-hero .qi.local{padding-top:9px;padding-bottom:9px;margin-top:-9px;margin-bottom:-9px}
+  .menu .tm-ed .tm-range{padding-top:7px;padding-bottom:7px;margin-top:-7px;margin-bottom:-7px}
+  .tq-f .ps-price input,.tq-f .ps-price select{min-height:40px}
 }
 .set-clear{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;color:var(--accent);padding:2px 4px;border-radius:var(--r-xs)}
 .set-clear:hover{text-decoration:underline}
