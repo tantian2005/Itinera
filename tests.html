@@ -252,6 +252,18 @@ async function run(W){
     {const {n}=day([{place:'h',time:'',leg:''}]);eq(n,0,'只有一站的一天不排');}
     I.T=keep;}
 
+  group('查实际车程（Transitous）');
+  {const keep=I.T,kf=W.fetch;const FX={"itineraries":[{"duration":1740,"startTime":"2026-12-15T08:00:00Z","endTime":"2026-12-15T08:29:00Z","transfers":0,"legs":[{"mode":"WALK","startTime":"2026-12-15T08:00:00Z","endTime":"2026-12-15T08:03:00Z","duration":180,"from":{"name":"START"},"to":{"name":"Richelieu - Drouot"}},{"mode":"SUBWAY","startTime":"2026-12-15T08:03:00Z","endTime":"2026-12-15T08:14:00Z","duration":660,"routeShortName":"9","from":{"name":"Richelieu - Drouot"},"to":{"name":"Iéna"}},{"mode":"WALK","startTime":"2026-12-15T08:14:00Z","endTime":"2026-12-15T08:29:00Z","duration":900,"from":{"name":"Iéna"},"to":{"name":"END"}}]}]};let asked='';
+    I.T=trip({o:P('Opéra',48.8722,2.3366,'hotel'),e:P('Eiffel',48.8584,2.2945)},[{date:'',weekday:'周二',title:'',stops:[{place:'o',time:'',end:'09:00',leg:''},{place:'e',time:'',leg:''}]}]);const D=I.T.days[0],S=D.stops[0];
+    W.fetch=async u=>{asked=String(u);return {ok:true,json:async()=>FX};};
+    ok(await W.transitLookup(0,0,null),'查到线路');ok(/api\.transitous\.org\/api\/v5\/plan\?fromPlace=48\.8722,2\.3366&toPlace=48\.8584,2\.2945&time=/.test(asked),'按两站坐标查',asked);
+    ok(/T08:00:00Z/.test(decodeURIComponent(asked)),'按出发时间和经度换成 UTC 去查',asked);
+    eq(S.mode,'subway','交通方式改成地铁');ok(/(地铁 9 号线|Metro 9) Richelieu - Drouot → Iéna 11 (分钟|min)/.test(S.leg)&&/(步行 15 分钟|walk 15 min)/.test(S.leg),'线路和每段分钟写进交通',S.leg);
+    eq(W.travelMin(D,0).min,29,'推算用查到的 29 分钟（含步行）');
+    W.fetch=async()=>({ok:true,json:async()=>({itineraries:[]})});const was=S.leg;ok(!(await W.transitLookup(0,0,null)),'查不到时返回 false');eq(S.leg,was,'查不到时交通不变');
+    W.fetch=async()=>{throw new Error('net');};ok(!(await W.transitLookup(0,0,null)),'网络出错不报错');
+    W.fetch=kf;W.legCard(doc.body,0,0);ok(doc.querySelector('.lc-menu .lc-q'),'交通卡片里有查线路的图标');W.closeMenu();I.T=keep;}
+
   group('对调两天');
   {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
     I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}

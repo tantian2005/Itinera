@@ -1723,6 +1723,10 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
 .lc-t,.dc-title,.dc-notes,.dc-date input{width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:var(--ink);background:color-mix(in srgb,var(--ink) 5%,transparent);border:0;border-radius:var(--r-m);padding:8px 10px;resize:none;outline:none}
 .lc-t:focus,.dc-title:focus,.dc-notes:focus,.dc-date input:focus{box-shadow:inset 0 0 0 1px var(--accent)}
 .lc-fl{display:inline-flex;align-items:center;gap:6px}
+.lc-tw{position:relative}.lc-tw .lc-t{padding-right:40px}
+.lc-q{position:absolute;top:4px;right:4px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:var(--r-sm,8px);background:none;color:var(--accent);cursor:pointer}
+.lc-q:hover{background:color-mix(in srgb,var(--accent) 10%,transparent)}.lc-q[aria-busy=true]{opacity:.5;pointer-events:none}.lc-q[aria-busy=true] svg{animation:lcq 1s linear infinite}
+@keyframes lcq{to{rotate:360deg}}
 .lc-fl .pass-tg{all:unset;display:inline-flex;cursor:pointer;color:var(--muted)}.lc-fl .pass-tg.on{color:var(--accent)}
 .dc-menu{width:min(340px,calc(100vw - 16px))}
 .dc-date{display:flex;gap:6px}.dc-date input{flex:1;min-width:0}.dc-date input+input{flex:.7}
@@ -3550,14 +3554,15 @@ function legCard(a,di,i){
   const nx=D.stops[nextReal(D,i)];
   openMenu(a,`<div class="mh">${esc(stopName(S))} → ${esc(nx?stopName(nx):'')}</div><div class="tq-card lc-card">
     <div class="lc-modes" role="group" aria-label="${tr('交通方式','Transport')}">${modes()}</div>
-    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('交通说明，如 08:15–09:30 ICE 123','Details, e.g. 08:15–09:30 ICE 123')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
+    <div class="lc-tw"><textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('交通说明，如 08:15–09:30 ICE 123','Details, e.g. 08:15–09:30 ICE 123')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea><button type="button" class="lc-q" data-lc-q title="${tr('查实际公共交通线路（Transitous）','Look up the real public transport route (Transitous)')}" aria-label="${tr('查实际车程','Look up the real route')}">${ICON_TQ}</button></div>
     <label class="tq-f"><span class="lc-fl">${pass()||DI.coin}${tr('车费','Fare')}</span><span class="ps-price"><input data-lc="legCost" inputmode="decimal" value="${esc(S.legCost??'')}" placeholder="0" aria-label="${tr('这段交通的费用','Fare for this journey')}"><select data-lc="legCur" aria-label="${tr('币种','Currency')}">${curOpts(S.legCur||stopCur(S),stopCur(S))}</select></span></label></div>
     <button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button>`,()=>{},true);
   if(!menuEl)return;const M=menuEl;M.setAttribute('role','dialog');M.classList.add('tq-menu','lc-menu');
   refit(M);
   const grow=x=>{x.style.height='auto';x.style.height=x.scrollHeight+2+'px';};const ta=M.querySelector('.lc-t');grow(ta);
   M.addEventListener('input',ev=>{if(ev.target===ta)grow(ta);});
-  M.addEventListener('click',ev=>{const b=ev.target.closest('[data-lm-k],[data-lc-pass]');if(!b)return;ev.stopPropagation();
+  M.addEventListener('click',ev=>{const b=ev.target.closest('[data-lm-k],[data-lc-pass],[data-lc-q]');if(!b)return;ev.stopPropagation();
+    if(b.dataset.lcQ!=null){transitLookup(di,i,b).then(ok=>{if(!ok||!M.isConnected)return;ta.value=S.leg||'';grow(ta);M.querySelector('.lc-modes').innerHTML=modes();});return;}
     if(b.dataset.lcPass!=null){togglePass(di,i);const w=M.querySelector('.lc-fl');if(w)w.innerHTML=(pass()||DI.coin)+tr('车费','Fare');return;}
     const v=b.dataset.lmK;if((S.mode||'')===v)return;commit(()=>{if(v)S.mode=v;else delete S.mode;},null);
     M.querySelector('.lc-modes').innerHTML=modes();});
@@ -3568,6 +3573,37 @@ function legCard(a,di,i){
     if(k==='legCur')commit(()=>{S.legCur=el.value;},null);});
   M.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.matches('input')&&!ev.isComposing){ev.preventDefault();ev.target.blur();}});
 }
+/* ---------- the real route by public transport, from Transitous (open timetables, MOTIS): only when asked, only online.
+   It plans the same weekday in the coming week at the leg's departure time (timetables only reach a few weeks ahead),
+   then writes the parts with their minutes into the leg, so the planner uses them; times of day are not written. */
+const ICON_TQ='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/><path d="M8 12.5v-3.5a1.5 1.5 0 0 1 1.5-1.5h2a1.5 1.5 0 0 1 1.5 1.5v3.5M8 11h5"/></svg>';
+const TQ_API='https://api.transitous.org/api/v5/plan',TQ_SRC='<a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a>';
+const TQ_MODE={WALK:'walk',BUS:'bus',COACH:'bus',TRAM:'tram',CABLE_CAR:'tram',FUNICULAR:'tram',AERIAL_LIFT:'tram',SUBWAY:'subway',METRO:'subway',FERRY:'boat',RAIL:'train',REGIONAL_RAIL:'train',REGIONAL_FAST_RAIL:'train',SUBURBAN:'train',LONG_DISTANCE:'train',NIGHT_RAIL:'train',HIGHSPEED_RAIL:'hsr',AIRPLANE:'flight'};
+/* when to ask for: the trip day's weekday in the next 7 days, at the leg's departure (else 09:00), in UTC from the longitude */
+function tqWhen(D,S,p){const w=dayWeekday(D),hm0=mins(S.end)??mins(S.time)??9*60,n=new Date();let k=1;if(w!=null)while((n.getDay()+k)%7!==w)k++;
+  const x=new Date(Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+k,0,0)),off=Math.ceil(p.lng/15)*60;x.setUTCMinutes(hm0-off);return x.toISOString().replace(/\.\d+Z$/,'Z');}
+/* the parts of an itinerary as leg text: the wait before a ride counts in that ride; short walks are left out */
+function tqText(it){const L=it.legs||[],out=[];let prev=Date.parse(it.startTime);
+  for(const l of L){const m=TQ_MODE[l.mode]||'route',end=Date.parse(l.endTime),mn=Math.max(1,Math.round(((m==='walk'?Date.parse(l.endTime)-Date.parse(l.startTime):end-prev))/60000));prev=end;
+    if(m==='walk'){if(mn>=3)out.push(tr(`步行 ${mn} 分钟`,`walk ${mn} min`));continue;}
+    const ln=String(l.routeShortName||'').trim(),word=modeName(m)||l.mode,line=ln?(m==='subway'||m==='tram'?tr(`${word} ${ln} 号线`,`${word} ${ln}`):`${word} ${ln}`):word;
+    const fr=l.from&&l.from.name,to=l.to&&l.to.name;out.push(`${line}${fr&&to?` ${fr} → ${to}`:''} ${tr(`${mn} 分钟`,`${mn} min`)}`);}
+  return out.join(tr('；','; '));}
+async function transitLookup(di,i,btn){
+  const D=T.days[di],S=D&&D.stops[i],j=D?nextReal(D,i):-1,p=S&&T.places[S.place],q=j>=0&&T.places[D.stops[j].place];if(!p||!q)return false;
+  if(!navigator.onLine){toast(tr('离线时查不了线路','Offline: no route lookup'),null,null,'off');return false;}
+  btn&&btn.setAttribute('aria-busy','true');let j0=null;
+  try{const u=`${TQ_API}?fromPlace=${p.lat},${p.lng}&toPlace=${q.lat},${q.lng}&time=${encodeURIComponent(tqWhen(D,S,p))}&numItineraries=5`;
+    const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),12000);j0=await fetch(u,{signal:ctl.signal}).then(r=>r.ok?r.json():null).finally(()=>clearTimeout(tm));}
+  catch(_){j0=null;}finally{btn&&btn.removeAttribute('aria-busy');}
+  if(!j0){toast(tr('线路查询没有响应，稍后再试','The route lookup did not answer; try again later'),null,null,'err');return false;}
+  const its=(j0.itineraries||[]).filter(x=>(x.legs||[]).some(l=>TQ_MODE[l.mode]&&TQ_MODE[l.mode]!=='walk'));
+  if(!its.length){toast(tr('这里查不到公共交通线路，继续用估算','No public transport found here; the estimate stays'),null,null,'off');return false;}
+  const best=its.reduce((a,b)=>b.duration<a.duration?b:a),txt=tqText(best),ms=best.legs.map(l=>TQ_MODE[l.mode]).filter(m=>m&&m!=='walk');
+  const main=ms.reduce((a,m)=>(MODE_RANK[m]??-1)>(MODE_RANK[a]??-1)?m:a,ms[0]),min=Math.round(best.duration/60);
+  commit(()=>{S.leg=txt;S.mode=main;},tr(`按实际线路约 ${fmtDur(min)}`,`About ${fmtDur(min)} by the real route`));
+  if(typeof map!=='undefined'&&map&&map.attributionControl)map.attributionControl.addAttribution(TQ_SRC);
+  return true;}
 /* a card for the day itself: date, weekday, title, notes */
 function dayCard(a,di){
   const D=T.days[di];if(!D)return;if(readOnly){ROTOAST();return;}
