@@ -4065,31 +4065,33 @@ let tileSrc=0;
 let baseMode=(()=>{try{const v=localStorage.getItem('itinmap.base');return v==='sat'||BASES[v]?v:'clear';}catch(e){return 'clear';}})();
 function setTiles(){
   if(!map)return;
-  if(tileLayer)tileLayer.remove();if(overlayLayer){overlayLayer.remove();overlayLayer=null;}
+  /* the old base map stays under the new one until the new one has drawn, so switching shows no blank map and no fade */
+  const old=tileLayer;tileLayer=null;if(overlayLayer){overlayLayer.remove();overlayLayer=null;}
+  const drop=()=>{if(old&&map.hasLayer(old))old.remove();};
   $('#map').classList.toggle('sat',baseMode==='sat');
   $$('#laymenu [data-base]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.base===baseMode));
   if(baseMode==='sat'){
     tileLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-      {maxZoom:19,maxNativeZoom:18,attribution:'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics'}).addTo(map);
+      {maxZoom:19,maxNativeZoom:18,attribution:'Imagery © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>, Maxar, Earthstar Geographics'}).once('load',drop).addTo(map);
     overlayLayer=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18}).addTo(map);
   }else{
     const list=BASES[baseMode],src=list[Math.min(tileSrc,list.length-1)];let ok=0,bad=0;
     const next=()=>{if(!ok&&tileSrc<list.length-1&&tileLayer===layer){tileSrc++;setTiles();}};
     const layer=tileLayer=L.tileLayer(src.url,src.opt)
-      .on('tileload',()=>{ok++;})
+      .on('tileload',()=>{ok++;}).once('load',drop)
       .on('tileerror',()=>{bad++;if(bad>=4)next();})
       .addTo(map);
     /* no tile at all after 8 s: the source is unreachable or very slow from here, so try the next one */
     clearTimeout(setTiles.t);setTiles.t=setTimeout(next,8000);
   }
-  tileLayer.bringToBack();
+  setTimeout(drop,3000);if(old&&map.hasLayer(old))old.bringToBack();
   placeAttr();
 }
 function initMap(){
   if(map)return;
   if(!window.L){$('#map').innerHTML=`<div style="padding:24px;color:var(--muted)">${tr('地图组件没有加载，请检查网络后刷新。','The map library did not load. Check the connection and reload.')}</div>`;return;}
   tileSrc=0;
-  map=L.map('map',{zoomControl:false,attributionControl:false,worldCopyJump:true,zoomSnap:.25,wheelPxPerZoomLevel:90}).setView([30,10],2);
+  map=L.map('map',{zoomControl:false,attributionControl:false,fadeAnimation:false,worldCopyJump:true,zoomSnap:.25,wheelPxPerZoomLevel:90}).setView([30,10],2);
   setTiles();
   L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
   routeLayer=L.layerGroup().addTo(map);markerLayer=L.layerGroup().addTo(map);
