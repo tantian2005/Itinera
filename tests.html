@@ -616,6 +616,11 @@ async function run(W){
 
 
   group('直接在列表里修改');
+  {W.openMenu(doc.body,'<textarea data-x>abc</textarea>',()=>{});const m=doc.querySelector('.menu'),ta=m.querySelector('textarea');
+    ta.dispatchEvent(new W.PointerEvent('pointerdown',{bubbles:true}));doc.body.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
+    ok(m.isConnected,'在卡片里按下、到外面松开（拖选文字）不关卡片');
+    doc.body.dispatchEvent(new W.PointerEvent('pointerdown',{bubbles:true}));doc.body.dispatchEvent(new W.MouseEvent('click',{bubbles:true}));
+    ok(!m.isConnected,'真正点外面还是会关');}
   {const keep=I.T;const ps={h:P('H',48.86,2.33,'hotel'),a:P('A',48.87,2.34),b:P('B',48.88,2.35)};
     I.T=trip(ps,[{date:'5.1',weekday:'',title:'一',stops:[{place:'h',time:'09:00',end:'09:30',leg:''},{place:'a',time:'10:00',end:'11:00',leg:''},{place:'b',time:'12:00',leg:''}]},{date:'5.2',title:'二',stops:[{place:'h',time:'',leg:''}]}]);W.renderAll();
     ok(!doc.querySelector('#panel [data-ed],#panel [data-edit-day]'),'没有单独的编辑界面');
