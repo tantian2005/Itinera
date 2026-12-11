@@ -1047,6 +1047,17 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .menu.tmenu{min-width:252px}
 .menu .tm-head{display:flex;flex-direction:column;gap:2px;padding:8px 10px 6px;min-width:0}
 .menu .tm-head b{font-size:15px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu .tm-ed{gap:4px;padding:4px 4px 6px}
+.menu .tm-ed input{all:unset;box-sizing:border-box;width:100%;border-radius:var(--r-m);padding:5px 6px;cursor:text;transition:background-color var(--dur-1)}
+.menu .tm-ed input:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.menu .tm-ed input:focus{background:color-mix(in srgb,var(--ink) 6%,transparent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.menu .tm-ed input::placeholder{color:var(--muted);opacity:.7}
+.menu .tm-ed .tm-title{font-size:16px;font-weight:700;color:var(--ink)}
+.menu .tm-row{display:flex;align-items:center;gap:4px}
+.menu .tm-ed .tm-range{flex:1;min-width:0;width:auto;font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.menu .tm-row span{flex:none;padding:0 6px;font-size:12.5px;color:var(--muted)}
+.menu button.tm-yr{flex:none;padding:3px 8px;border-radius:var(--r-pill);font:600 12.5px/1.2 var(--font-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);font-variant-numeric:tabular-nums}
+.menu button.tm-yr.add{color:var(--muted);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .menu .tm-head span{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
 .menu button .tm-v{margin-left:auto;padding-left:12px;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
 .menu .tm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:4px;padding:2px 0}
@@ -5244,23 +5255,34 @@ function glassSelect(sel){
   document.addEventListener('keydown',e=>{const s=hit(e);if(!s||!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();glassSelect(s);},true);}
 const PICK_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg>',SHARE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>',MOVE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',LINK_ICO='<svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg>';
 /* tools left out of the dock (setting) stay reachable from the trip menu, as a row of tiles */
-function dockMenuItems(){const it=(k,m,ico,t)=>dockOn(k)?'':`<button type="button" role="menuitem" class="tm-tile" data-m="${m}">${ico}<span>${t}</span></button>`;
-  const x=(readOnly?'':it('pick','pick',PICK_ICO,tr('添加','Add'))+it('moveBtn','move',MOVE_ICO,tr('移动','Move'))+it('linkBtn','link',LINK_ICO,tr('连线','Connect')))+it('shareBtn','share',SHARE_ICO,dockOn('exportBtn')?tr('分享','Share'):tr('分享备份','Share'));
-  return x?`<hr><div class="tm-tiles">${x}</div>`:'';}
+function dockMenuItems(){
+  const L=[['pick','pick',PICK_ICO,tr('添加','Add'),tr('点地图添加地点','Add a place on the map')],['moveBtn','move',MOVE_ICO,tr('移动','Move'),tr('移动地图标记','Move map markers')],['linkBtn','link',LINK_ICO,tr('连线','Connect'),tr('连线','Connect places')]].filter(()=>!readOnly);
+  L.push(['shareBtn','share',SHARE_ICO,tr('分享','Share'),dockOn('exportBtn')?tr('分享…','Share…'):tr('分享与备份…','Share and back up…')]);
+  const H=L.filter(x=>!dockOn(x[0]));if(!H.length)return '';
+  /* two or more: a row of tiles; just one: an ordinary item */
+  return H.length>1?`<hr><div class="tm-tiles">${H.map(x=>`<button type="button" role="menuitem" class="tm-tile" data-m="${x[1]}">${x[2]}<span>${x[3]}</span></button>`).join('')}</div>`
+    :`<hr><button type="button" role="menuitem" class="mi" data-m="${H[0][1]}">${H[0][2]}${H[0][4]}</button>`;}
 /* the trip title menu: this trip on top (title, dates), its settings, map tools left out of the dock, then new/import; no list of other trips (Home has them) */
 function tripMenu(e){
   e.stopPropagation();
   const y=tripYear(T),demo=curId==='demo',val=v=>`<span class="tm-v">${esc(v)}</span>`;
-  const meta=[y?yearLabel(y,T):'',T.dateRange||autoRange(T.days),tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?'':'s'}`)].filter(Boolean).join(' · ');
-  openMenu(e.currentTarget,`<div class="tm-head"><b>${esc(T.title||tr('未命名行程','Untitled trip'))}</b><span>${esc(meta)}</span></div><hr>`+
+  const nd=tr(`${T.days.length} 天`,`${T.days.length} day${T.days.length===1?'':'s'}`);
+  /* the head is the trip itself: title and dates edit right here, the year is a pill beside them */
+  const head=readOnly?`<div class="tm-head"><b>${esc(T.title||tr('未命名行程','Untitled trip'))}</b><span>${esc([y?yearLabel(y,T):'',T.dateRange||autoRange(T.days),nd].filter(Boolean).join(' · '))}</span></div>`
+    :`<div class="tm-head tm-ed"><input class="tm-title" data-tm="title" value="${esc(T.title)}" placeholder="${tr('行程标题','Trip title')}" aria-label="${tr('行程标题','Trip title')}" autocomplete="off" enterkeyhint="done">
+      <div class="tm-row"><button type="button" class="tm-yr${y?'':' add'}" data-m="yr" aria-label="${y?tr(`年份 ${yearLabel(y,T)}`,`Year ${yearLabel(y,T)}`):tr('填写年份','Set the year')}">${y?yearLabel(y,T):tr('＋年份','+ Year')}</button><input class="tm-range" data-tm="dateRange" value="${esc(T.dateRange)}" placeholder="${esc(autoRange(T.days)||tr('日期，如 11.19–11.22','Dates, e.g. 11.19–11.22'))}" aria-label="${tr('日期范围','Dates')}" autocomplete="off" enterkeyhint="done"><span>${esc(nd)}</span></div></div>`;
+  openMenu(e.currentTarget,head+'<hr>'+
     (demo?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:'')+
-    `<button type="button" role="menuitem" data-m="rename">${tr('标题和日期','Title and dates')}</button>`+
-    `<button type="button" role="menuitem" data-m="year">${tr('年份','Year')}${val(y?yearLabel(y,T):tr('未填','None'))}</button>`+
     `<button type="button" role="menuitem" data-m="cur">${tr('币种','Currency')}${val(T.cur||defCur())}</button>`+
     (demo?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`)+
     dockMenuItems()+
     `<hr><button type="button" role="menuitem" data-m="blank">${tr('新建空白行程','New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入行程…','Import a trip…')}</button>`,
-    m=>{if(m==='pick'){setPick(true);return;}if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='share'){const a=$('#tripMenu');setTimeout(()=>shareMenu(a),0);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}},true,'tmenu');
+    m=>{if(m==='pick'){setPick(true);return;}if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='share'){const a=$('#tripMenu');setTimeout(()=>shareMenu(a),0);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'||m==='yr'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}},true,'tmenu');
+  const M=menuEl;if(!M||readOnly)return;
+  M.addEventListener('change',ev=>{const k=ev.target.dataset.tm;if(!k)return;const v=ev.target.value.trim();
+    if(k==='title'&&!v){ev.target.value=T.title;return;}if((T[k]||'')===v)return;
+    commit(()=>{T[k]=v;},k==='title'?tr('已改标题','Title changed'):tr('已改日期','Dates changed'));});
+  M.addEventListener('keydown',ev=>{if(ev.target.dataset.tm==null)return;ev.stopPropagation();if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ev.target.blur();}});
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -5351,8 +5373,9 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
     else{tucked=!tucked;try{localStorage.setItem('itinmap.dock',tucked?'in':'out');}catch(e){}}sync();});
   new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   document.addEventListener('langchange',sync);sync();}mob.addEventListener('change',placeAttr);
-/* which buttons the dock shows: one setting for phones and wide screens (Settings → Toolbar); tools left out move to the trip menu, backup into the share menu */
-const DOCK_KEY='itinmap.dockBtns',DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','shareBtn','exportBtn'],DOCK_DEF=['undo','redo','shareBtn','exportBtn'];
+/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show all seven, phones leave out Move; tools left out move to the trip menu, backup into the share menu */
+const DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','shareBtn','exportBtn'];
+let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=mob.matches?DOCK_ALL.filter(k=>k!=='moveBtn'):DOCK_ALL.slice();}dockMode();
 const DOCK_LBL={undo:['撤销','Undo'],redo:['重做','Redo'],pick:['添加','Add'],moveBtn:['移动','Move'],linkBtn:['连线','Connect'],shareBtn:['分享','Share'],exportBtn:['备份','Backup']};
 function dockBtns(){try{const v=JSON.parse(localStorage.getItem(DOCK_KEY));if(Array.isArray(v))return DOCK_ALL.filter(k=>v.includes(k));}catch(_){}return DOCK_DEF;}
 function dockOn(k){return dockBtns().includes(k);}
@@ -5363,7 +5386,7 @@ function applyDock(){const on=dockBtns(),tb=$('#tbar');
   const vis=groups.map(g=>g.some(b=>!b.hidden));
   seps.forEach((n,j)=>{n.hidden=!(vis[j+1]&&vis.slice(0,j+1).some(Boolean));});
   tb.classList.toggle('none',!on.length);}
-applyDock();
+applyDock();mob.addEventListener('change',()=>{dockMode();applyDock();renderSettings();});
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
@@ -6170,7 +6193,7 @@ function settingsHTML(){
   ${setSeg('follow',followOn()?'on':'off',[['on',tr('开','On')],['off',tr('关','Off')]])}
   </div>
   <div class="set-card">
-  <div class="set-l">${SET_ICON.dock}<span>${tr('底栏按钮','Toolbar buttons')}</span>${dockBtns().join()!==DOCK_DEF.join()?`<button type="button" class="set-clear" data-dock-reset>${tr('恢复默认','Reset')}</button>`:''}</div>
+  <div class="set-l">${SET_ICON.dock}<span>${mob.matches?tr('底栏按钮（手机）','Toolbar buttons (phone)'):tr('底栏按钮（电脑）','Toolbar buttons (desktop)')}</span>${dockBtns().join()!==DOCK_DEF.join()?`<button type="button" class="set-clear" data-dock-reset>${tr('恢复默认','Reset')}</button>`:''}</div>
   <div class="set-dock" role="group" aria-label="${tr('底栏显示的按钮','Buttons shown in the toolbar')}">${DOCK_ALL.map(k=>{const b=$('#'+k),i=b&&b.querySelector('.ico');return `<button type="button" data-dock="${k}" aria-pressed="${dockOn(k)}">${i?i.outerHTML:''}<span>${esc(tr(...DOCK_LBL[k]))}</span></button>`;}).join('')}</div>
   </div>
   <div class="set-card">
