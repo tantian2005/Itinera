@@ -549,8 +549,10 @@ async function run(W){
     W.setHomeTab('settings');const el=doc.querySelector('#paneSettings');ok(!el.hidden&&el.querySelector('.set-seg'),'设置页打开');
     el.querySelector('[data-sk=theme][data-sv=dark]').click();eq(W.localStorage.getItem('itinmap.theme'),'dark','外观改成深色并记住');eq(doc.documentElement.getAttribute('data-theme'),'dark','页面跟着变');
     el.querySelector('[data-sk=theme][data-sv=auto]').click();
-    W.localStorage.removeItem('itinmap.curFav');el.querySelector('[data-fav=PLN]').click();el.querySelector('[data-fav=USD]').click();
-    eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');
+    W.localStorage.removeItem('itinmap.curFav');W.renderSettings();ok(!el.querySelector('.set-curs [data-fav]')&&el.querySelector('[data-fav-add]'),'没选常用货币：只有添加按钮');
+    const addCur=c=>{el.querySelector('[data-fav-add]').click();const m=doc.querySelector('.menu');ok(m&&/美元|US Dollar/.test(m.textContent)&&!m.querySelector('[data-m='+(c==='USD'?'PLN':'none')+']'),'添加菜单带货币名，已选的不再列出');m.querySelector(`[data-m=${c}]`).click();};
+    addCur('PLN');addCur('USD');ok(/PLN\s*波兰兹罗提|PLN\s*Polish/.test(el.querySelector('[data-fav=PLN]').textContent),'已选的货币写出名字',el.querySelector('[data-fav=PLN]').textContent);
+    eq(W.curFav(),['PLN','USD'],'按点的顺序记住常用货币');eq(W.curOrder('EUR').slice(0,3),['EUR','PLN','USD'],'当地币种在前，常用货币随后');el.querySelector('[data-fav=PLN]').click();eq(W.curFav(),['USD'],'点一下移除');W.localStorage.removeItem('itinmap.curFav');W.renderSettings();
     ok(!el.innerHTML.includes('slack'),'设置里只有这台设备的选项');
     {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);W.tripCurMenu(doc.body);const m=doc.querySelector('.menu');ok(m&&m.querySelector('[data-m=EUR]'),'行程币种在标题菜单里选');W.closeMenu();I.T=keep;}
     {const K=W.matchMedia('(max-width:820px)').matches?'itinmap.dockBtnsM':'itinmap.dockBtns',phone=K.endsWith('M'),keepD=W.localStorage.getItem(K);W.localStorage.removeItem(K);W.applyDock();W.renderSettings();

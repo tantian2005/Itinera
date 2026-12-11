@@ -1506,16 +1506,23 @@ body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #pane
 :root[data-theme="dark"] .set-seg button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 16%,var(--panel))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .set-seg button[aria-checked="true"]{background:color-mix(in srgb,var(--ink) 16%,var(--panel))}}
 .set-to select{font:600 14px/1.2 var(--font-ui);color:var(--ink);border:0;border-radius:var(--r-s);padding:6px 8px;background:color-mix(in srgb,var(--ink) 6%,transparent);cursor:pointer}
-.set-curs{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
-.set-curs button{position:relative;border:0;border-radius:var(--r-m);padding:8px 0;font:600 13.5px/1 var(--font-ui);letter-spacing:.02em;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer;font-variant-numeric:tabular-nums;transition:background-color var(--dur-1),color var(--dur-1)}
-.set-curs button:hover{color:var(--ink)}
+.set-curs{display:flex;flex-wrap:wrap;gap:6px}
+.set-curs button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:var(--r-pill);padding:7px 10px 7px 12px;font:500 13px/1.2 var(--font-ui);color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);cursor:pointer;transition:background-color var(--dur-1),color var(--dur-1)}
+.set-curs button b{font-weight:650;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.set-curs button span{color:var(--muted)}
+.set-curs button .ico{width:14px;height:14px;opacity:.55}
+.set-curs button:hover .ico{opacity:1}
+.set-curs .set-add{color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);padding:7px 10px}
+.set-curs .set-add:hover{color:var(--ink)}
+.set-curs .set-add .ico{width:16px;height:16px;opacity:1}
+.menu .cur-mi{display:flex;align-items:baseline;gap:8px}
+.menu .cur-mi b{min-width:2.6em;font-weight:650;font-variant-numeric:tabular-nums}
+.menu .cur-mi span{color:var(--muted)}
 .set-dock{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:6px}
 .set-dock button{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;border-radius:var(--r-m);padding:10px 4px 8px;font:500 12.5px/1.1 var(--font-ui);color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);cursor:pointer;transition:background-color var(--dur-1,.15s),color var(--dur-1,.15s)}
 .set-dock button .ico{width:20px;height:20px}
 .set-dock button:hover{color:var(--ink)}
 .set-dock button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
-.set-curs button[aria-pressed="true"]{color:var(--accent);background:color-mix(in srgb,var(--accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 35%,transparent)}
-.set-curs button i{position:absolute;top:-5px;right:-4px;min-width:16px;height:16px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);font:700 10px/16px var(--font-ui);font-style:normal;text-align:center}
 /* ---------- touch screens: grow only the controls that were too small to hit (aim for 44px) ---------- */
 @media (pointer:coarse){
   /* check results: the text with the hide button beside it, fixes on a short row underneath */
@@ -3274,6 +3281,8 @@ function openNow(p,now=new Date()){
   const next=h.find(([o])=>o>m);return {open:false,text:next?tr(`还没开门 · ${fmt(next[0])} 开`,`Opens at ${fmt(next[0])}`):tr('今天已关门','Closed for today')};
 }
 /* ---------- money: a cost and currency on any stop, summed per day and for the trip ---------- */
+/* a currency's name in the UI language (欧元, Euro); the code itself where the browser has none */
+function curName(c){try{const n=new Intl.DisplayNames([lang==='zh'?'zh-CN':'en'],{type:'currency'}).of(c);return n&&n!==c?n:'';}catch(_){return '';}}
 const CURS=['CNY','EUR','USD','GBP','JPY','CHF','HKD','TWD','KRW','THB','SGD','AUD','TRY','PLN','CZK','HUF','RON','SEK','NOK','DKK','ISK','CAD','MXN','NZD','VND','MYR','IDR','PHP','INR','AED','EGP','MAD','ZAR','BRL'];
 /* a trip with no currency yet takes the local one of most of its places (coarse boxes, first match wins; null where the currency is not in CURS) */
 const CUR_BOX=[['HKD',22.15,22.57,113.83,114.45],['TWD',21.8,25.4,119.9,122.1],['KRW',33,38.7,124.5,129.6],['JPY',24,46,123,146],['SGD',1.15,1.48,103.6,104.1],['THB',5.6,20.5,97.3,105.7],
@@ -6425,7 +6434,7 @@ function settingsHTML(){
   ${setSeg('lang',lang,[['zh','中文'],['en','English']])}
   <div class="set-l">${SET_ICON.map}<span>${tr('底图','Base map')}</span></div>
   ${setSeg('base',baseMode,[['clear',tr('清晰','Clear')],['detail',tr('街道','Streets')],['sat',tr('卫星','Satellite')]])}
-  <div class="set-l">${SET_ICON.follow}<span>${tr('滑动列表时地图跟着走','Map follows the list')}</span></div>
+  <div class="set-l">${SET_ICON.follow}<span>${tr('滑动列表时地图跟随','Map follows the list')}</span></div>
   ${setSeg('follow',followOn()?'on':'off',[['on',tr('开','On')],['off',tr('关','Off')]])}
   <div class="set-l">${ICON_GO}<span>${tr('导航出发时间','Directions leave at')}</span></div>
   ${setSeg('nav',navNow()?'now':'plan',[['plan',tr('按行程','Planned time')],['now',tr('现在','Now')]])}
@@ -6436,8 +6445,8 @@ function settingsHTML(){
   </div>
   <div class="set-card">
   <div class="set-l">${SET_ICON.cur}<span>${tr('合计换算成','Show totals in')}</span><span class="v-cost cur-to set-to"><select data-set-to aria-label="${tr('合计换算成','Show totals in')}">${curOrder(to).map(c=>`<option ${c===to?'selected':''}>${c}</option>`).join('')}</select></span></div>
-  <div class="set-l">${SET_ICON.star}<span>${tr('常用货币','Favourite currencies')}</span>${fav.length?`<button type="button" class="set-clear" data-fav-clear>${tr('清空','Clear')}</button>`:''}</div>
-  <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${[...fav,...CURS.filter(c=>!fav.includes(c))].map(c=>{const k=fav.indexOf(c);return `<button type="button" data-fav="${c}" aria-pressed="${k>=0}">${c}${k>=0?`<i>${k+1}</i>`:''}</button>`;}).join('')}</div>
+  <div class="set-l">${SET_ICON.star}<span>${tr('常用货币','Favourite currencies')}</span>${fav.length>1?`<button type="button" class="set-clear" data-fav-clear>${tr('清空','Clear')}</button>`:''}</div>
+  <div class="set-curs" role="group" aria-label="${tr('常用货币，排在币种列表前面','Favourite currencies, listed first')}">${fav.map(c=>`<button type="button" data-fav="${c}" aria-pressed="true" title="${esc(tr('移除','Remove'))}"><b>${c}</b><span>${esc(curName(c))}</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>`).join('')}<button type="button" class="set-add" data-fav-add aria-label="${tr('添加常用货币','Add a favourite currency')}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>${fav.length?'':`<span>${tr('添加','Add')}</span>`}</button></div>
   </div>
 `;
 }
@@ -6456,6 +6465,9 @@ $('#paneSettings').addEventListener('click',e=>{
   if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}renderSettings();return;}
   if(b.dataset.dock){const k=b.dataset.dock,o=dockBtns();lsSet(DOCK_KEY,JSON.stringify(DOCK_ALL.filter(x=>x===k?!o.includes(k):o.includes(x))));applyDock();renderSettings();return;}
   if(b.hasAttribute('data-dock-reset')){try{localStorage.removeItem(DOCK_KEY);}catch(_){}applyDock();renderSettings();return;}
+  if(b.hasAttribute('data-fav-add')){e.stopPropagation();const f=curFav();
+    openMenu(b,`<div class="mh">${tr('添加常用货币','Add a favourite currency')}</div>`+CURS.filter(c=>!f.includes(c)).map(c=>`<button type="button" role="menuitem" class="cur-mi" data-m="${c}"><b>${c}</b><span>${esc(curName(c))}</span></button>`).join(''),
+      m=>{const g=curFav();if(!CURS.includes(m)||g.includes(m))return;try{localStorage.setItem('itinmap.curFav',JSON.stringify([...g,m]));}catch(_){}renderSettings();});return;}
   if(b.hasAttribute('data-fav-clear')){try{localStorage.removeItem('itinmap.curFav');}catch(_){}renderSettings();return;}
 });
 $('#paneSettings').addEventListener('change',e=>{if(!e.target.matches('[data-set-to]'))return;try{localStorage.setItem(FX_TO,e.target.value);}catch(_){}renderSettings();});
