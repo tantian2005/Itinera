@@ -250,10 +250,6 @@ async function run(W){
     {const {S}=day([{place:'h',time:'',leg:'',mode:''},{place:'bz',time:'',leg:''},{place:'top',time:'',leg:''},{place:'h',time:'',leg:''}]);
       W.derive();W.computeIssues();eq(I.issues.filter(x=>/^tight/.test(x.k||'')).map(x=>x.msg),[],'排出来的时间不会被检查说路上不够');const c=JSON.stringify(I.T.days[0]);W.autoTimes(I.T.days[0],15);eq(JSON.stringify(I.T.days[0]),c,'没写交通方式的路：排完不改判成步行');}
     {const {n}=day([{place:'h',time:'',leg:''}]);eq(n,0,'只有一站的一天不排');}
-    {day([{place:'h',time:'',leg:'',mode:'walk'},{place:'aya',time:'',leg:'',mode:'walk'},{place:'h',time:'',leg:''}]);const d=I.T.days[0];d.stops.forEach(s=>{s.time='';s.end='';delete s.ta;delete s.ea;});
-      const K=W.eval('DOCK_KEY'),was=W.localStorage.getItem(K);W.localStorage.setItem(K,JSON.stringify([...W.dockBtns(),'autoBtn']));W.applyDock();const ab=doc.getElementById('autoBtn');ok(!ab.hidden,'在设置里打开后底栏出现排时间按钮');
-      ab.click();const m=doc.querySelector('.menu');ok(m&&/全部日子|All days|每段交通预留|Buffer/.test(m.textContent),'点开是余量选项',m&&m.textContent);const b15=m&&m.querySelector('[data-m="15"]');if(b15)b15.click();
-      ok(d.stops[1].time&&d.stops[1].ta,'选了余量就排好时间',JSON.stringify(d.stops));if(was==null)W.localStorage.removeItem(K);else W.localStorage.setItem(K,was);W.applyDock();ok(ab.hidden,'恢复默认后又隐藏');}
     I.T=keep;}
 
   group('对调两天');
@@ -536,7 +532,7 @@ async function run(W){
       const $d=id=>doc.getElementById(id),seps=()=>[...doc.querySelectorAll('#tbar .tsep')].map(n=>!n.hidden),ALL=['undo','redo','pick','moveBtn','linkBtn','shareBtn','exportBtn'];
       eq(W.dockBtns(),phone?ALL.filter(k=>k!=='moveBtn'):ALL,phone?'手机底栏默认 6 个（不含移动）':'电脑底栏默认 7 个全有');
       ok(ALL.every(k=>$d(k).hidden===(phone&&k==='moveBtn')),'默认显示的按钮对得上');eq(seps(),[true,true],'默认两条分隔线');
-      eq(el.querySelectorAll('[data-dock]').length,8,'设置里列出全部 8 个按钮（含排时间）');ok($d('autoBtn').hidden&&el.querySelector('[data-dock=autoBtn][aria-pressed=false]'),'排时间按钮默认不显示');ok(!el.querySelector('[data-dock-reset]'),'默认时不显示恢复默认');
+      eq(el.querySelectorAll('[data-dock]').length,7,'设置里列出全部 7 个按钮（底栏只放和地图交互的工具）');ok(!el.querySelector('[data-dock-reset]'),'默认时不显示恢复默认');
       W.localStorage.setItem(K,JSON.stringify(['undo','redo','shareBtn','exportBtn']));W.applyDock();W.renderSettings();
       eq(seps(),[false,true],'空的一组两边不留分隔线');eq(el.querySelectorAll('[data-dock][aria-pressed=true]').length,4,'设置里显示选中的 4 个');
       {const keep=I.T;I.T=trip({a:P('A',48.86,2.35)},[{date:'',title:'',stops:[{place:'a',time:'',leg:''}]}]);I.T.title='测试行程';W.tripMenu({stopPropagation(){},currentTarget:doc.body});const m=doc.querySelector('.menu.tmenu');
