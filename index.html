@@ -1027,6 +1027,35 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
 .pick-hint .hx:active{scale:.86}
 .pick-hint .hx:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .pick-hint .hx .ico{width:16px;height:16px;stroke-width:2.3}
+/* map tools: box select, walking rings, search pins */
+#map.selecting,#map.ringing{cursor:crosshair}
+/* one finger draws the box: the browser must not take the drag for scrolling (Leaflet leaves pan-x pan-y once dragging is off) */
+#map.selecting{touch-action:none}
+#map.selecting .leaflet-marker-icon,#map.ringing .leaflet-marker-icon{cursor:pointer}
+.selbox{position:absolute;z-index:900;pointer-events:none;border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:var(--r-xs)}
+.mk.sel{transform:scale(1.2);box-shadow:0 0 0 2px var(--panel),0 0 0 4.5px var(--accent),0 2px 8px rgba(0,0,0,.3)}
+.leaflet-marker-icon.ring-out{opacity:.35}
+#panel .msel{background:color-mix(in srgb,var(--accent) 14%,transparent);border-radius:var(--r-s);box-shadow:inset 3px 0 0 var(--accent)}
+.sel-hint #selN,#ringN{font-weight:600;font-variant-numeric:tabular-nums}
+.ring{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 5;fill:none}
+.ring-main{stroke-width:2;stroke-dasharray:none;fill:var(--accent);fill-opacity:.1}
+.ring-lw{overflow:visible}
+.ring-l{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 7px;border-radius:var(--r-pill);background:var(--panel);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);font:700 11px/1.3 var(--font-ui);font-variant-numeric:tabular-nums}
+.ring-c{position:absolute;width:12px;height:12px;transform:translate(-50%,-50%);border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px var(--panel)}
+.ring-hint{padding-left:5px;gap:8px}
+.rg-seg{display:flex;gap:2px;padding:2px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.rg-seg .rg{all:unset;box-sizing:border-box;min-width:32px;height:28px;padding:0 8px;border-radius:var(--r-pill);display:grid;place-items:center;cursor:pointer;font:600 12.5px/1 var(--font-ui);font-variant-numeric:tabular-nums;color:var(--ink);transition:background var(--dur-1)}
+.rg-seg .rg[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.rg-seg .rg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.rg-u{color:var(--muted);margin-left:-4px}
+.rp{width:20px;height:20px;margin:2px;border-radius:var(--r-xs);display:grid;place-items:center;background:var(--panel);color:var(--ink);border:2px solid var(--ink);font:700 11px/1 var(--font-ui);box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform var(--dur-1);cursor:pointer}
+.rp.on,.leaflet-marker-icon:hover .rp,.leaflet-marker-icon:focus-visible .rp{transform:scale(1.3);background:var(--accent);color:var(--accent-ink)}
+.ms-area{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;margin:8px auto 0;width:max-content;height:36px;padding:0 14px;border-radius:var(--r-pill);cursor:pointer;font:600 13px/1 var(--font-ui);color:var(--ink);border:1px solid var(--lg-hair);box-shadow:0 8px 22px -8px var(--lg-tsh)}
+.ms-area[hidden]{display:none}
+.ms-area .ico{width:16px;height:16px;color:var(--accent)}
+.ms-area:active{scale:.95}
+.ms-area:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:600px){.ring-hint{max-width:calc(100% - 24px)}.rg-seg .rg{min-width:30px;padding:0 6px}}
 .pick-hint a{color:var(--accent)}
 @media (max-width:600px){.pick-hint{max-width:calc(100% - 136px);box-sizing:border-box}.link-hint select{min-width:0;flex:0 1 auto}}
 .menu{transform-origin:var(--mo,top center);animation:lgIn .32s var(--lg-spring)}
@@ -1437,7 +1466,7 @@ body.dnd-chips .dnd-lift{opacity:0}
 @media (min-width:601px){.ro-bar{left:calc(var(--sw,400px) + (100% - var(--sw,400px))/2);top:72px}}
 @media (max-width:600px){.ro-bar{top:auto;bottom:calc(env(safe-area-inset-bottom) + 86px)}}
 @media (max-width:600px){body.ro #app .scroll{padding-bottom:calc(150px + env(safe-area-inset-bottom))}}
-body.ro .grip,body.ro [data-day-menu],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
+body.ro .grip,body.ro [data-day-menu],body.ro .adds,body.ro .chip-add,body.ro .day-add,body.ro #pick,body.ro #moveBtn,body.ro #linkBtn,body.ro #boxBtn,body.ro #undo,body.ro #redo,body.ro #delPlace,body.ro #addFact,body.ro #addToBtn,body.ro .v-mbtn,body.ro .tq-add,body.ro .tsep{display:none!important}
 body.ro #panel input,body.ro #panel textarea,body.ro #panel select,body.ro #panel [data-tq],body.ro #tTitle{pointer-events:none}
 /* on the trip: the next stop on today's plan */
 .now-line{scroll-margin-top:104px}
@@ -1867,6 +1896,7 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
     <div class="msearch" id="msearch">
       <div class="ms-box glass"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="msq" type="search" autocomplete="off" spellcheck="false" enterkeyhint="search" data-tph="搜索地点，或粘贴地图链接|Search a place or paste a map link" data-tal="搜索地点|Search places"><button type="button" class="xbtn" id="msx" hidden data-tt="清除|Clear">✕</button></div>
       <div class="ms-res glass" id="msres" hidden></div>
+      <button type="button" class="ms-area glass" id="msArea" hidden><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span data-t="搜这一片|Search this area"></span></button>
     </div>
     <div class="ctl">
       <div class="cg glass zoomg"><button type="button" id="zin" data-tt="放大|Zoom in">+</button><button type="button" id="zout" data-tt="缩小|Zoom out">−</button></div>
@@ -1886,6 +1916,8 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
     </div>
     <div class="pick-hint link-hint" id="linkHint" hidden><select id="linkDay" data-tal="连到哪一天|Day to add to"></select><span data-t="依次点击地点|Click places in order"></span><button type="button" id="linkDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
     <div class="pick-hint" id="pickHint" hidden><span data-t="点击地图上的位置|Click a spot on the map"></span><button type="button" id="pickCancel" class="hx" data-tt="取消|Cancel"><svg class="ico" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+    <div class="pick-hint sel-hint" id="selHint" hidden><span id="selN"></span><button type="button" id="selMv" class="hx" data-tt="移到另一天|Move to another day" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15h6M13 12.8l2.2 2.2-2.2 2.2"/></svg></button><button type="button" id="selBk" class="hx" data-tt="放回备选|Move to backups"><svg class="ico" viewBox="0 0 24 24"><path d="M7 4h10v16l-5-3.6L7 20z"/></svg></button><button type="button" id="selRm" class="hx" data-tt="从行程移除|Remove from the trip"><svg class="ico" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button><button type="button" id="selDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
+    <div class="pick-hint ring-hint" id="ringHint" hidden><span class="rg-seg" role="group" data-tal="步行几分钟|Minutes on foot"><button type="button" class="rg" data-rm="10" aria-pressed="false">10</button><button type="button" class="rg" data-rm="15" aria-pressed="false">15</button><button type="button" class="rg" data-rm="20" aria-pressed="false">20</button><button type="button" class="rg" data-rm="30" aria-pressed="false">30</button></span><span class="rg-u" data-t="分钟|min"></span><span id="ringN" aria-live="polite"></span><button type="button" id="ringDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
     <div class="legend glass" id="legend">
       <button type="button" class="xbtn lx" id="lgx" data-tt="关闭图例|Close legend">✕</button>
       <span><i class="lg s"></i><span data-t="景点和餐厅，按当天顺序编号|Sights and food, numbered in order each day"></span></span>
@@ -1898,7 +1930,7 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
       <span class="lg-attr" id="lgAttr"></span>
     </div>
     <div class="drag-hint" id="dragHint" hidden><span data-t="拖动标记调整位置|Drag a marker to move it"></span><button type="button" id="dragDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
-    <div class="tbar glass" id="tbar" role="toolbar"><button type="button" id="undo" data-tt="撤销（Ctrl+Z），按住看历史|Undo (Ctrl+Z), hold for history" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="l" data-t="撤销|Undo"></span><span class="s" data-t="撤销|Undo"></span></button><button type="button" id="redo" data-tt="重做（Ctrl+Shift+Z）|Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="l" data-t="重做|Redo"></span><span class="s" data-t="重做|Redo"></span></button><span class="tsep"></span><button type="button" id="pick" data-tt="点击地图添加地点|Click the map to add a place" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span class="l" data-t="添加|Add"></span><span class="s" data-t="添加|Add"></span></button><button type="button" id="moveBtn" data-tt="拖动地图上的地点调整位置|Drag places on the map" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="l" data-t="移动|Move"></span><span class="s" data-t="移动|Move"></span></button><button type="button" id="linkBtn" data-tt="选一天，依次点地点连成路线|Pick a day, then click places in order" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg><span class="l" data-t="连线|Connect"></span><span class="s" data-t="连线|Connect"></span></button><span class="tsep"></span><button type="button" id="shareBtn" data-tt="分享图片、导出到日历、打印|Image, calendar or print" ><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span class="l" data-t="分享|Share"></span><span class="s" data-t="分享|Share"></span></button><button type="button" id="exportBtn" data-tt="备份 JSON|Back up as JSON" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l" data-t="备份|Backup"></span><span class="s" data-t="备份|Backup"></span></button></div>
+    <div class="tbar glass" id="tbar" role="toolbar"><button type="button" id="undo" data-tt="撤销（Ctrl+Z），按住看历史|Undo (Ctrl+Z), hold for history" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="l" data-t="撤销|Undo"></span><span class="s" data-t="撤销|Undo"></span></button><button type="button" id="redo" data-tt="重做（Ctrl+Shift+Z）|Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="l" data-t="重做|Redo"></span><span class="s" data-t="重做|Redo"></span></button><span class="tsep"></span><button type="button" id="pick" data-tt="点击地图添加地点|Click the map to add a place" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span class="l" data-t="添加|Add"></span><span class="s" data-t="添加|Add"></span></button><button type="button" id="moveBtn" data-tt="拖动地图上的地点调整位置|Drag places on the map" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="l" data-t="移动|Move"></span><span class="s" data-t="移动|Move"></span></button><button type="button" id="linkBtn" data-tt="选一天，依次点地点连成路线|Pick a day, then click places in order" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg><span class="l" data-t="连线|Connect"></span><span class="s" data-t="连线|Connect"></span></button><button type="button" id="boxBtn" data-tt="框选多站，一起移到别的天（电脑上也可以按住 Shift 拖）|Select several places with a box (or Shift + drag)" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" stroke-dasharray="2.6 2.4"/><path d="M12.5 12.5l8 3.2-3.4 1.4-1.4 3.4z"/></svg><span class="l" data-t="框选|Select"></span><span class="s" data-t="框选|Select"></span></button><button type="button" id="ringBtn" data-tt="步行范围|Walking range" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="7.6" r="1.5"/><path d="M12 10.2v4.2l-2 3.2M12 14.4l2 3.2M9.6 12.2h4.8"/></svg><span class="l" data-t="范围|Range"></span><span class="s" data-t="范围|Range"></span></button><span class="tsep"></span><button type="button" id="shareBtn" data-tt="分享图片、导出到日历、打印|Image, calendar or print" ><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span class="l" data-t="分享|Share"></span><span class="s" data-t="分享|Share"></span></button><button type="button" id="exportBtn" data-tt="备份 JSON|Back up as JSON" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l" data-t="备份|Backup"></span><span class="s" data-t="备份|Backup"></span></button></div>
     <button type="button" class="dockx glass" id="dockX" hidden><svg class="ico" viewBox="0 0 24 24"><path class="i-x" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/><path class="i-in" d="M9.5 6l6 6-6 6"/><path class="i-out" d="M14.5 6l-6 6 6 6"/></svg></button>
   </div>
 </div>
@@ -2942,7 +2974,7 @@ function copyTrip(){const t=JSON.parse(JSON.stringify(T));t.title=tr(`${T.title}
 function keepDemo(){const id=uid();store.trips.push({id,updated:Date.now(),trip:JSON.parse(JSON.stringify(T))});saveStore();return id;}
 /* a blank trip left exactly as it was created: nothing to keep, so leaving drops it instead of cluttering My trips */
 function untouchedBlank(t){return !!t&&!Object.keys(t.places||{}).length&&(t.days||[]).length===1&&!t.days[0].stops.length&&!t.days[0].title&&!t.days[0].notes&&!t.days[0].date&&!t.dateRange&&['新行程','New trip'].includes(t.title)&&!(t.backups||[]).length;}
-function leaveTrip(){clearPreview();setPick(false);setMove(false);if(linkMode)setLink(false);
+function leaveTrip(){clearPreview();setPick(false);setMove(false);if(linkMode)setLink(false);offTools();pinsSet([]);
   if(curId!=='demo'&&untouchedBlank(T)){const i=store.trips.findIndex(x=>x.id===curId);if(i>=0){store.trips.splice(i,1);saveStore();}}
   showHome();window.scrollTo(0,0);}
 $('#homeBtn').onclick=e=>{
@@ -3035,6 +3067,8 @@ addEventListener('keydown',e=>{
   if(tag==='input'||tag==='textarea'||tag==='select')return;
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?redo():undo();}
   else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();redo();}
+  else if(e.key==='Escape'&&selMode)setBox(false);
+  else if(e.key==='Escape'&&ringMode)setRing(false);
   else if(e.key==='Escape'&&linkMode)setLink(false);
   else if(e.key==='Escape'&&moveMode)setMove(false);
   else if(e.key==='Escape'&&pv)clearPreview();
@@ -4469,12 +4503,16 @@ function initMap(){
   L.control.scale({imperial:false,position:'bottomright'}).addTo(map);
   routeLayer=L.layerGroup().addTo(map);markerLayer=L.layerGroup().addTo(map);
   map.on('click',e=>{
+    if(ringMode){ringAt(e.latlng);return;}
+    if(selMode)return;
     if(pickMode){setPick(false);previewAt([e.latlng.lat,e.latlng.lng]);return;}
     closeLayers();if(!pv)hideRes();
     if(mob.matches&&sheet!=='peek')setSheet('peek');
   });
   map.on('contextmenu',e=>{setPick(false);previewAt([e.latlng.lat,e.latlng.lng]);});
   map.on('zoomend',()=>{if(labelsOn()!==lastLabels)renderMap();});
+  map.on('moveend',()=>{if(typeof areaSync==='function')areaSync();});
+  map.boxZoom.disable();
   $('#zin').onclick=()=>map.zoomIn();
   $('#zout').onclick=()=>map.zoomOut();
   $('#zfit').onclick=()=>setDay(null);
@@ -4565,6 +4603,8 @@ function locateInList(id){
   locId=id;hlMarker(id);return true;
 }
 function activateMarker(id,ll){
+  if(selMode){selTap(id);return;}
+  if(ringMode){const p=T.places[id];ringAt([p.lat,p.lng],id);return;}
   if(linkMode){linkAdd(id);return;}
   if(pickMode){setPick(false);previewAt(ll);return;}
   if(!selected&&locId!==id&&locateInList(id))return;
@@ -4613,7 +4653,7 @@ function renderMap(){
     const m=L.marker([p.lat,p.lng],{icon:L.divIcon({className:'mkw',html:markerHTML(id),iconSize:[28,28],iconAnchor:[14,14]}),
       keyboard:true,alt:p.name,riseOnHover:true,zIndexOffset:rank(id)*100,draggable:moveMode&&!dim});
     m._z0=rank(id)*100;
-    m.on('click',e=>{L.DomEvent.stopPropagation(e);activateMarker(id,[e.latlng.lat,e.latlng.lng]);});
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);if(e.originalEvent&&e.originalEvent.shiftKey&&!readOnly){selTap(id);return;}activateMarker(id,[e.latlng.lat,e.latlng.lng]);});
     if(lastLabels&&!dim)m.bindTooltip(esc(p.name),{permanent:true,direction:'right',offset:[13,0],className:'lbl',interactive:false});
     else if(!mob.matches)m.bindTooltip(esc(p.name),{direction:'top',offset:[0,-14]});
     m.on('mouseover',()=>panel.querySelectorAll('.place,.bk').forEach(x=>x.classList.toggle('hl',x.dataset.id===id)));
@@ -4628,7 +4668,7 @@ function renderMap(){
       el.addEventListener('blur',()=>{hlMarker(null);syncListTo(null);});}
   });
   if(refocus&&markers[refocus]){const el=markers[refocus].getElement();if(el)el.focus({preventScroll:true});}
-  syncHint();
+  syncHint();if(ringMode)ringDraw();else toolMarks();
 }
 /* highlight a marker while its row in the list is hovered */
 let hlId=null;
@@ -4957,14 +4997,14 @@ async function runSearch(near){
   const q=g&&g.name?g.name:v,seq=++ms.seq,own=g?[]:ownMatches(q),ownH=ownHTML(own),box=ms.near;
   const list=(items,c)=>items.map((it,i)=>itemHTML(it,`data-i="${i}"`,c)).join('');
   /* offline: the trip's own places, and this search's last results with their time */
-  if(isOff()){const lr=lastResGet(q);ms.items=lr?lr.items:[];ms.active=-1;if(pv)return;ms.res.hidden=false;
+  if(isOff()){const lr=lastResGet(q);ms.items=lr?lr.items:[];pinsSet(ms.items);ms.active=-1;if(pv)return;ms.res.hidden=false;
     ms.res.innerHTML=ownH+offNote(lr&&lr.at)+(lr?list(lr.items,lr.c):'')+resFoot(q);return;}
   if(!pv){ms.res.hidden=false;ms.items=[];ms.res.innerHTML=ownH+skel(3,'ms-sk')+resFoot(q);}
   try{
     const live=()=>seq===ms.seq&&!pv;
     const show=({items,c},done)=>{
       if(!live())return;
-      ms.items=items;ms.active=-1;ms.res.hidden=false;
+      ms.items=items;pinsSet(items);ms.active=-1;ms.res.hidden=false;
       const draw=()=>{ms.res.innerHTML=ownH+(items.length?list(items,c)+(done?'':skel(1,'ms-sk more'))
         :!done?skel(3,'ms-sk'):own.length?'':`<div class="ms-msg">${inMainland(c.lat,c.lng)?tr('没有找到。国内的店名和小区可以在高德地图搜，再把链接粘贴到这里。','Nothing found. For places in mainland China, search in Amap and paste the link here.'):tr('没有找到','Nothing found')}</div>`)+resFoot(q);};
       /* names in the page language fill in when they arrive (cached ones are applied before the first draw) */
@@ -4997,7 +5037,7 @@ function previewAt(ll,name,addr,kind,fromText){
   pvMarker=L.marker([pv.lat,pv.lng],{icon:L.divIcon({className:'mkw',html:'<div class="mk-new"></div>',iconSize:[28,28],iconAnchor:[14,14]}),draggable:true,keyboard:false,zIndexOffset:90000}).addTo(map);
   pvMarker.on('dragend',()=>{const p=pvMarker.getLatLng().wrap();pv.lat=+p.lat.toFixed(6);pv.lng=+p.lng.toFixed(6);revGeo();renderCard();});
   if(mob.matches&&sheet!=='peek')setSheet('peek');
-  syncHint();
+  syncHint();pinsDraw();areaSync();
   renderCard();
   /* put the new pin in the open part of the map: below the card, above the bottom sheet */
   const z=Math.max(map.getZoom(),15),mr=$('#map').getBoundingClientRect(),cardB=ms.res.getBoundingClientRect().bottom-mr.top;
@@ -5049,7 +5089,7 @@ function renderCard(){
   {const on=ms.res.querySelector('.pvd[aria-pressed="true"]');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});}
   if(keep){const n=$('#pvName');n.focus();n.setSelectionRange(n.value.length,n.value.length);}
 }
-function clearPreview(){pv=null;if(pvMarker){pvMarker.remove();pvMarker=null;}ms.res.hidden=true;syncHint();}
+function clearPreview(){pv=null;if(pvMarker){pvMarker.remove();pvMarker=null;}ms.res.hidden=true;syncHint();pinsDraw();areaSync();}
 function addFromPreview(){
   if(!pv)return;
   {const pm=mealLive();if(pm&&pv.day===String(pm.di)){const name=pv.name.trim()||tr('新地点','New place'),id=slug(name,T.places),x=pv,nm=x.names||{},loc=nm.local&&nm.local!==name?nm.local:x.addr&&x.addr!==name?x.addr:'';
@@ -5071,14 +5111,14 @@ function addFromPreview(){
   openPlace(id,false,curVisit);
 }
 function syncHint(){$('#dragHint').hidden=!moveMode||pickMode||!!pv;}
-function setMove(on){moveMode=on;if(on&&pickMode)setPick(false);if(on&&linkMode)setLink(false);$('#moveBtn').setAttribute('aria-pressed',on);$('#map').classList.toggle('moving',on);if(on&&mob.matches)setSheet('peek');renderMap();syncHint();}
+function setMove(on){if(on)offTools();moveMode=on;if(on&&pickMode)setPick(false);if(on&&linkMode)setLink(false);$('#moveBtn').setAttribute('aria-pressed',on);$('#map').classList.toggle('moving',on);if(on&&mob.matches)setSheet('peek');renderMap();syncHint();}
 $('#moveBtn').onclick=()=>setMove(!moveMode);
 $('#dragDone').onclick=()=>setMove(false);
 let linkMode=false,linkDay=null;
 function setLink(on){
   if(on){
     if(!T.days.length){toast(tr('先添加一天','Add a day first'));return;}
-    if(moveMode)setMove(false);if(pickMode)setPick(false);clearPreview();
+    if(moveMode)setMove(false);if(pickMode)setPick(false);offTools();clearPreview();
     linkDay=typeof activeDay==='number'?activeDay:(todayIdx()??0);
     linkMode=true;if(activeDay!==linkDay)setDay(linkDay);
     if(mob.matches)setSheet('peek');
@@ -5097,6 +5137,7 @@ $('#linkBtn').onclick=()=>setLink(!linkMode);
 $('#linkDone').onclick=()=>setLink(false);
 $('#linkDay').onchange=e=>{linkDay=+e.target.value;setDay(linkDay);};
 function setPick(on){
+  if(on)offTools();
   if(on&&moveMode)setMove(false);
   if(on&&linkMode)setLink(false);
   pickMode=on;$('#map').classList.toggle('picking',on);$('#pick').setAttribute('aria-pressed',on);$('#pickHint').hidden=!on;
@@ -5118,7 +5159,7 @@ ms.q.addEventListener('keydown',e=>{
   else if(e.key==='Enter'){e.preventDefault();clearTimeout(ms.t);if(it.length)it[Math.max(0,ms.active)].click();else runSearch();}
   else if(e.key==='Escape'){if(pv)clearPreview();else{hideRes();ms.q.blur();}}
 });
-ms.x.onclick=()=>{ms.q.value='';ms.x.hidden=true;clearPreview();ms.q.focus();showTips();};
+ms.x.onclick=()=>{ms.q.value='';ms.x.hidden=true;pinsSet([]);clearPreview();ms.q.focus();showTips();};
 ms.res.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.own!=null){const id=b.dataset.own;if(!T.places[id])return;hideRes();ms.q.blur();if(mealToOwn(id))return;openPlace(id,true);return;}
@@ -5605,7 +5646,8 @@ function glassSelect(sel){
 const PICK_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg>',SHARE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg>',MOVE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',LINK_ICO='<svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg>';
 /* tools left out of the dock (setting) stay reachable from the trip menu, as a row of tiles */
 function dockMenuItems(){
-  const L=[['pick','pick',PICK_ICO,tr('添加','Add'),tr('点地图添加地点','Add a place on the map')],['moveBtn','move',MOVE_ICO,tr('移动','Move'),tr('移动地图标记','Move map markers')],['linkBtn','link',LINK_ICO,tr('连线','Connect'),tr('连线','Connect places')]].filter(()=>!readOnly);
+  const L=[['pick','pick',PICK_ICO,tr('添加','Add'),tr('点地图添加地点','Add a place on the map')],['moveBtn','move',MOVE_ICO,tr('移动','Move'),tr('移动地图标记','Move map markers')],['linkBtn','link',LINK_ICO,tr('连线','Connect'),tr('连线','Connect places')],['boxBtn','box','<svg class="ico" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="13" height="13" rx="1.5" stroke-dasharray="2.6 2.4"/><path d="M12.5 12.5l8 3.2-3.4 1.4-1.4 3.4z"/></svg>',tr('框选','Select'),tr('框选多站','Select several places')]].filter(()=>!readOnly);
+  L.push(['ringBtn','ring','<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="2.4 2.6"/><circle cx="12" cy="7.6" r="1.5"/><path d="M12 10.2v4.2l-2 3.2M12 14.4l2 3.2M9.6 12.2h4.8"/></svg>',tr('范围','Range'),tr('步行范围','Walking range')]);
   L.push(['shareBtn','share',SHARE_ICO,tr('分享','Share'),dockOn('exportBtn')?tr('分享…','Share…'):tr('分享与备份…','Share and back up…')]);
   const H=L.filter(x=>!dockOn(x[0]));if(!H.length)return '';
   /* two or more: a row of tiles; just one: an ordinary item */
@@ -5626,7 +5668,7 @@ function tripMenu(e){
     (demo?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`)+
     dockMenuItems()+
     `<hr><button type="button" role="menuitem" data-m="blank">${tr('新建空白行程','New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入行程…','Import a trip…')}</button>`,
-    m=>{if(m==='pick'){setPick(true);return;}if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='share'){const a=$('#tripMenu');setTimeout(()=>shareMenu(a),0);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'||m==='yr'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}},true,'tmenu');
+    m=>{if(m==='pick'){setPick(true);return;}if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='box'){setBox(true);return;}if(m==='ring'){setRing(true);return;}if(m==='share'){const a=$('#tripMenu');setTimeout(()=>shareMenu(a),0);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'||m==='yr'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}},true,'tmenu');
   const M=menuEl;if(!M||readOnly)return;
   M.addEventListener('change',ev=>{const k=ev.target.dataset.tm;if(!k)return;const v=ev.target.value.trim();
     if(k==='title'&&!v){ev.target.value=T.title;return;}if((T[k]||'')===v)return;
@@ -5713,19 +5755,19 @@ function placeToolbar(){const tb=$('#tbar'),to=mob.matches?$('#app'):$('#mapwrap
 placeToolbar();mob.addEventListener('change',placeToolbar);
 /* phones: the button beside the dock leaves the current tool (✕); with no tool on, it tucks the dock away to the side and brings it back */
 {const x=$('#dockX'),tb=$('#tbar');let tucked=localStorage.getItem('itinmap.dock')==='in';
-  const anyMode=()=>pickMode||moveMode||linkMode;
+  const anyMode=()=>pickMode||moveMode||linkMode||selMode||ringMode;
   const sync=()=>{const m=anyMode();if(m)tucked=false;
     x.dataset.state=m?'x':tucked?'out':'in';tb.classList.toggle('tucked',tucked);
     x.setAttribute('aria-label',m?tr('退出','Done'):tucked?tr('展开工具栏','Show toolbar'):tr('收起工具栏','Hide toolbar'));x.title=x.getAttribute('aria-label');};
   x.hidden=false;
-  x.addEventListener('click',()=>{if(anyMode()){if(linkMode)setLink(false);if(moveMode)setMove(false);if(pickMode)setPick(false);}
+  x.addEventListener('click',()=>{if(anyMode()){if(linkMode)setLink(false);if(moveMode)setMove(false);if(pickMode)setPick(false);offTools();}
     else{tucked=!tucked;try{localStorage.setItem('itinmap.dock',tucked?'in':'out');}catch(e){}}sync();});
   new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   document.addEventListener('langchange',sync);sync();}mob.addEventListener('change',placeAttr);
-/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show all seven, phones leave out Move; tools left out move to the trip menu, backup into the share menu */
-const DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','shareBtn','exportBtn'];
-let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=mob.matches?DOCK_ALL.filter(k=>k!=='moveBtn'):DOCK_ALL.slice();}dockMode();
-const DOCK_LBL={undo:['撤销','Undo'],redo:['重做','Redo'],pick:['添加','Add'],moveBtn:['移动','Move'],linkBtn:['连线','Connect'],shareBtn:['分享','Share'],exportBtn:['备份','Backup']};
+/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show all nine, phones leave out Move and Backup; tools left out move to the trip menu, backup into the share menu */
+const DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','boxBtn','ringBtn','shareBtn','exportBtn'];
+let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=mob.matches?DOCK_ALL.filter(k=>k!=='moveBtn'&&k!=='exportBtn'):DOCK_ALL.slice();}dockMode();
+const DOCK_LBL={undo:['撤销','Undo'],redo:['重做','Redo'],pick:['添加','Add'],moveBtn:['移动','Move'],linkBtn:['连线','Connect'],boxBtn:['框选','Select'],ringBtn:['范围','Range'],shareBtn:['分享','Share'],exportBtn:['备份','Backup']};
 function dockBtns(){try{const v=JSON.parse(localStorage.getItem(DOCK_KEY));if(Array.isArray(v))return DOCK_ALL.filter(k=>v.includes(k));}catch(_){}return DOCK_DEF;}
 function dockOn(k){return dockBtns().includes(k);}
 function applyDock(){const on=dockBtns(),tb=$('#tbar');
@@ -5736,6 +5778,129 @@ function applyDock(){const on=dockBtns(),tb=$('#tbar');
   seps.forEach((n,j)=>{n.hidden=!(vis[j+1]&&vis.slice(0,j+1).some(Boolean));});
   tb.classList.toggle('none',!on.length);}
 applyDock();mob.addEventListener('change',()=>{dockMode();applyDock();renderSettings();});
+
+/* ================= map tools: box select, walking rings, search results on the map ================= */
+/* (var, not let: renderMap runs before this block on the first draw) */
+var selMode=false,msel=new Set(),ringMode=false,ringC=null,ringId=null,ringLayer=null,pinLayer=null,pinItems=[],pinAt=null,boxJust=0;
+const WALK_KMH=4.6,WALK_DETOUR=1.3,RING_STEPS=[5,10,15,20,30],RING_OPTS=[10,15,20,30];
+/* how far a walk of m minutes reaches in a straight line (the same pace and detour as the time planner) */
+const ringKm=m=>m/60*WALK_KMH/WALK_DETOUR;
+const ringMin=()=>{const v=+lsGet('itinmap.ringMin');return RING_OPTS.includes(v)?v:15;};
+function offTools(keep){if(keep!=='box'&&selMode)setBox(false);if(keep!=='ring'&&ringMode)setRing(false);}
+/* marks on markers and list rows for the two tools; called after every map draw */
+function toolMarks(){
+  if(!msel||typeof markers!=='object'||!markers)return;
+  const R=ringMode&&ringC?ringKm(ringMin()):0;
+  for(const id in markers){const el=markers[id].getElement();if(!el)continue;const mk=el.querySelector('.mk'),p=T.places[id];
+    if(mk)mk.classList.toggle('sel',msel.has(id));
+    el.classList.toggle('ring-out',!!R&&id!==ringId&&km(p,ringC)>R);}
+  panel.querySelectorAll('.place[data-id],.bk[data-id]').forEach(x=>x.classList.toggle('msel',msel.has(x.dataset.id)));
+}
+
+/* ---- box select ---- */
+function selStops(){const out=[];T.days.forEach((d,di)=>{if(typeof activeDay==='number'&&di!==activeDay)return;d.stops.forEach((s,i)=>{if(s.place!=null&&msel.has(s.place))out.push({di,i});});});return out;}
+function selSync(){
+  const n=msel.size,h=$('#selHint');if(!h)return;
+  h.hidden=!selMode;$('#selN').textContent=n?tr(`已选 ${n} 站`,`${n} selected`):COARSE?tr('拖出一个框，或点地点','Drag a box or tap places'):tr('拖出一个框，或点地点','Drag a box or click places');
+  ['selMv','selBk','selRm'].forEach(k=>{$('#'+k).hidden=!n;});
+  toolMarks();
+}
+function setBox(on){
+  if(on&&readOnly)return;
+  if(on){if(pickMode)setPick(false);if(moveMode)setMove(false);if(linkMode)setLink(false);offTools('box');clearPreview();if(mob.matches)setSheet('peek');}
+  else msel.clear();
+  selMode=on;$('#boxBtn').setAttribute('aria-pressed',on);$('#map').classList.toggle('selecting',on);
+  if(map){if(on)map.dragging.disable();else map.dragging.enable();}
+  selSync();
+}
+function selTap(id){if(!selMode)setBox(true);if(msel.has(id))msel.delete(id);else msel.add(id);selSync();}
+function selMoveTo(v){
+  const ids=[...msel],st=selStops(),n=ids.length;if(!n||v==null||v==='')return;
+  const has=new Set(st.map(x=>T.days[x.di].stops[x.i].place)),free=ids.filter(id=>!has.has(id));
+  if(v==='b'){commit(()=>{st.slice().reverse().forEach(x=>T.days[x.di].stops.splice(x.i,1));ids.forEach(id=>{if(!T.backups.includes(id))T.backups.push(id);});},tr(`已把 ${n} 站放回备选`,`Moved ${n} to backups`));setBox(false);return;}
+  if(v==='rm'){commit(()=>{st.slice().reverse().forEach(x=>T.days[x.di].stops.splice(x.i,1));T.backups=T.backups.filter(id=>!free.includes(id));},tr(`已移除 ${n} 站`,`Removed ${n}`));setBox(false);return;}
+  const j=+v,E=T.days[j];if(!E)return;
+  commit(()=>{const mv=[];st.slice().reverse().forEach(x=>{if(x.di===j)return;const [s]=T.days[x.di].stops.splice(x.i,1);mv.unshift(s);});
+    mv.forEach(s=>{const c={...s,leg:''};delete c.mode;insertStop(E,c);});
+    free.forEach(id=>insertStop(E,{place:id,time:'',leg:''}));},tr(`已把 ${n} 站移到 ${dayName(E,j)}`,`Moved ${n} to ${dayName(E,j)}`));
+  setBox(false);
+}
+/* drag a box: the button's mode on any screen, or Shift + drag on a computer; one finger draws, two still pinch */
+{const mw=$('#map');let st=null,box=null;const pts=new Set();
+  const local=e=>{const r=mw.getBoundingClientRect();return L.point(e.clientX-r.left,e.clientY-r.top);};
+  const end=()=>{if(box){box.remove();box=null;}if(st&&st.shift&&!selMode&&map)map.dragging.enable();st=null;};
+  mw.addEventListener('pointerdown',e=>{pts.add(e.pointerId);
+    if(pts.size>1){end();return;}
+    if(!T||readOnly||e.button>0||!(selMode||(e.shiftKey&&e.pointerType==='mouse')))return;
+    if(e.target.closest('.leaflet-control,.pick-hint'))return;
+    st={p:local(e),shift:!selMode};if(st.shift&&map)map.dragging.disable();},true);
+  addEventListener('pointermove',e=>{if(!st||!pts.has(e.pointerId))return;const q=local(e),p=st.p;
+    if(!box){if(p.distanceTo(q)<8)return;box=document.createElement('div');box.className='selbox';mw.append(box);}
+    box.style.left=Math.min(p.x,q.x)+'px';box.style.top=Math.min(p.y,q.y)+'px';box.style.width=Math.abs(q.x-p.x)+'px';box.style.height=Math.abs(q.y-p.y)+'px';});
+  const up=e=>{pts.delete(e.pointerId);if(!st)return;
+    if(box&&map){const q=local(e),b=L.latLngBounds(map.containerPointToLatLng(st.p),map.containerPointToLatLng(q));
+      const hit=Object.keys(markers).filter(id=>{const p=T.places[id];return p&&p.kind!=='hotel'&&!dimmed(id)&&b.contains([p.lat,p.lng]);});
+      if(!selMode)setBox(true);hit.forEach(id=>msel.add(id));selSync();boxJust=Date.now();}
+    end();};
+  addEventListener('pointerup',up);addEventListener('pointercancel',e=>{pts.delete(e.pointerId);end();});
+  /* the click a box drag ends with is not a tap on the map */
+  mw.addEventListener('click',e=>{if(Date.now()-boxJust<350){e.stopPropagation();e.preventDefault();}},true);}
+$('#boxBtn').onclick=()=>setBox(!selMode);
+$('#selDone').onclick=()=>setBox(false);
+$('#selMv').onclick=e=>{e.stopPropagation();openMenu(e.currentTarget,`<div class="mh">${tr('移到','Move to')}</div>${dayItems(typeof activeDay==='number'?activeDay:-1)}`,selMoveTo,true);};
+$('#selBk').onclick=()=>selMoveTo('b');
+$('#selRm').onclick=()=>selMoveTo('rm');
+/* while selecting, a tap on a row in the list adds or drops it too */
+panel.addEventListener('click',e=>{if(!selMode)return;const b=e.target.closest('.place[data-id],.bk[data-id]');if(!b)return;e.stopPropagation();e.preventDefault();selTap(b.dataset.id);},true);
+
+/* ---- walking rings ---- */
+function ringDraw(){
+  if(!map)return;if(!ringLayer)ringLayer=L.layerGroup().addTo(map);ringLayer.clearLayers();
+  if(!ringMode||!ringC){toolMarks();return;}
+  const M=ringMin(),steps=RING_STEPS.filter(m=>m<=M).slice(-3);
+  steps.forEach(m=>{const r=ringKm(m)*1000,main=m===M;
+    L.circle(ringC,{radius:r,className:'ring'+(main?' ring-main':''),interactive:false}).addTo(ringLayer);
+    const top=L.latLng(ringC.lat+r/111320,ringC.lng);
+    L.marker(top,{icon:L.divIcon({className:'ring-lw',html:`<span class="ring-l">${tr(`${m} 分`,`${m} min`)}</span>`,iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(ringLayer);});
+  if(!ringId)L.marker(ringC,{icon:L.divIcon({className:'ring-lw',html:'<i class="ring-c"></i>',iconSize:[0,0]}),interactive:false,keyboard:false}).addTo(ringLayer);
+  const R=ringKm(M),n=Object.keys(markers).filter(id=>id!==ringId&&!dimmed(id)&&km(T.places[id],ringC)<=R).length;
+  $('#ringN').textContent=tr(`${n} 站`,`${n} place${n===1?'':'s'}`);
+  $('#ringHint').querySelectorAll('[data-rm]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.rm===M));
+  toolMarks();
+}
+/* keep the whole ring in view, a little zoomed in if it is tiny */
+function ringFit(){if(!map||!ringC)return;const r=ringKm(ringMin())*1000,b=L.latLng(ringC).toBounds(r*2.3),v=map.getBounds(),px=map.latLngToContainerPoint(b.getNorthEast()).x-map.latLngToContainerPoint(b.getSouthWest()).x;
+  const s=map.getSize();if(s.x<80||s.y<80)return;
+  if(!v.contains(b)||px<120)try{map.fitBounds(b,{paddingTopLeft:[20,mob.matches?130:80],paddingBottomRight:[20,20+(mob.matches?sheetOffset():0)],maxZoom:17});}catch(e){}}
+function ringAt(ll,id){ringC=L.latLng(ll);ringId=id||null;ringDraw();ringFit();}
+function setRing(on){
+  if(on){if(pickMode)setPick(false);if(moveMode)setMove(false);if(linkMode)setLink(false);offTools('ring');clearPreview();if(mob.matches)setSheet('peek');}
+  ringMode=on;$('#ringBtn').setAttribute('aria-pressed',on);$('#ringHint').hidden=!on;$('#map').classList.toggle('ringing',on);
+  if(on){const p=selected&&T.places[selected];if(p)ringAt([p.lat,p.lng],selected);else{const s=map.getSize();ringAt(map.containerPointToLatLng([s.x/2,Math.max(40,(s.y-sheetOffset())/2)]));}}
+  else{ringC=null;ringId=null;ringDraw();}
+}
+$('#ringBtn').onclick=()=>setRing(!ringMode);
+$('#ringDone').onclick=()=>setRing(false);
+$('#ringHint').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;lsSet('itinmap.ringMin',b.dataset.rm);ringDraw();ringFit();});
+
+/* ---- search results on the map: numbered pins that match the list; after moving the map, search this area again ---- */
+function pinsSet(items){pinItems=(items||[]).filter(it=>it&&it.lat!=null&&it.lng!=null);pinAt=map&&pinItems.length?{c:map.getCenter(),z:map.getZoom()}:null;pinsDraw();areaSync();}
+function pinsDraw(){
+  if(!map)return;if(!pinLayer)pinLayer=L.layerGroup().addTo(map);pinLayer.clearLayers();
+  if(pv||!pinItems||!pinItems.length)return;
+  pinItems.forEach((it,i)=>{const m=L.marker([it.lat,it.lng],{icon:L.divIcon({className:'mkw',html:`<div class="rp" data-pi="${i}">${i+1}</div>`,iconSize:[24,24],iconAnchor:[12,12]}),keyboard:true,alt:it.name,zIndexOffset:60000,riseOnHover:true});
+    m.on('click',e=>{L.DomEvent.stopPropagation(e);if(selMode||ringMode)return;recentAdd(it);previewAt([it.lat,it.lng],it.name,it.addr,it.kind,true);pv.names={local:it.local,en:it.en,zh:it.zh};});
+    if(!mob.matches)m.bindTooltip(esc(it.name),{direction:'top',offset:[0,-12]});
+    m.addTo(pinLayer);});
+}
+function areaSync(){const a=$('#msArea');if(!a)return;let on=false;
+  if(map&&pinAt&&!pv&&pinItems&&pinItems.length&&ms.q.value.trim()){const s=map.getSize(),c=map.latLngToContainerPoint(pinAt.c);
+    on=Math.abs(map.getZoom()-pinAt.z)>=.75||Math.abs(c.x-s.x/2)>s.x*.35||Math.abs(c.y-s.y/2)>s.y*.35;}
+  a.hidden=!on;}
+$('#msArea').onclick=()=>{$('#msArea').hidden=true;runSearch(visBox());};
+ms.res.addEventListener('mouseover',e=>{const b=e.target.closest('.ms-item[data-i]');document.querySelectorAll('.rp.on').forEach(x=>x.classList.remove('on'));if(b){const p=document.querySelector(`.rp[data-pi="${b.dataset.i}"]`);if(p)p.classList.add('on');}});
+ms.res.addEventListener('mouseleave',()=>document.querySelectorAll('.rp.on').forEach(x=>x.classList.remove('on')));
+ms.q.addEventListener('input',()=>{if(!ms.q.value.trim())pinsSet([]);});
 
 /* ================= share image ================= */
 const POSTER_C=['#7A4E93','#C2410C','#0F766E','#2563EB','#A16207','#BE123C','#4B5563'];
