@@ -3122,6 +3122,15 @@ function legEst(d,i,info){
 }
 /* directions for one leg in Google Maps, or in Amap inside mainland China */
 const ICON_GO='<svg class="ico" viewBox="0 0 24 24"><path d="M5 19v-3a5 5 0 0 1 5-5h9"/><path d="M15 7l4 4-4 4"/></svg>';
+/* navigation leaves at the stop's departure time (setting: or now). A past or missing date becomes the next day with that weekday,
+   so the timetable is a real one; the result is local wall time written as UTC seconds, the way Google's directions page reads it. */
+const NAV_KEY='itinmap.navNow',navNow=()=>lsGet(NAV_KEY)==='1';
+function navWhen(d,s,now){const hm=mins(s.end)??mins(s.time);if(hm==null)return null;now=now||new Date();
+  const at=x=>Date.UTC(x.getFullYear(),x.getMonth(),x.getDate(),0,hm)/1000,nowL=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes())/1000;
+  const x=dayDate(d);if(x&&at(x)>nowL)return at(x);
+  const w=x?x.getDay():dayWeekday(d),y=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  for(let k=0;k<8;k++,y.setDate(y.getDate()+1))if((w==null||y.getDay()===w)&&at(y)>nowL)return at(y);
+  return null;}
 function legGo(d,i,info){
   const s=d.stops[i],nx=d.stops[nextReal(d,i)],p=nx&&T.places[s.place],q=nx&&T.places[nx.place];
   if(!p||!q||info.dk<.05||info.items.some(x=>x.mode==='flight'))return '';
@@ -3129,7 +3138,9 @@ function legGo(d,i,info){
   let u;
   if(inMainland(p.lat,p.lng)&&inMainland(q.lat,q.lng))
     u=`https://uri.amap.com/navigation?from=${p.lng},${p.lat},${encodeURIComponent(p.name)}&to=${q.lng},${q.lat},${encodeURIComponent(q.name)}&mode=${{walking:'walk',bicycling:'ride',driving:'car',transit:'bus'}[g]}&coordinate=wgs84&callnative=1`;
-  else{const a=wgs2gcj(p.lat,p.lng),b=wgs2gcj(q.lat,q.lng);u=`https://www.google.com/maps/dir/?api=1&origin=${a[0].toFixed(6)},${a[1].toFixed(6)}&destination=${b[0].toFixed(6)},${b[1].toFixed(6)}&travelmode=${g}`;}
+  else{const a=wgs2gcj(p.lat,p.lng),b=wgs2gcj(q.lat,q.lng),A=`${a[0].toFixed(6)},${a[1].toFixed(6)}`,B=`${b[0].toFixed(6)},${b[1].toFixed(6)}`,at=(g==='transit'||g==='driving')&&!navNow()?navWhen(d,s):null;
+    /* the Maps URLs API has no departure time; the web directions page takes one in its data part (8j = local time as seconds) */
+    u=at!=null?`https://www.google.com/maps/dir/${A}/${B}/data=!4m6!4m5!2m3!6e0!7e2!8j${at}!3e${g==='transit'?3:0}`:`https://www.google.com/maps/dir/?api=1&origin=${A}&destination=${B}&travelmode=${g}`;}
   const t=tr(`查看路线：${p.name} → ${q.name}`,`Directions: ${p.name} → ${q.name}`);
   return `<a class="leg-go" href="${u}" target="_blank" rel="noopener" title="${esc(t)}" aria-label="${esc(t)}">${ICON_GO}</a>`;
 }
@@ -6416,6 +6427,8 @@ function settingsHTML(){
   ${setSeg('base',baseMode,[['clear',tr('清晰','Clear')],['detail',tr('街道','Streets')],['sat',tr('卫星','Satellite')]])}
   <div class="set-l">${SET_ICON.follow}<span>${tr('滑动列表时地图跟着走','Map follows the list')}</span></div>
   ${setSeg('follow',followOn()?'on':'off',[['on',tr('开','On')],['off',tr('关','Off')]])}
+  <div class="set-l">${ICON_GO}<span>${tr('导航出发时间','Directions leave at')}</span></div>
+  ${setSeg('nav',navNow()?'now':'plan',[['plan',tr('按行程','Planned time')],['now',tr('现在','Now')]])}
   </div>
   <div class="set-card">
   <div class="set-l">${SET_ICON.dock}<span>${mob.matches?tr('底栏按钮（手机）','Toolbar buttons (phone)'):tr('底栏按钮（电脑）','Toolbar buttons (desktop)')}</span>${dockBtns().join()!==DOCK_DEF.join()?`<button type="button" class="set-clear" data-dock-reset>${tr('恢复默认','Reset')}</button>`:''}</div>
@@ -6437,6 +6450,7 @@ $('#paneSettings').addEventListener('click',e=>{
     if(k==='theme'&&v!==theme){theme=v;try{localStorage.setItem('itinmap.theme',v);}catch(_){}applyTheme();}
     else if(k==='lang'&&v!==lang)setLang(v);
     else if(k==='follow')lsSet(FOLLOW_KEY,v==='on'?'1':'0');
+    else if(k==='nav')lsSet(NAV_KEY,v==='now'?'1':'0');
     else if(k==='base'&&v!==baseMode){baseMode=v;tileSrc=0;try{localStorage.setItem('itinmap.base',v);}catch(_){}setTiles();}
     renderSettings();return;}
   if(b.dataset.fav){let f=curFav();const c=b.dataset.fav;f=f.includes(c)?f.filter(x=>x!==c):[...f,c];try{localStorage.setItem('itinmap.curFav',JSON.stringify(f));}catch(_){}renderSettings();return;}

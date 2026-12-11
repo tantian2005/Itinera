@@ -264,6 +264,19 @@ async function run(W){
     W.fetch=async()=>{throw new Error('net');};ok(!(await W.transitLookup(0,0,null)),'网络出错不报错');
     W.fetch=kf;W.legCard(doc.body,0,0);ok(doc.querySelector('.lc-menu .lc-q'),'交通卡片里有查线路的图标');W.closeMenu();I.T=keep;}
 
+  group('导航带出发时间');
+  {const keep=I.T,kn=W.localStorage.getItem('itinmap.navNow');W.localStorage.removeItem('itinmap.navNow');
+    try{const nw=W.eval('navWhen'),now=new Date(2026,11,11,21,0);
+      I.T=trip({o:P('Opéra',48.8722,2.3366,'hotel'),e:P('Eiffel',48.8584,2.2945)},[{date:'2026-12-15',weekday:'',title:'',stops:[{place:'o',time:'',end:'09:00',leg:'地铁 9 号线',mode:'subway'},{place:'e',time:'',leg:''}]}]);
+      const D=I.T.days[0],S=D.stops[0];
+      eq(nw(D,S,now),Date.UTC(2026,11,15,9,0)/1000,'行程那天的出发时间（当地时间按 UTC 秒）');
+      const u=W.legGo(D,0,W.legInfo(D,0));ok(/google\.com\/maps\/dir\/48\.872200,2\.336600\/48\.858400,2\.294500\/data=!4m6!4m5!2m3!6e0!7e2!8j\d+!3e3/.test(u),'谷歌地图链接带出发时间，公共交通',u);
+      D.date='2026-12-01';eq(new Date(nw(D,S,now)*1000).toISOString(),'2026-12-15T09:00:00.000Z','日期已过：换成下一个同星期几');
+      D.date='';D.weekday='';eq(new Date(nw(D,S,now)*1000).toISOString(),'2026-12-12T09:00:00.000Z','没日期：下一个这个钟点');
+      S.end='';eq(nw(D,S,now),null,'没时间：不带');
+      S.end='09:00';S.mode='walk';S.leg='';D.date='2026-12-15';ok(/api=1.*travelmode=walking/.test(W.legGo(D,0,W.legInfo(D,0))),'步行不带时间');
+      S.mode='subway';W.localStorage.setItem('itinmap.navNow','1');ok(/api=1.*travelmode=transit/.test(W.legGo(D,0,W.legInfo(D,0))),'设置为现在：不带时间');}
+    finally{I.T=keep;if(kn==null)W.localStorage.removeItem('itinmap.navNow');else W.localStorage.setItem('itinmap.navNow',kn);}}
   group('对调两天');
   {const ds=[{date:'5.1',weekday:'周五',title:'A',notes:'na',stops:[{place:'a'}]},{date:'5.2',weekday:'周六',title:'B',notes:'',stops:[{place:'b'}],extra:1}];
     I.swapDays(ds,0,1);eq(ds.map(d=>[d.date,d.weekday,d.title,d.notes,d.stops[0].place,d.extra]),[['5.1','周五','B','','b',1],['5.2','周六','A','na','a',undefined]],'安排互换，日期和星期留在原处');}
