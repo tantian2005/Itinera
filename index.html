@@ -5764,9 +5764,9 @@ placeToolbar();mob.addEventListener('change',placeToolbar);
     else{tucked=!tucked;try{localStorage.setItem('itinmap.dock',tucked?'in':'out');}catch(e){}}sync();});
   new MutationObserver(sync).observe(tb,{subtree:true,attributes:true,attributeFilter:['aria-pressed']});
   document.addEventListener('langchange',sync);sync();}mob.addEventListener('change',placeAttr);
-/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show all nine, phones leave out Move and Backup; tools left out move to the trip menu, backup into the share menu */
+/* which buttons the dock shows (Settings → Toolbar), kept apart for phones and wide screens: wide screens show the first seven, phones leave out Move too; Select and Range are off until turned on; tools left out move to the trip menu, backup into the share menu */
 const DOCK_ALL=['undo','redo','pick','moveBtn','linkBtn','boxBtn','ringBtn','shareBtn','exportBtn'];
-let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=mob.matches?DOCK_ALL.filter(k=>k!=='moveBtn'&&k!=='exportBtn'):DOCK_ALL.slice();}dockMode();
+let DOCK_KEY,DOCK_DEF;function dockMode(){DOCK_KEY=mob.matches?'itinmap.dockBtnsM':'itinmap.dockBtns';DOCK_DEF=DOCK_ALL.filter(k=>k!=='boxBtn'&&k!=='ringBtn'&&!(mob.matches&&k==='moveBtn'));}dockMode();
 const DOCK_LBL={undo:['撤销','Undo'],redo:['重做','Redo'],pick:['添加','Add'],moveBtn:['移动','Move'],linkBtn:['连线','Connect'],boxBtn:['框选','Select'],ringBtn:['范围','Range'],shareBtn:['分享','Share'],exportBtn:['备份','Backup']};
 function dockBtns(){try{const v=JSON.parse(localStorage.getItem(DOCK_KEY));if(Array.isArray(v))return DOCK_ALL.filter(k=>v.includes(k));}catch(_){}return DOCK_DEF;}
 function dockOn(k){return dockBtns().includes(k);}
