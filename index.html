@@ -972,7 +972,13 @@ li.stop.fresh .st-node i{animation:ring .9s ease-out 2}
   .brandrow .themebtn:active,.brandrow .langbtn:active{scale:.92}
 }
 @media (prefers-reduced-transparency:reduce){.dockx,.brandrow .themebtn,.brandrow .langbtn{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--panel)!important}}
-@media (max-width:820px){#app .tbar #exportBtn{display:none}}
+/* phones: the dock keeps what is used on the go (undo, add, share, backup); moving markers and connecting places are in the trip menu */
+@media (max-width:820px){#app .tbar #moveBtn,#app .tbar #linkBtn,#app .tbar #linkBtn+.tsep{display:none}}
+.drag-hint:not([hidden]){display:flex;align-items:center;gap:10px}
+.drag-hint #dragDone{display:none}
+@media (max-width:820px){.drag-hint:not([hidden]){pointer-events:auto;padding:5px 5px 5px 16px}.drag-hint #dragDone{display:grid}}
+.drag-hint .hx{all:unset;box-sizing:border-box;flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--accent-ink);background:var(--accent)}
+.drag-hint .hx .ico{width:16px;height:16px;stroke-width:2.3}
 /* ---------- liquid glass, everywhere it floats: hints, toasts, menus, the image preview, small round controls; one shared light that follows the mouse */
 :root{--lg-mat:blur(20px) saturate(1.6) brightness(var(--lg-tbr));--lg-edge:0 0 0 .5px var(--lg-r),inset 0 1px 0 var(--lg-sp),inset 0 -1px 1px var(--lg-rim)}
 @media (max-width:820px){:root{--lg-mat:blur(14px) saturate(1.5) brightness(var(--lg-tbr))}}
@@ -1800,7 +1806,7 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
       <span><i class="lg r"></i><span data-t="长途或航班|Long trip or flight"></span></span>
       <span class="lg-attr" id="lgAttr"></span>
     </div>
-    <div class="drag-hint" id="dragHint" hidden data-t="拖动标记调整位置|Drag a marker to move it"></div>
+    <div class="drag-hint" id="dragHint" hidden><span data-t="拖动标记调整位置|Drag a marker to move it"></span><button type="button" id="dragDone" class="hx ok" data-tt="完成|Done"><svg class="ico" viewBox="0 0 24 24"><path d="M5.5 12.5l4 4 9-9.5"/></svg></button></div>
     <div class="tbar glass" id="tbar" role="toolbar"><button type="button" id="undo" data-tt="撤销（Ctrl+Z），按住看历史|Undo (Ctrl+Z), hold for history" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="l" data-t="撤销|Undo"></span><span class="s" data-t="撤销|Undo"></span></button><button type="button" id="redo" data-tt="重做（Ctrl+Shift+Z）|Redo (Ctrl+Shift+Z)" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span class="l" data-t="重做|Redo"></span><span class="s" data-t="重做|Redo"></span></button><span class="tsep"></span><button type="button" id="pick" data-tt="点击地图添加地点|Click the map to add a place" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 21.5s-6.5-6-6.5-11.5a6.5 6.5 0 0 1 13 0c0 5.5-6.5 11.5-6.5 11.5z"/><path d="M12 7v6M9 10h6"/></svg><span class="l" data-t="添加|Add"></span><span class="s" data-t="添加|Add"></span></button><button type="button" id="moveBtn" data-tt="拖动地图上的地点调整位置|Drag places on the map" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="l" data-t="移动|Move"></span><span class="s" data-t="移动|Move"></span></button><button type="button" id="linkBtn" data-tt="选一天，依次点地点连成路线|Pick a day, then click places in order" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg><span class="l" data-t="连线|Connect"></span><span class="s" data-t="连线|Connect"></span></button><span class="tsep"></span><button type="button" id="shareBtn" data-tt="分享图片、导出到日历、打印|Image, calendar or print" ><svg class="ico" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8.5 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5h-2"/></svg><span class="l" data-t="分享|Share"></span><span class="s" data-t="分享|Share"></span></button><button type="button" id="exportBtn" data-tt="备份 JSON|Back up as JSON" aria-haspopup="menu"><svg class="ico" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="l" data-t="备份|Backup"></span><span class="s" data-t="备份|Backup"></span></button></div>
     <button type="button" class="dockx glass" id="dockX" hidden><svg class="ico" viewBox="0 0 24 24"><path class="i-x" d="M6.5 6.5l11 11M17.5 6.5l-11 11"/><path class="i-in" d="M9.5 6l6 6-6 6"/><path class="i-out" d="M14.5 6l-6 6 6 6"/></svg></button>
   </div>
@@ -3124,7 +3130,7 @@ function legView(d,i,di=T.days.indexOf(d)){
     const info=legInfo(d,i)||{dk:0,items:[],long:false},dk=info.dk,long=info.long,hasText=info.items.some(x=>x.text),est=legEst(d,i,info);
     /* one leg written out: its distance sits at the end of the same chip; several legs: one line under them */
     const dist=hasText&&dk>=.05?`<em class="leg-dist" title="${tr('直线距离','Straight-line distance')}">${fmtKm(dk)}${est?' · '+est:''}</em>`:'',one=info.items.length===1;
-    const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('点按修改交通','Tap to edit the way there'))}"`;
+    const lm=readOnly?'':` data-lm="${di}:${i}" role="button" tabindex="0" aria-haspopup="menu" title="${esc(tr('编辑交通','Edit transport'))}"`;
     const lp=legPass(T,di,i),fv=parseFloat(s.legCost)>0?esc(money({[s.legCur||defCur()]:parseFloat(s.legCost)})):'';
     const fee=lp?` <em class="leg-fee in-pass" title="${esc(tr(`含在${passName(lp.p)}里`,`On the ${passName(lp.p)}`))}">${DI.ticket}${fv?`<s>${fv}</s>`:''}</em>`:fv?` <em class="leg-fee">${fv}</em>`:'';
     /* the fare sits on the last chip; a ride on a pass shows its ticket on the last vehicle of the pass, not on the walk after it */
@@ -3502,7 +3508,7 @@ function mealStopRow(d,di,s,i){
   return `<li class="stop meal" data-drag="stop" data-di="${di}" data-i="${i}"><div class="st-row">${time}<span class="st-node"><i class="meal">${DI.meal}</i></span><button type="button" class="place meal-b" data-mq="${di}:${i}"><span class="st-name"><span>${esc(nm)}</span><span class="tbd">${tr('地点待定','Place TBD')}</span></span>${s.note?`<span class="st-sub has-note"><span>${esc(s.note)}</span></span>`:''}</button>${ops}</div>${stopIss(di,i)}${hereOK(d,i)&&!hereOK(d,i+1)?legView(d,prevReal(d,i),di):''}</li>`;}
 const mealBtn=di=>ibtn(`data-meal-add="${di}" aria-haspopup="menu"`,DI.meal,tr('加一顿饭，地点待定','Add a meal, place to be decided'),'meal-add');
 function dayView(d,di){
-  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-day-menu="${di}" aria-haspopup="menu"`,DI.more,tr('这一天：标题、时间、顺序…','This day: title, times, order…'))}</div>`+passRow(di)
+  return `<section class="day" style="--c:${dvar(di)}" data-sec="${di}"><div class="day-h"><button type="button" class="hit" data-day="${di}"><span class="badge"><b>${esc(d.date||'D'+(di+1))}</b><small>${esc(wdShow(d)||tr(`第${di+1}天`,`Day ${di+1}`))}</small></span><span class="day-t"><h2>${dayTitle(d)}</h2><p>${daySpan(d)}${ignPill(di)}<span class="wxw" data-wx="${di}">${wxHTML(wxFor(di))}</span></p></span></button>${ibtn(`data-day-menu="${di}" aria-haspopup="menu"`,DI.more,tr('日程操作','Day options'))}</div>`+passRow(di)
     +(d.notes?`<div class="notes">${esc(d.notes)}</div>`:'')
     +`<ol class="stops" data-list="${di}" data-empty="${tr('把地点拖到这里','Drop places here')}">${d.stops.map((s,i)=>stopRow(d,di,s,i)).join('')}</ol><div class="day-add">${DI.add}${addStopBox(di,true)}${mealBtn(di)}</div></section>`;
 }
@@ -3521,7 +3527,7 @@ function legCard(a,di,i){
   const nx=D.stops[nextReal(D,i)];
   openMenu(a,`<div class="mh">${esc(stopName(S))} → ${esc(nx?stopName(nx):'')}</div><div class="tq-card lc-card">
     <div class="lc-modes" role="group" aria-label="${tr('交通方式','Transport')}">${modes()}</div>
-    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('怎么走，例如 08:15–09:30 ICE 123；步行 10 分钟','How, e.g. 08:15–09:30 ICE 123; 10 min walk')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
+    <textarea class="qi lc-t" data-lc="leg" rows="2" placeholder="${tr('交通说明，如 08:15–09:30 ICE 123','Details, e.g. 08:15–09:30 ICE 123')}" aria-label="${tr('去下一站的交通','How to get to the next stop')}">${esc(S.leg||'')}</textarea>
     <label class="tq-f"><span class="lc-fl">${pass()||DI.coin}${tr('车费','Fare')}</span><span class="ps-price"><input data-lc="legCost" inputmode="decimal" value="${esc(S.legCost??'')}" placeholder="0" aria-label="${tr('这段交通的费用','Fare for this journey')}"><select data-lc="legCur" aria-label="${tr('币种','Currency')}">${curOpts(S.legCur||stopCur(S),stopCur(S))}</select></span></label></div>
     <button type="button" data-m="done" class="tq-done">${tr('完成','Done')}</button>`,()=>{},true);
   if(!menuEl)return;const M=menuEl;M.setAttribute('role','dialog');M.classList.add('tq-menu','lc-menu');
@@ -3562,14 +3568,14 @@ function dayMenu(a,di){
   const D=T.days[di];if(!D)return;if(readOnly){ROTOAST();return;}
   const n=D.stops.length,it=(m,ico,l,dis,cls)=>`<button type="button" role="menuitem" class="mi${cls?' '+cls:''}" data-m="${m}" ${dis?'disabled':''}>${ico}${l}</button>`;
   openMenu(a,`<div class="mh">${esc(dayName(D,di)+(D.title?' '+D.title:''))}</div>`
-    +it('card',ICON.edit,tr('标题、日期和备注','Title, date and notes'))
-    +it('pass',DI.ticket,tr('添加交通票','Add a transit pass'))
-    +`<hr>`+it('auto',ICON.clock,tr('按交通排时间…','Fill times from the transport…'),n<2)
-    +it('shift',DI.shift,tr('整天提前或推后…','Shift the whole day…'),!D.stops.some(s=>s.time||s.end))
-    +it('opt',ICON.route,tr('按距离优化顺序','Shortest order'),n<4)
-    +`<hr>`+it('up',ICON.up,tr('和前一天对调','Swap with the day before'),!di)+it('down',ICON.down,tr('和后一天对调','Swap with the day after'),di>=T.days.length-1)
-    +it('ins',ICON.plusDay,tr('在后面插入一天…','Insert a day after…'))
-    +`<hr>`+it('del',ICON.trash,tr('删除这一天','Delete this day'),false,'danger'),
+    +it('card',ICON.edit,tr('编辑日期与标题','Edit date and title'))
+    +it('pass',DI.ticket,tr('添加交通票','Add transit pass'))
+    +`<hr>`+it('auto',ICON.clock,tr('按交通推算时间…','Calculate times…'),n<2)
+    +it('shift',DI.shift,tr('平移全天时间…','Shift all times…'),!D.stops.some(s=>s.time||s.end))
+    +it('opt',ICON.route,tr('优化路线顺序','Optimize order'),n<4)
+    +`<hr>`+it('up',ICON.up,tr('与前一天互换','Swap with previous day'),!di)+it('down',ICON.down,tr('与后一天互换','Swap with next day'),di>=T.days.length-1)
+    +it('ins',ICON.plusDay,tr('插入一天…','Insert day…'))
+    +`<hr>`+it('del',ICON.trash,tr('删除本日','Delete day'),false,'danger'),
     m=>{const again=f=>setTimeout(()=>{const b=panel.querySelector(`[data-day-menu="${di}"]`)||a;f(b);},0);
       if(m==='card')again(b=>dayCard(b,di));
       else if(m==='pass')setTimeout(()=>addPass(di),0);
@@ -3577,16 +3583,16 @@ function dayMenu(a,di){
       else if(m==='shift')again(b=>shiftMenu(b,di));
       else if(m==='opt')optimizeDay(di);
       else if(m==='up'||m==='down')swapDayWith(di,m==='up'?di-1:di+1);
-      else if(m==='ins')again(b=>openMenu(b,`<button type="button" role="menuitem" data-m="blank">${tr('插入空白的一天','Insert a blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制这一天','Duplicate this day')}</button>`,h=>insertDay(di,h==='dup'),true));
+      else if(m==='ins')again(b=>openMenu(b,`<div class="mh">${tr('在后面插入','Insert after')}</div><button type="button" role="menuitem" data-m="blank">${tr('空白日','Blank day')}</button><button type="button" role="menuitem" data-m="dup">${tr('复制本日','Duplicate this day')}</button>`,h=>insertDay(di,h==='dup'),true));
       else if(m==='del')deleteDay(di);},true);
 }
 function autoDayMenu(b,di){const D=T.days[di];if(!D)return;const cur=slackOf(T);
-  openMenu(b,`<div class="mh">${tr('每段路多留','Slack per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不留','None')}</button>`).join(''),
+  openMenu(b,`<div class="mh">${tr('每段交通预留','Buffer per leg')}</div>`+[0,10,15,30].map(v=>`<button type="button" role="menuitem" data-m="${v}" class="${v===cur?'on':''}">${v===cur?'✓ ':''}${v?tr(`${v} 分钟`,`${v} min`):tr('不预留','None')}</button>`).join(''),
     m=>{const v=+m,n=autoTimes(JSON.parse(JSON.stringify(D)),v);
       if(!n){if(T.slack!==v)commit(()=>{T.slack=v;},'',true);toast(tr('没有空着的时间可排','No empty times to fill'));return;}
       commit(()=>{T.slack=v;autoTimes(D,v);},tr(`排好了 ${n} 个时间`,`Filled ${n} time${n>1?'s':''}`));},true);}
 function shiftMenu(b,di){const D=T.days[di];if(!D)return;
-  openMenu(b,`<div class="mh">${tr('整天的时间','All times of the day')}</div>`+[-60,-30,-15,15,30,60].map(m=>`<button type="button" role="menuitem" data-m="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</button>`).join(''),
+  openMenu(b,`<div class="mh">${tr('平移全天时间','Shift all times')}</div>`+[-60,-30,-15,15,30,60].map(m=>`<button type="button" role="menuitem" data-m="${m}">${m<0?tr(`提前 ${-m} 分钟`,`${-m} min earlier`):tr(`推后 ${m} 分钟`,`${m} min later`)}</button>`).join(''),
     v=>{const m=+v;if(!m)return;commit(()=>shiftDay(D,m),m<0?tr(`${dayName(D,di)}的时间提前了 ${-m} 分钟`,`${dayName(D,di)} moved ${-m} min earlier`):tr(`${dayName(D,di)}的时间推后了 ${m} 分钟`,`${dayName(D,di)} moved ${m} min later`));},true);}
 function swapDayWith(a,t){if(!T.days[a]||!T.days[t])return;
   commit(()=>swapDays(T.days,a,t),tr(`已把${dayName(T.days[a],a)}的安排移到${dayName(T.days[t],t)}`,`Moved the plan of ${dayName(T.days[a],a)} to ${dayName(T.days[t],t)}`));
@@ -4692,6 +4698,7 @@ function addFromPreview(){
 function syncHint(){$('#dragHint').hidden=!moveMode||pickMode||!!pv;}
 function setMove(on){moveMode=on;if(on&&pickMode)setPick(false);if(on&&linkMode)setLink(false);$('#moveBtn').setAttribute('aria-pressed',on);$('#map').classList.toggle('moving',on);if(on&&mob.matches)setSheet('peek');renderMap();syncHint();}
 $('#moveBtn').onclick=()=>setMove(!moveMode);
+$('#dragDone').onclick=()=>setMove(false);
 let linkMode=false,linkDay=null;
 function setLink(on){
   if(on){
@@ -5219,13 +5226,14 @@ function glassSelect(sel){
   document.addEventListener('touchend',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},{capture:true,passive:false});
   document.addEventListener('click',e=>{const s=hit(e);if(!s)return;e.preventDefault();e.stopPropagation();glassSelect(s);},true);
   document.addEventListener('keydown',e=>{const s=hit(e);if(!s||!['Enter',' ','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();glassSelect(s);},true);}
+const MOVE_ICO='<svg class="ico" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg>',LINK_ICO='<svg class="ico" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.2"/><circle cx="12" cy="7" r="2.2"/><circle cx="19" cy="15" r="2.2"/><path d="M6.3 16.2l4.4-7.4M13.6 8.6l4 4.8"/></svg>';
 function tripMenu(e){
   e.stopPropagation();
   const list=[...store.trips].sort((a,b)=>b.updated-a.updated);
   openMenu(e.currentTarget,`<div class="mh">${tr('我的行程','My trips')}</div>`+
     (list.length?list.map(x=>`<button type="button" role="menuitem" data-m="t:${esc(x.id)}" class="${x.id===curId?'on':''}">${x.id===curId?'✓ ':''}${esc(x.trip.title)}</button>`).join(''):`<div class="mh">${tr('还没有保存的行程','No saved trips yet')}</div>`)+
-    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button><button type="button" role="menuitem" data-m="cur">${tr(`行程币种：${T.cur||defCur()}`,`Trip currency: ${T.cur||defCur()}`)}</button>`,
-    m=>{if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
+    `<hr>${curId==='demo'?`<button type="button" role="menuitem" data-m="keep">${tr('保存为我的行程','Save as my trip')}</button>`:''}<button type="button" role="menuitem" data-m="rename">${tr('修改标题和日期','Edit title and dates')}</button><button type="button" role="menuitem" data-m="year">${tripYear(T)?tr(`年份：${yearLabel(tripYear(T),T)}`,`Year: ${yearLabel(tripYear(T),T)}`):tr('填写年份…','Set the year…')}</button>${curId==='demo'?'':`<button type="button" role="menuitem" data-m="copy">${tr('复制一份','Make a copy')}</button>`}${mob.matches&&!readOnly?`<hr><button type="button" role="menuitem" class="mi" data-m="move">${MOVE_ICO}${tr('移动地图标记','Move map markers')}</button><button type="button" role="menuitem" class="mi" data-m="link">${LINK_ICO}${tr('连线','Connect places')}</button>`:''}<hr><button type="button" role="menuitem" data-m="blank">${tr('＋ 新建空白行程','+ New blank trip')}</button><button type="button" role="menuitem" data-m="import">${tr('导入新行程…','Import a trip…')}</button><button type="button" role="menuitem" data-m="cur">${tr(`行程币种：${T.cur||defCur()}`,`Trip currency: ${T.cur||defCur()}`)}</button>`,
+    m=>{if(m==='move'){setMove(true);return;}if(m==='link'){setLink(true);return;}if(m==='cur'){const a=$('#tripMenu');setTimeout(()=>tripCurMenu(a),0);return;}if(m==='year'){const a=$('#tripMenu');setTimeout(()=>setYear(a),0);return;}if(m==='blank')newBlank();else if(m==='import')goImport();else if(m==='keep'){openTrip(keepDemo());toast(tr('已保存到我的行程','Saved to My trips'),null,null,'ok');}else if(m==='rename'){editTrip=true;renderHead();$('#tTitle').focus();$('#tTitle').select();}else if(m==='copy'){openTrip(copyTrip());toast(tr('已复制，现在编辑的是副本','Copied; you are now editing the copy'),null,null,'ok');}else{const id=m.slice(2);if(id!==curId)openTrip(id);}},true);
 }
 /* every stop with a time becomes an event in local time (it follows the traveller), every dated day an all-day event */
 function buildICS(t){
@@ -5595,8 +5603,7 @@ function dayRouteUrl(di){
 $('#shareBtn').setAttribute('aria-haspopup','menu');
 $('#shareBtn').onclick=e=>{e.stopPropagation();
   openMenu(e.currentTarget,`<button type="button" role="menuitem" data-m="link">${tr('分享链接','Share a link')}</button><button type="button" role="menuitem" data-m="text">${typeof activeDay==='number'?tr('复制这一天的文字','Copy this day as text'):tr('复制为文字','Copy as text')}</button>${typeof activeDay==='number'&&dayRouteUrl(activeDay)?`<button type="button" role="menuitem" data-m="gday">${tr('在 Google 地图看这一天','This day in Google Maps')}</button>`:''}<button type="button" role="menuitem" data-m="img">${tr('分享图片','Share as an image')}</button><button type="button" role="menuitem" data-m="ics">${tr('导出到日历（.ics）','Export to calendar (.ics)')}</button><button type="button" role="menuitem" data-m="docx">${tr('导出 Word（.docx）','Export to Word (.docx)')}</button><button type="button" role="menuitem" data-m="xlsx">${tr('导出 Excel（.xlsx）','Export to Excel (.xlsx)')}</button><button type="button" role="menuitem" data-m="print">${tr('打印或存为 PDF','Print or save as PDF')}</button>`+
-    /* phones: backup lives in this menu, which keeps the dock to six buttons */
-    (mob.matches?`<hr><div class="mh">${tr('备份','Backup')}</div>`+backupItems():''),
+    '',
     m=>{if(m==='gday'){const u=dayRouteUrl(activeDay);if(u)window.open(u,'_blank','noopener');return;}if(m==='dl'||m==='cp')backup(m);else if(m==='link')shareLink();else if(m==='text')copyTripText();else if(m==='img')shareImage();else if(m==='ics')exportICS();else if(m==='docx'||m==='xlsx')exportOffice(m);else printTrip();});};
 async function shareImage(){
   const btn=$('#shareBtn');btn.disabled=true;toast(tr('正在生成图片…','Making the image…'));
