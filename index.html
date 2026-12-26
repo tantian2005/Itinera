@@ -2449,8 +2449,9 @@ input.t24.tpk-on{background:var(--field);outline:1px solid var(--accent)}
 
 /* ================= on the trip (旅行中) ================= */
 .live{position:absolute;inset:0;z-index:1300;pointer-events:none;font-family:var(--font-ui)}
-/* not body.live: that let the toast, once faded out, still take the taps on the map buttons under it */
-.live:not(body)>*{pointer-events:auto}
+/* not body.live: that let the toast, once faded out, still take the taps on the map buttons under it.
+   :where, so that it weighs nothing: the dimming layer over the whole map (.sheet-dim) and the empty part of .lv-btns let the finger through */
+:where(.live:not(body)>*){pointer-events:auto}
 /* .live is also a class of the body: without this every menu, dialog and toast there lets the tap through to the map */
 body.live{pointer-events:auto}
 :is(body.live,body.lvout) .side,:is(body.live,body.lvout) .split,:is(body.live,body.lvout) #tbar,:is(body.live,body.lvout) #dockX,:is(body.live,body.lvout) .msearch,:is(body.live,body.lvout) .ctl,:is(body.live,body.lvout) #homeBtn,:is(body.live,body.lvout) .legend,:is(body.live,body.lvout) .laymenu,:is(body.live,body.lvout) .pick-hint,:is(body.live,body.lvout) .drag-hint,:is(body.live,body.lvout) .hist,:is(body.live,body.lvout) .ro-bar{display:none!important}
