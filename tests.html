@@ -2422,6 +2422,17 @@ async function run(W){
     eq(hits,['none','none'],'旅行中：看不见的遮罩和按钮旁的空白不接手指');ok(h&&h.closest('#map'),'旅行中：手指按在地图上，碰到的就是地图，拖得动',h&&(h.id||h.className)+'');}
    W.toast('到了',()=>{});W.toastHide();eq(W.getComputedStyle(doc.querySelector('#toast')).pointerEvents,'none','旅行中：提示消失后不再挡住下面的按钮，点不到看不见的撤销');
    {W.openMenu(doc.querySelector('#lvDay'),'<button type="button" data-m="x">x</button>',()=>{});const b=doc.querySelector('.menu button'),r=b.getBoundingClientRect(),h=doc.elementFromPoint(r.left+r.width/2,r.top+r.height/2);ok(h===b,'旅行中：顶上切换行程的菜单点得到，不会穿到地图上',h&&(h.id||h.className)+'');W.closeMenu();}
+   {const ks=I.store,e=(id,t)=>{const c=JSON.parse(JSON.stringify(I.T));c.title=t;return {id,updated:1,trip:c};};I.store={trips:[e('t','甲'),e('u','乙')]};doc.querySelector('#lvDay').click();
+    const b=[...doc.querySelectorAll('.menu.lv-trips button')],on=b.filter(x=>x.getAttribute('aria-checked')==='true');
+    eq([b.length,on.length,b.every(x=>/1/.test(x.querySelector('small').textContent))],[2,1,true],'今天有两个行程：顶上的菜单列出名称，天数在右边，选中一个');
+    ok(on[0]&&W.getComputedStyle(on[0]).backgroundColor!==W.getComputedStyle(b.find(x=>x!==on[0])).backgroundColor,'菜单里选中的一项有浅蓝底');W.closeMenu();I.store=ks;}
+   if(W.eval('liveOn()&&!lvWide.matches')){const T0=I.T,card=doc.querySelector('#lvCard'),td=T0.days[0].date;
+    I.T=trip({a:P('A',48.86,2.33),b:P('B',48.87,2.34),c:P('C',48.88,2.35),e:P('E',48.89,2.36)},[{date:td,stops:['a','b','c','e'].map(x=>({place:x,time:'',leg:''}))}]);
+    W.eval('liveFull=true;liveMin=false;lvHush=true;liveRender();lvHush=false');const top=i=>card.querySelector(`.lv-ti[data-lv-at="${i}"]`).getBoundingClientRect().top,mv=[],hd=new Set();
+    for(const i of [1,2,3,3,2]){const y=top(i);card.querySelector(`[data-lv-mark="${i}"]`).click();mv.push(Math.round(Math.abs(top(i)-y)));hd.add(card.querySelector('.lv-plus').offsetTop-W.eval('lvHold.top'));}
+    ok(hd.size>1,'打勾时列表上面的内容高低会变',[...hd].join());eq(mv,[0,0,0,0,0],'展开今天的安排，连着打勾和取消：手指下的那一行不动');
+    ok(!card.querySelector('.lv-plus').getAnimations().length&&!card.querySelector('.lv-old'),'打勾时列表不重新淡入');
+    I.T=T0;W.eval('lvMarked=null;liveFull=false;lvHush=true;liveRender();lvHush=false;lvKey=null');ok(!W.eval('lvHold.top+lvHold.foot'),'收起后不留空白');W.toastHide();}
    if(W.eval('liveOn()&&!lvWide.matches')){const card=doc.querySelector('#lvCard'),box=e=>{const r=e&&e.getBoundingClientRect();return r&&r.width?[r.left,r.top,r.width,r.height].map(Math.round):null;},near=(a,b)=>!!a&&!!b&&a.every((v,i)=>Math.abs(v-b[i])<=1);
      const look=()=>['#lvCard','#lvTabs','#lvCard [data-lv="spend"]','#lvCard .lv-tabsbtn','.lv-mapg','#lvCard .lv-bar'].map(q=>{const e=doc.querySelector(q),o=e&&e.closest('.lv-btns,.lv-acts')||e;return e&&W.getComputedStyle(o).opacity*W.getComputedStyle(e).opacity>.01?box(e):null;});
      const hush=st=>{W.eval(`liveMin=${st==='min'};liveFull=${st==='full'};lvHush=true;liveRender();lvHush=false`);return look();};
