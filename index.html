@@ -2580,6 +2580,10 @@ body.live{pointer-events:auto}
 .lv-tt{width:46px;flex:none;font:600 var(--fs-m)/1 var(--font-sign);color:var(--muted)}
 .lv-tn{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 0}
 .lv-tn small{font-size:var(--fs-xs);color:var(--muted)}
+/* when it was reached, or how long to go, stands beside the name: marking a stop must not make its row taller */
+.lv-th{display:flex;align-items:baseline;gap:var(--sp-2)}
+.lv-th b{flex:1;min-width:0}
+.lv-th small{flex:none}
 .lv-ti.done .lv-tn b,.lv-ti.done .lv-tt{opacity:.5}
 .lv-ti.skip .lv-tn b{text-decoration:line-through;opacity:.5}
 .lv-ti.next .lv-tn b{color:var(--accent)}
@@ -2595,7 +2599,9 @@ body.live{pointer-events:auto}
 .lv-ti.next .lv-st{background:var(--accent);border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent)}
 .lv-ti.unsure .lv-st{border-color:var(--warn)}
 .lv-ti.unsure .lv-tt{color:var(--warn-ink)}
-.lv-now{display:flex;align-items:center;gap:var(--sp-2);color:var(--danger);font:600 var(--fs-s)/1 var(--font-sign)}
+/* lies on the edge between two rows and takes no room, so nothing moves when it comes, goes or moves on */
+.lv-ti:has(+.lv-now){border-bottom-color:transparent}
+.lv-now{position:relative;height:14px;margin:-7px 0;pointer-events:none;display:flex;align-items:center;gap:var(--sp-2);color:var(--danger);font:600 var(--fs-s)/1 var(--font-sign)}
 .lv-now::after{content:'';flex:1;height:2px;background:var(--danger)}
 /* today's weather, hour by hour: the temperature as a curve, the chance of rain as bars behind its foot on days that have
    any, and the sky every three hours */
@@ -2935,13 +2941,20 @@ body.live.lvwide .toast{max-width:min(560px,calc(100vw - clamp(340px,32vw,420px)
 /* anything you read or type in is solid: menus, edit cards, search results, the base map picker. Glass is for controls that float on the map */
 .menu,.ms-res,.laymenu,.hist{background:var(--panel);-webkit-backdrop-filter:none;backdrop-filter:none}
 .menu .tq-done:not(.ok){color:var(--ink)}
+/* the trips of today, behind the day on top of the on-trip screen: the name, and the day it is on at the right edge */
+.menu.lv-trips{width:max-content;min-width:min(264px,calc(100vw - 16px))}
+.menu.lv-trips button{display:flex;align-items:center;gap:var(--sp-3);min-height:44px;color:var(--ink);font-weight:600}
+.menu.lv-trips button+button{margin-top:2px}
+.menu.lv-trips span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.menu.lv-trips small{flex:none;font-size:var(--fs-s);font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums}
+.menu.lv-trips button.on,.menu.lv-trips button.on small{color:var(--accent)}
 .pv-ic[data-ms="cancel"]{background:none;border-color:transparent}
 /* picked, in two looks: a raised piece in a grey track when it is one of a few choices side by side, a pale blue fill everywhere else. Days keep their own colour */
 :root{--sel:color-mix(in srgb,var(--accent) 13%,transparent);--seg:var(--panel);--seg-sh:0 1px 3px rgba(10,20,30,.14),0 0 0 .5px rgba(10,20,30,.06)}
 :root[data-theme="dark"]{--sel:color-mix(in srgb,var(--accent) 22%,transparent);--seg:color-mix(in srgb,var(--ink) 16%,var(--panel))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sel:color-mix(in srgb,var(--accent) 22%,transparent);--seg:color-mix(in srgb,var(--ink) 16%,var(--panel))}}
 .cd-on,.seg.kinds button[aria-pressed="true"],.menu .mk-seg button[aria-pressed="true"],.lv-cur button[aria-pressed="true"],.rg-seg .rg[aria-pressed="true"]{background:var(--seg);color:var(--ink);box-shadow:var(--seg-sh)}
-.menu .lc-modes .lc-m[aria-pressed="true"],.set-dock button[aria-pressed="true"],.lv-cats button[aria-pressed="true"],.lv-seg button[aria-pressed="true"],.hp-r.on,.tpk .tpk-v button[aria-pressed="true"],.tpk .tpk-g button[aria-pressed="true"]{background:var(--sel);color:var(--accent);border-color:transparent;box-shadow:none}
+.menu .lc-modes .lc-m[aria-pressed="true"],.set-dock button[aria-pressed="true"],.lv-cats button[aria-pressed="true"],.lv-seg button[aria-pressed="true"],.hp-r.on,.menu button.on,.tpk .tpk-v button[aria-pressed="true"],.tpk .tpk-g button[aria-pressed="true"]{background:var(--sel);color:var(--accent);border-color:transparent;box-shadow:none}
 .pvd,.nt{border-color:transparent;background:var(--fill-1)}
 .pvd[aria-pressed="true"][style],.nt[aria-pressed="true"]{border-color:transparent;background:var(--c);color:var(--on-c)}
 .nt[data-half]{border-color:var(--muted)}
@@ -12039,6 +12052,17 @@ function lvPop(root){if(!root)return;const els=[...root.querySelectorAll('.lv-ti
    exactly like the last frame. A finger can catch it on the way. */
 let lvMoved=0,lvLegK=null,lvForce=false,lvG=null,lvStg=null,lvBare=false,lvHTML=null;
 const lvAvail=()=>{const t=$('.lv-top').getBoundingClientRect().bottom+10,b=innerHeight-18;return Math.max(240,Math.round(b-t));};
+/* marking stops in the open list, one after the other: what the card says above the list gets longer or shorter each time,
+   but the row under the finger stays where it is. Room that falls away above is kept (top), room that is missing is
+   scrolled away, with some added at the foot when the list is too short for that. Given back when the card closes */
+let lvHold={top:0,foot:0},lvMarked=null;
+function lvKeep(card,y0){const p=card.querySelector('.lv-plus'),h=lvHold,put=()=>{p.style.marginTop=h.top?`calc(var(--sp-3) + ${h.top}px)`:'';p.style.paddingBottom=h.foot?h.foot+'px':'';};if(!p)return;put();if(y0==null)return;
+  const e=lvMarkRow(card);if(!e)return;h.foot=0;put();const s=card.scrollTop;let d=e.getBoundingClientRect().top-y0;
+  if(d>0){const k=Math.min(d,h.top);h.top-=k;d-=k;}else{const k=Math.min(-d,s);h.top+=-d-k;d=-k;}
+  /* how much is missing at the foot: measured with plenty there, since a list shorter than the card does not say by how much */
+  const to=s+d;h.foot=2000;put();h.foot=Math.max(0,Math.ceil(2000+to-(card.scrollHeight-card.clientHeight)));put();card.scrollTop=to;}
+/* the stop marked a moment ago (its 撤销 included), in the list as it is now */
+const lvMarkRow=card=>lvMarked&&Date.now()-lvMarked.at<8e3&&lvMarked.di===liveDi?card.querySelector(`.lv-ti[data-lv-at="${lvMarked.i}"]`):null;
 function liveMoreHTML(d){const sum=liveSumHTML(d);return `<div class="lv-plus"><div class="lv-tdh"><b>${tr('今天','Today')}</b>${sum?`<small>${sum}</small>`:''}</div>${liveDayHTML(d)}</div>`;}
 const lvWant=()=>liveMin?'min':liveFull?'full':'mid',lvMix=(a,b,k)=>a+(b-a)*k,lvStep=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
 /* the outline of a row of round-ended buttons from x0 to x1, h high. Each join {x,s} goes from one body (s 0) over a neck
@@ -12071,7 +12095,7 @@ function lvStage(){
   /* measured before anything is added: the card stands on its lower edge and would grow upwards */
   {const n=card.querySelector('.lv-name');g.nmY=n?(R(n).top+Math.min(R(n).height,31)/2)-C.top-30:8;}
   const top=[...card.children].map(e=>({e,w:R(e).width}));card.insertAdjacentHTML('beforeend',liveMoreHTML(d)+barHTML);
-  g.top=top;g.plus=card.querySelector('.lv-plus');g.bar=card.querySelector('.lv-bar');
+  g.top=top;g.plus=card.querySelector('.lv-plus');lvKeep(card);g.bar=card.querySelector('.lv-bar');
   g.sel=tb.querySelector('[aria-selected="true"]');g.others=[...tb.querySelectorAll('button')].filter(b=>b!==g.sel);
   if(g.tabs){const w=[...tb.querySelectorAll('button')].map(b=>[b,b.offsetWidth]);g.selW=g.sel.offsetWidth;w.forEach(([b,x])=>b.style.width=x+'px');}else{tb.hidden=false;g.selW=52;g.sel.style.width='52px';g.others.forEach(b=>b.style.display='none');}
   /* the icon alone sits in the middle of the round button; above its label it sits higher */
@@ -12087,7 +12111,7 @@ function lvPaint(t){const g=lvStg,card=$('#lvCard'),tb=$('#lvTabs'),btns=$('.lv-
   Object.assign(card.style,{left:cut-out+'px',width:g.W-cut+2*out+'px',paddingInline:lvMix(g.pl,g.m>12?Math.max(g.pl,g.m):g.pl,up)+'px',bottom:b+'px',height:Math.max(40,g.F-b-t)+'px'});
   card.style.setProperty('--lvp',Math.min(1,up*1.7).toFixed(3));{const r=lvMix(g.rb+(g.rb>22?g.ft*up:0),0,1-Math.min(1,(1-up)*6));card.style.borderBottomLeftRadius=card.style.borderBottomRightRadius=r+'px';}
   {const o=$('.lv-dim');o.classList.add('now');o.style.opacity=up.toFixed(3);}card.style.borderTopLeftRadius=card.style.borderTopRightRadius=lvMix(g.rt,g.rb,dn)+'px';card.scrollTop=g.sc*up;
-  const face=1-lvStep(.12,.5,dn);if(cut||g.cut)g.top.forEach(o=>{if(!o.e.matches('.lv-grab'))o.e.style.width=cut?o.w-cut+'px':'';});g.cut=cut;g.plus.style.width=dn?g.W-2*g.pl+'px':'';g.top.forEach(o=>o.e.style.opacity=face);g.plus.style.opacity=dn?0:1;
+  const face=1-lvStep(.12,.5,dn);if(cut||g.cut)g.top.forEach(o=>{if(!o.e.matches('.lv-grab'))o.e.style.width=cut?o.w-cut+'px':'';});g.cut=cut;g.plus.style.width=dn?g.W-2*g.pl+'px':'';g.top.forEach(o=>o.e.style.opacity=face);g.plus.style.opacity=dn?0:1;if(lvHold.top)g.plus.style.marginTop=`calc(var(--sp-3) + ${lvHold.top*up}px)`;
   /* the name slides up from where it stands on the card into the one line */
   g.bar.style.opacity=lvStep(.3,.6,dn);g.bar.style.translate=`0 ${(1-lvStep(.1,.75,dn))*g.nmY}px`;
   btns.style.translate=`0 ${-(g.F-t+12)}px`;btns.style.opacity=1-lvStep(0,.4,up);
@@ -12169,16 +12193,18 @@ function liveRender(){
   /* the card, and on wide screens the day under it; when what it says changes (not just the clock), it moves */
   const full=liveFull&&!liveMin;
   const card=$('#lvCard'),html=liveCardHTML(d,st,now)+(full?liveMoreHTML(d):''),base=[wide,liveDi,st.phase,st.k,liveMin&&!wide,(html.match(/data-lv="\w+"/g)||[]).filter(x=>!/"(day|tabs|grab)"/.test(x)).join()].join('|'),key=base+'|'+full;
-  const mo=lvMo()&&!lvHush&&lvKey!=null&&(key!==lvKey||lvForce)&&!card.hidden,r0=mo?lvSnap(card):null,sc0=card.scrollTop,old=mo&&base!==lvBase?[...card.childNodes]:null;
+  const mo=lvMo()&&!lvHush&&lvKey!=null&&(key!==lvKey||lvForce)&&!card.hidden,r0=mo?lvSnap(card):null,sc0=card.scrollTop,stay=full&&lvShown==='full',old=mo&&!stay&&base!==lvBase?[...card.childNodes]:null;
+  const row0=stay&&html!==lvHTML?lvMarkRow(card):null,y0=row0?row0.getBoundingClientRect().top:null;if(!full&&!lvBare)lvHold={top:0,foot:0};
   lvForce=false;
   const tabs0=mo&&!$('#lvTabs').hidden?$('#lvTabs').getBoundingClientRect():null;
   $('.lv-bot').classList.toggle('min',liveMin&&!wide);
   /* nothing new to say: what is on screen stays, with whatever is moving in it */
   if(html!==lvHTML){card.innerHTML=html;lvHTML=html;}lvFit(card);card.classList.toggle('min',liveMin&&!wide);card.classList.toggle('full',full);$('.lv-bot').classList.toggle('full',full);
-  if(full){card.style.setProperty('--lvfh',lvAvail()+18+'px');if(key===lvKey)card.scrollTop=sc0;lvPop(card);}
+  if(full){card.style.setProperty('--lvfh',lvAvail()+18+'px');if(stay||key===lvKey)card.scrollTop=sc0;lvKeep(card,y0);lvPop(card);}
   /* phones: the tabs folded into the card's row of buttons, where the card has one */
   $('#lvTabs').hidden=wide||!liveMin&&(full||!!card.querySelector('[data-lv="tabs"]'));
-  if(mo){lvMorph(card,r0,base!==lvBase,old);const tb=$('#lvTabs');if(!tb.hidden&&!wide){const r=tb.getBoundingClientRect();
+  /* the list is open and stays open: only what stands above it is new */
+  if(mo){lvMorph(card,r0,base!==lvBase&&!stay,old);if(stay&&base!==lvBase)[...card.children].forEach(e=>{if(!e.matches('.lv-plus,.lv-grab'))e.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});});const tb=$('#lvTabs');if(!tb.hidden&&!wide){const r=tb.getBoundingClientRect();
     if(!tabs0)tb.animate([{opacity:0,scale:.9},{opacity:1,scale:1}],{duration:220,easing:LV_EASE});
     else if(Math.abs(r.left-tabs0.left)+Math.abs(r.top-tabs0.top)>2)tb.animate([{translate:`${tabs0.left-r.left}px ${tabs0.top-r.top}px`},{translate:'0 0'}],{duration:280,easing:LV_SPRING});}}
   /* coming in, the screen fades up like any home tab; on phones the tab bar stays put and its lens slides over from
@@ -12460,7 +12486,7 @@ function liveDayHTML(d){const now=liveNowMin(),st=liveState(d,now),unsure=new Se
     const sub=meal?'':liveSkip(x)?'':liveDone(x)?(s.done===s.time&&!s.left?'':s.done+(s.left?'–'+s.left:'')):k===st.k&&st.phase==='way'&&st.eta!=null&&st.eta>0?tr(`${lvMin(st.eta)}后`,`in ${lvMin(st.eta)}`):'';
     const nm=stopName(s);
     const dot=meal||k<=0?`<i class="lv-dot" aria-hidden="true"></i>`:`<button type="button" class="lv-st" data-lv-mark="${i}" aria-label="${esc(cls==='done'?tr(`${nm}：去过，点按取消`,`${nm}: visited, tap to undo`):cls==='skip'?tr(`${nm}：跳过，点按取消`,`${nm}: skipped, tap to undo`):tr(`把「${nm}」标成去过`,`Mark “${nm}” visited`))}">${cls==='done'?LV_I.ok:''}</button>`;
-    return `${line}<li class="lv-ti ${cls}" data-lv-at="${i}"><span class="lv-tt">${esc(s.time||s.end||'')}</span>${dot}<span class="lv-tn"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:''}${s.note&&!meal?`<small>${esc(s.note)}</small>`:''}</span></li>`;}).join('');
+    return `${line}<li class="lv-ti ${cls}" data-lv-at="${i}"><span class="lv-tt">${esc(s.time||s.end||'')}</span>${dot}<span class="lv-tn"><span class="lv-th"><b>${esc(nm)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span>${s.note&&!meal?`<small>${esc(s.note)}</small>`:''}</span></li>`;}).join('');
   return `<ol class="lv-tline">${rows}</ol>${liveSpentHTML(d)}${d.notes?`<p class="lv-note">${esc(d.notes)}</p>`:''}<div class="lv-row"><button type="button" class="btn" data-lv="plan">${LV_I.pen}${tr('改今天的安排','Edit today')}</button></div>`;}
 /* what was written down today, each with its place and a way to take it out again */
 function liveSpentHTML(d){const l=d.spent||[];if(!l.length||hidden('cost'))return '';
@@ -12471,6 +12497,7 @@ function liveUnspend(id){const d=T.days[liveDi],e=d&&(d.spent||[]).find(x=>x.id=
 function liveMarkMenu(el,menu){const i=+el.dataset.lvMark,d=T.days[liveDi],s=d&&d.stops[i];if(!s)return;
   const set=m=>liveMark(i,x=>{delete x.done;delete x.left;delete x.skip;if(m==='done')x.done=x.time||liveHM(liveNowMin());if(m==='skip')x.skip=1;},m==='done'?tr(`「${stopName(s)}」去过了`,`“${stopName(s)}” visited`):m==='skip'?tr(`跳过「${stopName(s)}」`,`“${stopName(s)}” skipped`):tr('已清除','Cleared'));
   /* a tap marks the stop visited, a second tap takes it back; skipping is in the menu (hold, or right-click) */
+  lvMarked={i,di:liveDi,at:Date.now()};
   if(!menu){set(s.done||s.skip?'clear':'done');return;}
   openMenu(el,`<button type="button" role="menuitem" data-m="done">${tr('去过','Visited')}</button><button type="button" role="menuitem" data-m="skip">${tr('跳过','Skipped')}</button>${s.done||s.skip?`<button type="button" role="menuitem" data-m="clear">${tr('清除','Clear')}</button>`:''}`,set,true);}
 /* expense: amount in the local currency (where you are, else where you are going, else today's places), the favourite
@@ -12606,7 +12633,7 @@ function liveStartToday(){const n=new Date(),c=liveClock(n).day,d0=T.days[0];if(
   box.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.target.id==='lvAmt'||e.target.id==='lvNote')&&!e.isComposing){e.preventDefault();liveSpendSave();}if(e.key==='Escape'&&liveSheet){liveSheetClose();e.stopPropagation();}});
   $('#lvRefresh').onclick=()=>liveRefresh();
   $('#lvDay').onclick=e=>{const L=liveTrips();if(L.length<2){if(lvWide.matches)liveSheetOpen('day');else{liveFull=!liveFull;liveMin=false;liveRender();}return;}e.stopPropagation();
-    openMenu(e.currentTarget,L.map(x=>`<button type="button" role="menuitem" data-m="${esc(x.id)}" aria-checked="${x.id===liveId}">${x.id===liveId?'✓ ':''}${esc(x.t.title)} · ${esc(tr(`第 ${x.di+1} 天`,`Day ${x.di+1}`))}</button>`).join(''),m=>{lsSet('itinmap.liveTrip',m);openLive(m);});};
+    openMenu(e.currentTarget,L.map(x=>`<button type="button" role="menuitemradio" data-m="${esc(x.id)}" aria-checked="${x.id===liveId}"${x.id===liveId?' class="on"':''}><span>${esc(x.t.title)}</span><small>${esc(tr(`第 ${x.di+1} 天`,`Day ${x.di+1}`))}</small></button>`).join(''),m=>{if(m===liveId)return;lsSet('itinmap.liveTrip',m);openLive(m);},false,'lv-trips');};
   $('#lvWx').onclick=()=>{if(liveSheet==='wx')liveSheetClose();else liveSheetOpen('wx');};
   $('#lvAll').onclick=()=>{lvMoved=Date.now();if(liveMin){liveMin=false;liveRender();}liveFit(!lvAllOn);};
   $('#lvLoc').onclick=()=>{lvAllOn=false;$('#lvAll').setAttribute('aria-pressed','false');if(liveDenied){liveSheetOpen('noloc');return;}liveFix(true);};
